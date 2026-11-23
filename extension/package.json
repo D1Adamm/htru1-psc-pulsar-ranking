@@ -1,0 +1,10 @@
+{
+  "name": "psc-candidate-assistant",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Experimental decision-support side panel for PSC pulsar candidates. Tests only; no dependencies, no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  }
+}

@@ -1,0 +1,92 @@
+// Detection, payload validation, coverage warnings, indicators and the analysis entry point.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import reference from "../src/core/reference_v1.json" with { type: "json" };
+import { analyzePayload } from "../src/core/analysis.js";
+import { coverageWarnings } from "../src/core/coverage.js";
+import { extractPlotIds, isPlotId, plotJsonUrl } from "../src/core/detect.js";
+import { summarizePayload, validatePayload } from "../src/core/payload.js";
+import { getScorer, registerScorer } from "../src/core/scorers.js";
+
+const fixtures = JSON.parse(readFileSync(new URL("./fixtures/features_v1.json", import.meta.url), "utf8"));
+const sample = () => structuredClone(fixtures.cases[0].payload);
+
+test("plot IDs from URL paths, query strings, links, data attributes and labels", () => {
+  const found = extractPlotIds({
+    url: "https://pulsars.nanograv.org/psrsearch/plots/11732926",
+    links: ["/api/psrsearch/plots/10057641/json", "/psrsearch/view?plot_id=2302283", "/kb/members", "https://example.org/plot/77"],
+    dataIds: ["9886890", "not-a-number"],
+    text: "Grade this candidate. Plot ID: 4502281",
+  });
+  const ids = found.map((c) => c.id);
+  assert.equal(ids[0], "11732926", "the page URL ranks first");
+  assert.deepEqual(new Set(ids), new Set(["11732926", "10057641", "2302283", "9886890", "4502281"]));
+  assert.ok(found[0].sources.some((s) => s.startsWith("page URL")));
+});
+
+test("pages without plot IDs find nothing", () => {
+  assert.deepEqual(extractPlotIds({ url: "https://pulsars.nanograv.org/psrsearch", links: ["/login?return=L3BzcnNlYXJjaA==", "/kb/members"] }), []);
+});
+
+test("the request URL is fixed to PSC and rejects anything but digits", () => {
+  assert.equal(plotJsonUrl("11732926"), "https://pulsars.nanograv.org/api/psrsearch/plots/11732926/json");
+  for (const bad of ["../x", "1/2", "12a", "", "https://evil.example/1"]) assert.throws(() => plotJsonUrl(bad));
+  assert.ok(isPlotId("123") && !isPlotId("12.5"));
+});
+
+test("payload validation catches the problems the Python preprocessing rejects", () => {
+  assert.doesNotThrow(() => validatePayload(sample()));
+  const cases = {
+    missing: (p) => delete p.FvP,
+    ragged: (p) => p.FvP[1].pop(),
+    nonfinite: (p) => (p.TvP[0][0] = "NaN"),
+    phaseMismatch: (p) => (p.TvP = p.TvP.map((row) => row.slice(1))),
+    shortDmc: (p) => (p.DMc = [1]),
+    noBestDm: (p) => delete p.meta.bestdm,
+  };
+  for (const [name, mutate] of Object.entries(cases)) {
+    const p = sample();
+    mutate(p);
+    assert.throws(() => validatePayload(p), undefined, name);
+  }
+  assert.throws(() => validatePayload([1, 2]));
+});
+
+test("summary reports shapes and units", () => {
+  const s = summarizePayload(validatePayload(sample()));
+  assert.deepEqual(s.shape, { subbands: 64, subints: 16, phaseBins: 200, dmTrials: 401 });
+  assert.equal(s.periodMs, 500);
+  assert.equal(s.telescope, "Arecibo");
+});
+
+test("coverage warns for an unseen telescope, band and shape", () => {
+  const base = summarizePayload(validatePayload(sample()));
+  const gbt820 = { ...base, telescope: "GBT", frequencyMHz: [720, 920] };
+  const codes = coverageWarnings(gbt820, reference).warnings.map((w) => w.code);
+  assert.ok(codes.includes("band-unseen"), "GBT 820 MHz data is outside the trained band");
+  const unknown = { ...base, telescope: "FAST", frequencyMHz: [1050, 1450] };
+  assert.ok(coverageWarnings(unknown, reference).warnings.some((w) => w.code === "telescope-unseen"));
+  const seen = { ...base, telescope: "GBT", frequencyMHz: [300, 400], shape: { subbands: 128, subints: 40, phaseBins: 50, dmTrials: 101 }, periodMs: 400 };
+  assert.deepEqual(coverageWarnings(seen, reference).warnings, []);
+});
+
+test("analysis returns facts, indicators and an honest 'no score' in Milestone 1", async () => {
+  const result = await analyzePayload(sample(), reference);
+  assert.equal(result.featureVersion, reference.feature_version);
+  assert.equal(result.indicators.length, 5);
+  for (const item of result.indicators) assert.ok(item.typical.length >= 1 && item.help);
+  assert.equal(result.score.available, false);
+  assert.match(result.score.reason, /Milestone 2/);
+  assert.ok(result.indicators.find((i) => i.id === "dm-curve").caution);
+});
+
+test("a registered scorer is used, and a failing one degrades to 'no score'", async () => {
+  registerScorer({ id: "test-fixed", version: "t", score: async () => ({ available: true, value: 1.5, kind: "priority-score", label: "Test", notes: [] }) });
+  registerScorer({ id: "test-broken", version: "t", score: async () => { throw new Error("boom"); } });
+  assert.equal((await analyzePayload(sample(), reference, { scorerId: "test-fixed" })).score.value, 1.5);
+  assert.match((await analyzePayload(sample(), reference, { scorerId: "test-broken" })).score.reason, /boom/);
+  assert.throws(() => getScorer("missing"));
+  assert.throws(() => registerScorer({ id: "x" }));
+});

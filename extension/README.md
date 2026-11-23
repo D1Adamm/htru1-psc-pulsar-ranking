@@ -1,0 +1,166 @@
+# PSC Candidate Assistant: browser extension (Milestone 1)
+
+An experimental side panel for Pulsar Search Collaboratory reviewers. On a PSC
+candidate page it fetches that candidate's plot data with your own PSC sign-in,
+computes the EXP-011 physical indicators in the browser, and shows them next to
+typical values from the labelled training data.
+
+It is **decision support only**. It does not grade, hide or reject candidates, and in
+Milestone 1 it shows **no model score**.
+
+> Status: development build, not published. It is not yet approved by PSC for
+> distribution; see `DATA_USE.md` at the repository root.
+
+## What it does and does not do
+
+| Does | Does not |
+|---|---|
+| Detects plot IDs on `pulsars.nanograv.org` pages (URL, links, `data-plot-id`, "Plot ID: …" labels), or takes one you type | Scrape lists or prefetch candidates |
+| Requests `https://pulsars.nanograv.org/api/psrsearch/plots/<id>/json` for the plot you choose, from the PSC tab, with your session | Contact any other server, CDN or analytics service |
+| Computes 7 image indicators plus DM-curve facts, in JavaScript identical to `src/psc_features.py` | Run any model (Milestone 2 adds `hybrid_E2`) |
+| Warns when a candidate is unlike the training data (telescope, band, array shape, period) | Store candidate data: results live in memory until the panel closes |
+
+The test suite enforces these guarantees (`tests/security.test.mjs`):
+- Permissions are only `sidePanel` plus the PSC host.
+- There is exactly one `fetch` call, in the content script, and it goes to the PSC
+  plot URL.
+- No other host appears in the code.
+- There is no remote code.
+- No storage API is used.
+- Extension pages run under `connect-src 'self'`.
+
+## Load it in Chrome or Edge
+
+1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and choose this `extension/` folder.
+4. Pin **PSC Candidate Assistant (experimental)** from the extensions menu.
+
+Requires Chrome or Edge 116 or later (MV3 side panel API). Chrome 137+ no longer
+accepts the `--load-extension` command-line flag, but **Load unpacked** still works.
+After you edit any file, click the reload icon on the extension card, then **reload
+any open PSC tabs** so they get the new content script.
+
+## Try it without PSC access (synthetic preview)
+
+1. On the extension card, copy the extension ID (32 letters).
+2. Open `chrome-extension://<ID>/src/sidepanel/sidepanel.html?preview=narrow_pulse_200_bins`.
+   In Edge it is the same URL with the same ID.
+
+This renders a **synthetic** candidate from `tests/fixtures/features_v1.json`. Other
+cases:
+- `broad_sinusoid_50_bins`
+- `narrowband_signal`
+- `bursty_in_time`
+- `masked_channels_gbncc_like`
+- `many_subbands_24_bins` (shows a coverage warning)
+- `six_subints`
+- `flat_arrays`
+- `single_bin_pulse`
+- `offset_and_scale`
+- `two_nonblank_rows`
+- `pulse_wraps_phase_edge`
+
+## Try it on PSC (needs your PSC account)
+
+1. Sign in at <https://pulsars.nanograv.org> in the same browser profile.
+2. Open a candidate page, then click the extension's toolbar button. The side panel
+   opens and lists plot IDs found on the page. The badge shows how many.
+   - With exactly one plot ID, the panel analyzes it automatically.
+   - Otherwise, click an ID or type one and press **Analyze**.
+3. **Check what was sent.** Open DevTools on the PSC tab, go to Network, and filter
+   for `plots`. You should see one request per analyzed plot, to
+   `/api/psrsearch/plots/<id>/json`, and nothing else from the extension.
+4. If the panel says it cannot reach the tab, reload the PSC page.
+5. If PSC refuses the request, you are not signed in, or your account cannot view
+   that candidate.
+
+**Not yet verified:** detection on the logged-in PSRsearch pages. Those pages need a
+member sign-in, and the development session did not have one. If no ID is detected,
+type it in, and please note the page URL pattern. Adding it to `src/core/detect.js`
+(with a test) is a one-line change.
+
+## Tests
+
+Run from this folder. There are no dependencies and nothing to install:
+
+```bash
+npm test
+```
+
+Run from the repository root. This checks that the fixtures and reference are up to
+date, then runs the JavaScript suite:
+
+```bash
+python -m unittest tests.test_extension
+```
+
+When `src/psc_features.py` or the EXP-010/011 reports change, regenerate:
+
+```bash
+python scripts/make_extension_fixtures.py
+```
+
+```bash
+python scripts/make_extension_reference.py
+```
+
+The fixtures are seeded synthetic arrays (no PSC data), with the features Python
+computes for them. The JavaScript must reproduce them:
+- exactly for duty cycles, coverage counts and peak position;
+- within 1e-9 for everything else.
+
+`duty_area32` emulates the float32 arithmetic of the Python tensor path.
+
+## Layout
+
+```
+manifest.json                 MV3 manifest
+src/core/                     pure modules, no browser APIs (tested in Node)
+  resample.js                 area resampling (port of psc_resampling.py)
+  features.js                 EXP-011 features (port of psc_features.py)
+  payload.js                  JSON validation and candidate facts
+  detect.js                   plot-ID detection; the one allowed request URL
+  coverage.js                 training-coverage warnings
+  indicators.js               plain-language indicators with training typical values
+  scorers.js                  scorer interface and registry (Milestone 2 plugs in here)
+  analysis.js                 payload -> facts, features, warnings, indicators, score
+  reference_v1.json           aggregate training reference (generated)
+src/content/detector.js       content script: detection and the PSC fetch
+src/background/service_worker.js   toolbar button opens the panel; badge count
+src/sidepanel/                panel UI (controller, rendering, canvas plots)
+tests/                        node --test suites and synthetic fixtures
+```
+
+## Milestone 2 integration points
+
+- **Scorer.** Add `src/core/scorers/hybrid_e2.js` implementing the contract in
+  `scorers.js` (`score({payload, features, summary, survey})`), and register it.
+  `analysis.js` and the panel already display `score.available`, `label`, `value`
+  and the reason when no score is available.
+- **Preprocessing.** `hybrid_E2` needs the bilinear 2×32×32 tensor from
+  `arrays_to_tensor`. Port it to `src/core/preprocess.js`, with fixtures generated
+  from Python the same way as the features.
+- **Model files.** Bundle the ONNX model, the ONNX Runtime Web files and the stacker
+  JSON inside the extension. Do not load them from a CDN.
+  - Model and runtime files go in `web_accessible_resources` only if the content
+    script needs them; the side panel can load them directly.
+  - The WASM backend needs `'wasm-unsafe-eval'` in `script-src`. That is the only CSP
+    change, and `security.test.mjs` should be updated to allow exactly that.
+- **Presentation.** Show the score as an "experimental priority score", ranked
+  against known PSC pulsars in training. Never call it a probability, and never use
+  it to hide anything.
+
+## Known limitations
+
+- Plot-ID detection on logged-in PSC pages is heuristic and unverified (see above).
+- Indicator typical values come from reused EXP-009–011 data: two surveys, a few
+  RFI types, and noise from one night each. They describe that data, not PSC in
+  general.
+- The DM-curve indicator is shown but marked unvalidated, because training RFI was
+  partly selected by low DM.
+- No icons yet; the browser shows a default letter icon.
+- Edge support is expected (same Chromium side panel API) but was not checked
+  interactively. The development check used headless Brave: the extension loaded,
+  the service worker registered, and the panel rendered synthetic previews with no
+  console errors.

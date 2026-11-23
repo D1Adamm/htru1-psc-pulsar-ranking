@@ -1,0 +1,291 @@
+{
+  "feature_medians": {
+    "ao327": {
+      "known_pulsar": {
+        "dmc_low_contrast": 0.9662,
+        "dmc_peak_fraction": 0.485,
+        "duty_area32": 0.0625,
+        "duty_native": 0.05,
+        "fvp_coherence": 0.9504,
+        "fvp_coverage": 1.0,
+        "log_bestdm": 1.4174,
+        "profile_snr": 1.3772,
+        "rows": 500,
+        "tvp_coherence": 0.8297,
+        "tvp_persistence": 1.0
+      },
+      "noise": {
+        "dmc_low_contrast": 0.8296,
+        "dmc_peak_fraction": 0.51,
+        "duty_area32": 0.5,
+        "duty_native": 0.5,
+        "fvp_coherence": 0.3823,
+        "fvp_coverage": 0.625,
+        "log_bestdm": 1.685,
+        "profile_snr": 0.8023,
+        "rows": 500,
+        "tvp_coherence": 0.4605,
+        "tvp_persistence": 0.875
+      },
+      "rfi": {
+        "dmc_low_contrast": 0.0,
+        "dmc_peak_fraction": 0.0,
+        "duty_area32": 0.4688,
+        "duty_native": 0.48,
+        "fvp_coherence": 0.5921,
+        "fvp_coverage": 0.875,
+        "log_bestdm": 2.1155,
+        "profile_snr": 0.7574,
+        "rows": 548,
+        "tvp_coherence": 0.8287,
+        "tvp_persistence": 0.875
+      }
+    },
+    "gbncc": {
+      "known_pulsar": {
+        "dmc_low_contrast": 0.9671,
+        "dmc_peak_fraction": 0.5,
+        "duty_area32": 0.1875,
+        "duty_native": 0.16,
+        "fvp_coherence": 0.8341,
+        "fvp_coverage": 1.0,
+        "log_bestdm": 1.7209,
+        "profile_snr": 1.0239,
+        "rows": 300,
+        "tvp_coherence": 0.7978,
+        "tvp_persistence": 1.0
+      },
+      "noise": {
+        "dmc_low_contrast": 0.806,
+        "dmc_peak_fraction": 0.5,
+        "duty_area32": 0.5,
+        "duty_native": 0.5,
+        "fvp_coherence": 0.3461,
+        "fvp_coverage": 0.625,
+        "log_bestdm": 1.982,
+        "profile_snr": 0.7875,
+        "rows": 500,
+        "tvp_coherence": 0.4093,
+        "tvp_persistence": 0.75
+      },
+      "rfi": {
+        "dmc_low_contrast": 0.0,
+        "dmc_peak_fraction": 0.0,
+        "duty_area32": 0.4375,
+        "duty_native": 0.44,
+        "fvp_coherence": 0.8698,
+        "fvp_coverage": 1.0,
+        "log_bestdm": 0.0,
+        "profile_snr": 0.7784,
+        "rows": 398,
+        "tvp_coherence": 0.7701,
+        "tvp_persistence": 0.875
+      }
+    }
+  },
+  "feature_version": "exp011-v1",
+  "reference_version": "v1",
+  "shapes_seen": [
+    [
+      64,
+      6,
+      200
+    ],
+    [
+      64,
+      10,
+      200
+    ],
+    [
+      64,
+      11,
+      200
+    ],
+    [
+      64,
+      12,
+      100
+    ],
+    [
+      64,
+      12,
+      200
+    ],
+    [
+      64,
+      13,
+      200
+    ],
+    [
+      64,
+      16,
+      200
+    ],
+    [
+      64,
+      32,
+      100
+    ],
+    [
+      128,
+      6,
+      200
+    ],
+    [
+      128,
+      12,
+      50
+    ],
+    [
+      128,
+      12,
+      64
+    ],
+    [
+      128,
+      12,
+      100
+    ],
+    [
+      128,
+      12,
+      200
+    ],
+    [
+      128,
+      13,
+      200
+    ],
+    [
+      128,
+      22,
+      200
+    ],
+    [
+      128,
+      24,
+      24
+    ],
+    [
+      128,
+      24,
+      100
+    ],
+    [
+      128,
+      24,
+      200
+    ],
+    [
+      128,
+      26,
+      100
+    ],
+    [
+      128,
+      30,
+      100
+    ],
+    [
+      128,
+      30,
+      200
+    ],
+    [
+      128,
+      40,
+      50
+    ],
+    [
+      128,
+      48,
+      50
+    ],
+    [
+      128,
+      48,
+      100
+    ],
+    [
+      128,
+      50,
+      24
+    ],
+    [
+      256,
+      10,
+      200
+    ],
+    [
+      256,
+      30,
+      200
+    ],
+    [
+      256,
+      40,
+      100
+    ],
+    [
+      256,
+      40,
+      200
+    ],
+    [
+      512,
+      10,
+      200
+    ],
+    [
+      512,
+      20,
+      200
+    ],
+    [
+      512,
+      30,
+      200
+    ],
+    [
+      512,
+      40,
+      200
+    ]
+  ],
+  "sources": [
+    "outputs/exp011/main/report.json (feature_summary)",
+    "outputs/exp010/parts_ab/report.json (geometry_table)",
+    "data/psc/psc_eval_multisurvey.csv (pulsar periods)",
+    "cached PSC JSON meta (telescope, band min/max only)"
+  ],
+  "surveys": {
+    "ao327": {
+      "frequency_mhz": [
+        292.6,
+        361.4
+      ],
+      "pulsar_period_ms": [
+        253.1,
+        5807.6
+      ],
+      "rows": 1548,
+      "telescopes": [
+        "Arecibo"
+      ]
+    },
+    "gbncc": {
+      "frequency_mhz": [
+        300.0,
+        400.0
+      ],
+      "pulsar_period_ms": [
+        9.0,
+        28877.8
+      ],
+      "rows": 1198,
+      "telescopes": [
+        "GBT"
+      ]
+    }
+  }
+}

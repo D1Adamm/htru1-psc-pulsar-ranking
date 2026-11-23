@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "PSC Candidate Assistant (experimental)",
+  "short_name": "PSC Assistant",
+  "version": "0.1.0",
+  "description": "Experimental decision support for Pulsar Search Collaboratory reviewers. Analyzes candidate plots in your browser; sends no data anywhere.",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel"],
+  "host_permissions": ["https://pulsars.nanograv.org/*"],
+  "background": {
+    "service_worker": "src/background/service_worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open PSC Candidate Assistant"
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://pulsars.nanograv.org/*"],
+      "js": ["src/content/detector.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/core/detect.js"],
+      "matches": ["https://pulsars.nanograv.org/*"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self'"
+  }
+}

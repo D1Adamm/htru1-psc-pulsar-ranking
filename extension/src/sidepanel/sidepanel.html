@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PSC Assistant</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+    <script type="module" src="sidepanel.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>PSC Candidate Assistant</h1>
+      <p class="tag">Experimental decision support. It never grades or hides a candidate.</p>
+    </header>
+
+    <section aria-labelledby="pick-heading">
+      <h2 id="pick-heading">Candidate</h2>
+      <p id="status" role="status" class="status">Looking for a PSC page…</p>
+      <div id="detected" class="chips" aria-label="Plot IDs found on this page"></div>
+      <form id="manual" class="manual">
+        <label for="plot-id">Plot ID</label>
+        <input id="plot-id" name="plot-id" inputmode="numeric" pattern="\d{1,10}" autocomplete="off" placeholder="e.g. 11732926" />
+        <button type="submit">Analyze</button>
+      </form>
+    </section>
+
+    <div id="result" hidden>
+      <section aria-labelledby="facts-heading">
+        <h2 id="facts-heading">Candidate facts</h2>
+        <dl id="facts" class="facts"></dl>
+      </section>
+
+      <section id="warnings-section" aria-labelledby="warnings-heading" hidden>
+        <h2 id="warnings-heading">Training coverage</h2>
+        <ul id="warnings" class="warnings"></ul>
+      </section>
+
+      <section aria-labelledby="score-heading">
+        <h2 id="score-heading">Model score</h2>
+        <p id="score" class="score"></p>
+      </section>
+
+      <section aria-labelledby="indicators-heading">
+        <h2 id="indicators-heading">Physical indicators</h2>
+        <p class="hint">Measured from the plot data. Typical values are medians of the labelled training candidates. They are context, not thresholds.</p>
+        <div id="indicators" class="indicators"></div>
+      </section>
+
+      <section aria-labelledby="plots-heading">
+        <h2 id="plots-heading">Plots</h2>
+        <figure>
+          <canvas id="profile-plot" width="320" height="90" aria-label="Pulse profile"></canvas>
+          <figcaption>Pulse profile (mean of FvP over frequency, native resolution)</figcaption>
+        </figure>
+        <div class="heatmaps">
+          <figure>
+            <canvas id="fvp-plot" width="150" height="120" aria-label="Frequency versus phase"></canvas>
+            <figcaption>Frequency vs phase</figcaption>
+          </figure>
+          <figure>
+            <canvas id="tvp-plot" width="150" height="120" aria-label="Time versus phase"></canvas>
+            <figcaption>Time vs phase</figcaption>
+          </figure>
+        </div>
+        <figure>
+          <canvas id="dm-plot" width="320" height="90" aria-label="DM curve"></canvas>
+          <figcaption id="dm-caption">DM curve</figcaption>
+        </figure>
+      </section>
+    </div>
+
+    <footer>
+      <p>Everything is computed in this browser. The only request goes to PSC for the plot you choose, using your own sign-in. Nothing is sent anywhere else.</p>
+      <p>Indicators were evaluated on reused data with limited RFI types (EXP-009 to EXP-011) and have not been confirmed on new data. Use them to prioritize what you look at, not to decide.</p>
+    </footer>
+  </body>
+</html>

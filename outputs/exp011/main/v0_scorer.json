@@ -1,0 +1,6 @@
+{
+  "feature_version": "exp011-v1",
+  "note": "CNN-based scorer chosen; export (e.g. ONNX) is left to the extension work.",
+  "protocol": "experiments/exp011_feature_baselines_protocol.md",
+  "scorer": "hybrid_E2"
+}

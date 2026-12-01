@@ -7,6 +7,16 @@ function overlaps([a0, a1], [b0, b1]) {
   return Math.min(a1, b1) - Math.max(a0, b0) > 0;
 }
 
+/**
+ * Milestone 3 coverage policy (extension/MILESTONE3.md, section 1): any major warning
+ * withholds the model score by default; minor warnings are shown beside it.
+ */
+export function scorePolicy(warnings) {
+  const majors = warnings.filter((w) => w.level === "major");
+  const minors = warnings.filter((w) => w.level !== "major");
+  return { decision: majors.length ? "withhold" : "score", majors, minors };
+}
+
 /** The training survey a candidate most resembles, by telescope; null if none. */
 export function matchSurvey(summary, reference) {
   const survey = TELESCOPE_TO_SURVEY[summary.telescope];

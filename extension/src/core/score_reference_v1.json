@@ -1,0 +1,111 @@
+{
+  "caveat": "Reused EXP-009 data with limited RFI types and one noise night per survey. Shows how the score behaved on data this model did not train on; not a calibration and not evidence about new PSC data.",
+  "held_out": "assignment 0, fold 0 of data/psc/folds/folds_v1.json: never used to train, select or fit this model pair",
+  "min_units_for_text": 10,
+  "onnx_sha256": "78b88d0f84d42e2865b6124e37a825d4404e1419764dd686b0acc53de53b7aef",
+  "reference_version": "v1",
+  "scorer": "hybrid_E2",
+  "source_run": "E2_a0_f0_s42",
+  "stacker_sha256": "2b8b811066f2cfb6ccc7df8fe7fcb979a967d29e033e3dfdb86c46914377507c",
+  "surveys": {
+    "ao327": {
+      "known_pulsar": {
+        "rows": 91,
+        "units": 7,
+        "values": [
+          5.634,
+          6.333,
+          6.548,
+          7.086,
+          7.561,
+          7.681,
+          8.715
+        ]
+      },
+      "noise": {
+        "rows": 97,
+        "units": 1,
+        "values": [
+          -7.465
+        ]
+      },
+      "rfi": {
+        "rows": 109,
+        "units": 23,
+        "values": [
+          -12.62,
+          -12.065,
+          -12.037,
+          -11.268,
+          -11.041,
+          -10.892,
+          -10.579,
+          -10.531,
+          -10.255,
+          -10.127,
+          -9.876,
+          -9.583,
+          -9.514,
+          -9.494,
+          -9.405,
+          -9.034,
+          -8.938,
+          -8.518,
+          -8.316,
+          -8.149,
+          -7.847,
+          -7.139,
+          -5.94
+        ]
+      }
+    },
+    "gbncc": {
+      "known_pulsar": {
+        "rows": 60,
+        "units": 12,
+        "values": [
+          0.501,
+          1.393,
+          3.662,
+          4.296,
+          4.649,
+          4.889,
+          4.979,
+          5.091,
+          5.402,
+          6.59,
+          6.675,
+          7.514
+        ]
+      },
+      "noise": {
+        "rows": 85,
+        "units": 3,
+        "values": [
+          -6.848,
+          -6.654,
+          -6.45
+        ]
+      },
+      "rfi": {
+        "rows": 79,
+        "units": 12,
+        "values": [
+          -8.284,
+          -6.69,
+          -6.473,
+          -6.356,
+          -4.726,
+          -3.612,
+          -3.333,
+          -1.938,
+          -1.474,
+          -0.785,
+          -0.466,
+          3.9
+        ]
+      }
+    }
+  },
+  "unit": "one value per known-pulsar source, RFI night or noise observation: the median score of its rows; label-uncertain rows excluded"
+}

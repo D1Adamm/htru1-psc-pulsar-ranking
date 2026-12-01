@@ -59,7 +59,8 @@ test("the only network call is the content script's fetch of the PSC plot URL", 
 test("no hard-coded host other than PSC, and no remote scripts or styles", () => {
   for (const path of sources) {
     const urls = read(path).match(/https?:\/\/[^\s"'`)]+/g) || [];
-    for (const url of urls) assert.ok(url.startsWith("https://pulsars.nanograv.org"), `${relative(root, path)}: ${url}`);
+    // The SVG namespace is an identifier, not a request.
+    for (const url of urls) assert.ok(url.startsWith("https://pulsars.nanograv.org") || url === "http://www.w3.org/2000/svg", `${relative(root, path)}: ${url}`);
   }
   const html = read(join(root, manifest.side_panel.default_path));
   for (const [, src] of html.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(!/^[a-z]+:/i.test(src), src);

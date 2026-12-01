@@ -10,20 +10,30 @@ import { HYBRID_E2_ID, createHybridE2Scorer } from "../core/scorers/hybrid_e2.js
 
 let ready = null;
 
-/** Resolves to the scorer id once registered; rejects with a readable message. */
+/**
+ * Load the runtime, register the scorer and create its session (warm start).
+ * Resolves to `{ id, loadMs }`; rejects with a message suitable for the panel.
+ * A failed load can be retried by calling again.
+ */
 export function loadHybridE2() {
   ready ??= (async () => {
+    const started = performance.now();
     let ort;
     try {
       ort = await import("../../vendor/ort/ort.wasm.bundle.min.mjs");
     } catch {
-      throw new Error("ONNX Runtime is not installed in this build. Run `npm ci && npm run vendor` in extension/, then reload the extension.");
+      throw new Error("the model runtime is not installed in this build (run `npm ci && npm run vendor` in extension/, then reload the extension)");
     }
     ort.env.wasm.wasmPaths = { wasm: chrome.runtime.getURL("vendor/ort/ort-wasm-simd-threaded.wasm") };
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.proxy = false;
-    registerScorer(createHybridE2Scorer({ ort, model: chrome.runtime.getURL("models/hybrid_e2/cnn_e2.onnx"), stacker }));
-    return HYBRID_E2_ID;
-  })();
+    const scorer = createHybridE2Scorer({ ort, model: chrome.runtime.getURL("models/hybrid_e2/cnn_e2.onnx"), stacker });
+    await scorer.warmup();
+    registerScorer(scorer);
+    return { id: HYBRID_E2_ID, loadMs: performance.now() - started };
+  })().catch((error) => {
+    ready = null;
+    throw error;
+  });
   return ready;
 }

@@ -7,10 +7,10 @@
 //       { available: false, reason: string }
 //     | { available: true, value: number, kind: "priority-score", label: string, notes: string[], details?: object }
 //
-// Milestone 2 adds hybrid_E2 (scorers/hybrid_e2.js, registered by
-// sidepanel/hybrid_runtime.js). Reviewers still see indicators only: presenting the
-// score is Milestone 3. Scores must stay labelled as experimental priority scores,
-// never probabilities.
+// hybrid_E2 (scorers/hybrid_e2.js) is registered by sidepanel/hybrid_runtime.js and
+// used automatically from Milestone 3, under the coverage policy in analysis.js.
+// `indicatorsOnly` remains the fallback when no model is loaded. Scores must stay
+// labelled as experimental priority scores, never probabilities.
 
 export const SCORER_API_VERSION = 1;
 

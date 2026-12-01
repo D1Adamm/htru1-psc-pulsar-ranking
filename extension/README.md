@@ -1,4 +1,4 @@
-# PSC Candidate Assistant: browser extension (Milestones 1–2)
+# PSC Candidate Assistant: browser extension (Milestones 1–3)
 
 An experimental side panel for Pulsar Search Collaboratory reviewers. On a PSC
 candidate page it fetches that candidate's plot data with your own PSC sign-in,
@@ -6,9 +6,16 @@ computes the EXP-011 physical indicators in the browser, and shows them next to
 typical values from the labelled training data.
 
 It is **decision support only**. It does not grade, hide or reject candidates.
-Reviewers see **no model score yet**. Milestone 2 bundles and verifies the
-`hybrid_E2` scorer, which runs entirely in the browser, and Milestone 3 will decide
-how to show it. See [`MILESTONE2.md`](MILESTONE2.md).
+
+Since Milestone 3 it also shows an **experimental priority score** from the bundled
+`hybrid_E2` model, computed in the browser. Higher means look sooner. The score is
+**not a probability and not a classification**. It sits beside the physical
+indicators and is compared with the model's own held-out examples.
+
+For candidates far outside the training data (unknown telescope, or a different
+band such as GBT 820 MHz), the score is **withheld by default**; the physical
+analysis is still shown. See [`MILESTONE3.md`](MILESTONE3.md) and
+[`MILESTONE2.md`](MILESTONE2.md).
 
 > Status: development build, not published. It is not yet approved by PSC for
 > distribution; see `DATA_USE.md` at the repository root.
@@ -19,7 +26,8 @@ how to show it. See [`MILESTONE2.md`](MILESTONE2.md).
 |---|---|
 | Detects plot IDs on `pulsars.nanograv.org` pages (URL, links, `data-plot-id`, "Plot ID: …" labels), or takes one you type | Scrape lists or prefetch candidates |
 | Requests `https://pulsars.nanograv.org/api/psrsearch/plots/<id>/json` for the plot you choose, from the PSC tab, with your session | Contact any other server, CDN or analytics service |
-| Computes 7 image indicators plus DM-curve facts, in JavaScript identical to `src/psc_features.py` | Show a model score to reviewers (Milestone 3) |
+| Computes 7 image indicators plus DM-curve facts, in JavaScript identical to `src/psc_features.py` | Present the score as a probability, a class, or a reason to skip a candidate |
+| Scores supported candidates automatically with `hybrid_E2`; withholds the score outside training coverage (one click to compute anyway) | Score single-pulse or image-only plots |
 | Bundles `hybrid_E2` (ONNX CNN + stacker) and ONNX Runtime Web locally; the model runs in the browser | Load any code or model from a CDN or other server |
 | Warns when a candidate is unlike the training data (telescope, band, array shape, period) | Store candidate data: results live in memory until the panel closes |
 
@@ -45,7 +53,7 @@ The test suite enforces these guarantees (`tests/security.test.mjs`):
 
    This installs the pinned `onnxruntime-web` and copies its two files into
    `vendor/ort/`, after checking their sha256. Without this step everything except
-   the (not yet shown) model score still works.
+   the model score still works, and the panel says why there is no score.
 1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and choose this `extension/` folder.
@@ -62,9 +70,12 @@ any open PSC tabs** so they get the new content script.
 2. Open `chrome-extension://<ID>/src/sidepanel/sidepanel.html?preview=narrow_pulse_200_bins`.
    In Edge it is the same URL with the same ID.
 
-This renders a **synthetic** candidate from `tests/fixtures/features_v1.json`.
-Developers can add `&scorer=hybrid_E2` to run the bundled model on it. Reviewers
-never see that score in Milestone 2. Other cases:
+This renders a **synthetic** candidate from `tests/fixtures/features_v1.json`, scored
+by the bundled model just as live candidates are. Optional parameters:
+- `&telescope=GBT&band=720-920` tries the coverage policy (score withheld);
+- `&scorer=indicators-only` turns the model off.
+
+Other cases:
 - `broad_sinusoid_50_bins`
 - `narrowband_signal`
 - `bursty_in_time`
@@ -176,20 +187,20 @@ tools/vendor-ort.mjs          copies and hash-checks the runtime files
 tests/                        node --test suites and synthetic fixtures
 ```
 
-## Milestone 2 status
+## Status
 
-- **Done:** `hybrid_E2` exported, parity checked at every step, the JavaScript
-  preprocessing written, and ONNX Runtime Web bundled locally. The checks:
-  - Python vs ONNX;
-  - ONNX vs ONNX Runtime Web;
-  - synthetic previews in a real Chromium browser under the extension CSP.
-
-  Details, numbers and limitations are in [`MILESTONE2.md`](MILESTONE2.md).
-- **Not done (Milestone 3):**
-  - showing the score to reviewers, as an experimental priority score and never a
-    probability;
-  - deciding how coverage warnings qualify the score;
-  - running the live browser path on real PSC candidates.
+- **Milestone 1:** side panel, detection, the authorized fetch, physical indicators.
+  Tested live; see [`LIVE_TESTING.md`](LIVE_TESTING.md).
+- **Milestone 2:** `hybrid_E2` exported and parity checked, with ONNX Runtime Web
+  bundled locally; see [`MILESTONE2.md`](MILESTONE2.md).
+- **Milestone 3:** the reviewer-facing score, coverage policy, held-out
+  interpretation, failure handling and performance. Tested live in Chrome; see
+  [`MILESTONE3.md`](MILESTONE3.md).
+- **Not done:**
+  - live checks in Edge and Brave;
+  - a test on new, independent PSC data, which is the only scientific validation of
+    the score;
+  - PSC's permission before sharing beyond the team.
 
 ## Known limitations
 

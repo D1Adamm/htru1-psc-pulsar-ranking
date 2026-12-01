@@ -96,3 +96,91 @@ not worth hiding the score for.
   loads the extension when needed.
 - **Scientific validation is unchanged.** The evidence for the score remains
   EXP-011's, on reused data, until a new-data test.
+
+## Results (2026-12-01)
+
+The plan above was implemented without changes. No model was retrained, and the
+artifacts are byte-identical to Milestone 2's: the hashes are checked by tests, and
+the score reference records them.
+
+### Implementation validation
+
+| # | Check | Where | Result |
+|---|---|---|---|
+| E1 | Browser vs Python, **live PSC candidates** through the reviewer path (open the candidate page; the panel analyzes automatically) | Chrome 158, signed in | **12 candidates** (AO327 and GBNCC × known pulsar, RFI, noise, 2 each): score max \|diff\| **9.3e-7**, CNN logits **1.9e-6** (tolerance 1e-4) |
+| E1′ | Same, synthetic candidates | headless Brave | 12 cases, max \|diff\| 1.8e-6 |
+| E2 | GBT 820 MHz candidate | Chrome, live | Score **withheld** (major: band 720–920 MHz); indicators and plots shown. "Compute anyway" gives an out-of-coverage score with no held-out comparison |
+| E2′ | Unknown telescope | headless Brave | Withheld (telescope-unseen, band-unseen) |
+| E3 | Single-pulse plot | Chrome, live | "This is a single-pulse plot …"; previous result hidden |
+| E3 | Missing runtime files | headless Brave | "No model score: the model runtime is not installed …"; all 5 indicators shown |
+| E3 | Four candidate clicks within milliseconds; two navigations 0.3 s apart | Chrome, live | Only the last request's result, status and highlight shown; no stale result |
+| E3 | Model load failure, inference failure, serialized inference | unit tests (fake runtime) | Specific reasons, retry after a load failure, never two inferences at once |
+| E4 | Toolbar button opens the panel | Chrome, by the owner | Works |
+| — | Side panel network traffic (reload, then 3 analyses) | Chrome, live | 24 requests, **all extension files**; nothing outside the extension |
+| — | PSC tab during testing | Chrome, live | Plot JSON by GET only, no request bodies; no grading or posting URL; third-party requests only PSC's own Google Fonts |
+
+### Performance
+
+| Measurement | Value | How |
+|---|---|---|
+| Model load: runtime, wasm, ONNX session (once per panel) | 175 ms live in Chrome; 53–64 ms warm and 177 ms cold in headless Brave | `performance.now()` around runtime import and session creation |
+| CNN input preparation | about 0.7 ms (median) | per candidate |
+| CNN inference | about 0.5 ms median; up to 9 ms on the first call | per candidate |
+| Stacker | < 0.1 ms | per candidate |
+| Whole analysis: validation, features, input, inference, stacker, interpretation | 3.5 ms median, 18 ms max (Chrome, live); 4.1 / 15.6 ms (headless Brave) | per candidate, excluding the PSC fetch |
+| Memory added by the model | JS heap +4.1 MB (2.6 → 6.7 MB after forced GC); WebAssembly memory 16 MB | headless Brave; WebAssembly memory read through test-harness instrumentation |
+
+### Decisions
+
+- **Interpretation source.** Only the deployed pair's own held-out fold, as planned.
+  The 521 non-uncertain held-out rows give 58 units. Text comparisons appear for
+  AO327 RFI (23), GBNCC known pulsars (12) and GBNCC RFI (12). The other classes say
+  "too few to compare" and still show their dots.
+- **Display.** One number to one decimal, with "Higher means look at it sooner …
+  not a probability and not a classification". There is no colour scale, threshold
+  or label.
+- **Withheld scores stay one click away** ("Compute anyway"). When computed, the
+  number is shown dimmed and struck through, with an out-of-coverage note and no
+  comparison.
+- **Warm start.** The model loads when the panel opens, so the first candidate
+  doesn't wait for it. If loading fails, the analysis continues without a score.
+- **Cache.** In-memory only, per panel. Keys include the scorer and whether the
+  reviewer asked to compute a withheld score. Raw payloads are kept per plot so that
+  "Compute anyway" doesn't fetch again.
+
+### Implementation validation is not scientific validation
+
+Everything above shows that the browser computes **the same number** as the Python
+reference, quickly and safely. None of it shows the number is **useful on new PSC
+data**. The scientific evidence is unchanged from EXP-011:
+- reused AO327/GBNCC data;
+- limited RFI types;
+- noise from one night per survey;
+- 9 labels awaiting expert review.
+
+### Limitations and unresolved issues
+
+- **Edge was not tested live**, and Brave was not tested live this milestone:
+  - their test windows were open, but the extension was not loaded in Edge and
+    neither was signed in;
+  - Edge 158 does not accept `--load-extension`, so it needs a manual
+    **Load unpacked**;
+  - Brave was covered headlessly with synthetic candidates.
+- **Small held-out reference.** AO327 known pulsars (7), AO327 noise (1) and GBNCC
+  noise (3) are too few for text comparisons.
+- **Candidates from the model's own training data** are compared against held-out
+  examples just like new candidates, which flatters them. The panel can't tell which
+  candidates were in training without shipping a list of PSC plot IDs, which
+  `DATA_USE.md` currently rules out.
+- **GBT 350 MHz data from another survey** with a band overlapping GBNCC's would be
+  scored as GBNCC-like. The policy only checks telescope, band, shape and period.
+- **Memory** was measured in headless Brave only. The WebAssembly memory figure comes
+  from test-harness instrumentation, not from the product.
+
+### Remaining work (not started)
+
+- Live checks in Edge and Brave when the extension can be loaded and signed in.
+- The new-data test (EXP-012 in the audit plan). It is the only way to establish
+  whether the score helps reviewers.
+- Resolve the `DATA_USE.md` permission question before sharing the extension or its
+  model beyond the team.

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PSC Candidate Assistant (experimental)",
   "short_name": "PSC Assistant",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Experimental decision support for Pulsar Search Collaboratory reviewers. Analyzes candidate plots in your browser; sends no data anywhere.",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel"],

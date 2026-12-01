@@ -66,3 +66,17 @@ requests over about 13 minutes.
 - During one check, 50 plots were fetched in a row from a 50-row list (read-only GETs
   through the owner's session). The extension itself never prefetches; that was the
   test harness.
+
+---
+
+## Milestone 3 live testing (2026-12-01)
+
+Live testing of the reviewer-facing model score was done in Chrome 158, with the
+owner signed in and the extension loaded by hand. Results, timings, network audit
+and limitations are in [`MILESTONE3.md`](MILESTONE3.md#results-2026-12-01).
+- 12 real candidates matched the Python reference to 9.3e-7.
+- GBT 820 MHz scores were withheld.
+- No stale results appeared during rapid switching.
+- The side panel made no requests outside the extension.
+
+Edge and Brave were not tested live this time.

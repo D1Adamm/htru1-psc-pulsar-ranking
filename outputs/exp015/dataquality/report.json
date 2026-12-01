@@ -1,0 +1,423 @@
+{
+  "artifact_only_forest_test_T": {
+    "AO327 RFI": {
+      "T": {
+        "high": 0.9999257844726095,
+        "low": 0.9863690378528802,
+        "value": 0.9957420924574208
+      },
+      "W": {
+        "high": 1.0027099396473518,
+        "low": 0.9758096656912528,
+        "value": 0.9950780719619824
+      },
+      "X": {
+        "high": 0.9994813851790801,
+        "low": 0.991291401854168,
+        "value": 0.9973127736085053
+      },
+      "fpr_at_90": 0.007299270072992702,
+      "one_random": 0.9954173908006027,
+      "one_strongest": 0.9952641640597845,
+      "source_pr_auc": 0.9621214401695187
+    },
+    "GBNCC RFI": {
+      "T": {
+        "high": 1.0004847253666949,
+        "low": 0.9628352413858186,
+        "value": 0.9883287404765765
+      },
+      "W": {
+        "high": 0.591796286468912,
+        "low": 0.18865331287378195,
+        "value": 0.38833054159687325
+      },
+      "X": {
+        "high": 1.0,
+        "low": 1.0,
+        "value": 1.0
+      },
+      "fpr_at_90": 0.0,
+      "one_random": 0.9737461501053654,
+      "one_strongest": 0.9758604852218079,
+      "source_pr_auc": 0.9868222622476877
+    }
+  },
+  "artifact_table": {
+    "ao327_known_pulsar": {
+      "alternating_blank_tvp": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "bandpass_unevenness": {
+        "mean": 0.4353254988640591,
+        "median": 0.3663534031068787
+      },
+      "blank_fvp_frac": {
+        "mean": 0.01225,
+        "median": 0.0
+      },
+      "blank_tvp_frac": {
+        "mean": 0.00075,
+        "median": 0.0
+      },
+      "edge_peak": {
+        "mean": 0.064,
+        "median": 0.0
+      },
+      "hot_row_ratio": {
+        "mean": 2.927105193921191,
+        "median": 1.9541909869140177
+      },
+      "phase_bins": {
+        "mean": 151.8,
+        "median": 200.0
+      },
+      "ramp": {
+        "mean": 0.18440092871845315,
+        "median": 0.16986339891145735
+      },
+      "subbands": {
+        "mean": 111.744,
+        "median": 128.0
+      },
+      "subints": {
+        "mean": 28.36,
+        "median": 24.0
+      }
+    },
+    "ao327_noise": {
+      "alternating_blank_tvp": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "bandpass_unevenness": {
+        "mean": 0.39797723175227867,
+        "median": 0.391265836990432
+      },
+      "blank_fvp_frac": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "blank_tvp_frac": {
+        "mean": 0.006333333333333333,
+        "median": 0.0
+      },
+      "edge_peak": {
+        "mean": 0.088,
+        "median": 0.0
+      },
+      "hot_row_ratio": {
+        "mean": 2.0218483167007206,
+        "median": 1.9832273508538538
+      },
+      "phase_bins": {
+        "mean": 47.24,
+        "median": 50.0
+      },
+      "ramp": {
+        "mean": 0.1989901354894257,
+        "median": 0.15969300487610794
+      },
+      "subbands": {
+        "mean": 128.0,
+        "median": 128.0
+      },
+      "subints": {
+        "mean": 13.824,
+        "median": 12.0
+      }
+    },
+    "ao327_rfi": {
+      "alternating_blank_tvp": {
+        "mean": 0.2518248175182482,
+        "median": 0.0
+      },
+      "bandpass_unevenness": {
+        "mean": 0.24589382032758217,
+        "median": 0.20809861366911264
+      },
+      "blank_fvp_frac": {
+        "mean": 0.0006130246350364964,
+        "median": 0.0
+      },
+      "blank_tvp_frac": {
+        "mean": 0.44346936518469365,
+        "median": 0.5
+      },
+      "edge_peak": {
+        "mean": 0.29927007299270075,
+        "median": 0.0
+      },
+      "hot_row_ratio": {
+        "mean": 1.8137398873554498,
+        "median": 1.5807908465468654
+      },
+      "phase_bins": {
+        "mean": 199.08759124087592,
+        "median": 200.0
+      },
+      "ramp": {
+        "mean": 0.5021728591716662,
+        "median": 0.5097068343394886
+      },
+      "subbands": {
+        "mean": 74.62773722627738,
+        "median": 64.0
+      },
+      "subints": {
+        "mean": 17.131386861313867,
+        "median": 16.0
+      }
+    },
+    "gbncc_known_pulsar": {
+      "alternating_blank_tvp": {
+        "mean": 0.0033333333333333335,
+        "median": 0.0
+      },
+      "bandpass_unevenness": {
+        "mean": 0.763032024684225,
+        "median": 0.7461741593646921
+      },
+      "blank_fvp_frac": {
+        "mean": 0.19630208333333332,
+        "median": 0.1953125
+      },
+      "blank_tvp_frac": {
+        "mean": 0.006944444444444443,
+        "median": 0.0
+      },
+      "edge_peak": {
+        "mean": 0.08,
+        "median": 0.0
+      },
+      "hot_row_ratio": {
+        "mean": 3.254662315203212,
+        "median": 3.0049964888095797
+      },
+      "phase_bins": {
+        "mean": 140.0,
+        "median": 100.0
+      },
+      "ramp": {
+        "mean": 0.16646840676039507,
+        "median": 0.12316383469203329
+      },
+      "subbands": {
+        "mean": 237.65333333333334,
+        "median": 128.0
+      },
+      "subints": {
+        "mean": 33.2,
+        "median": 30.0
+      }
+    },
+    "gbncc_noise": {
+      "alternating_blank_tvp": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "bandpass_unevenness": {
+        "mean": 0.7867570020081226,
+        "median": 0.7662822219678251
+      },
+      "blank_fvp_frac": {
+        "mean": 0.1960078125,
+        "median": 0.1953125
+      },
+      "blank_tvp_frac": {
+        "mean": 0.00046666666666666666,
+        "median": 0.0
+      },
+      "edge_peak": {
+        "mean": 0.08,
+        "median": 0.0
+      },
+      "hot_row_ratio": {
+        "mean": 3.345415240893803,
+        "median": 3.167813040910582
+      },
+      "phase_bins": {
+        "mean": 82.72,
+        "median": 50.0
+      },
+      "ramp": {
+        "mean": 0.2205494145429182,
+        "median": 0.16073152656470596
+      },
+      "subbands": {
+        "mean": 196.352,
+        "median": 128.0
+      },
+      "subints": {
+        "mean": 40.06,
+        "median": 40.0
+      }
+    },
+    "gbncc_rfi": {
+      "alternating_blank_tvp": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "bandpass_unevenness": {
+        "mean": 0.8382473028900688,
+        "median": 0.7761501195079483
+      },
+      "blank_fvp_frac": {
+        "mean": 0.19334956030150754,
+        "median": 0.1953125
+      },
+      "blank_tvp_frac": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "edge_peak": {
+        "mean": 0.11557788944723618,
+        "median": 0.0
+      },
+      "hot_row_ratio": {
+        "mean": 3.6797951653561825,
+        "median": 3.1694814747792766
+      },
+      "phase_bins": {
+        "mean": 50.0,
+        "median": 50.0
+      },
+      "ramp": {
+        "mean": 0.24287700431486803,
+        "median": 0.21031106486644024
+      },
+      "subbands": {
+        "mean": 128.0,
+        "median": 128.0
+      },
+      "subints": {
+        "mean": 40.0,
+        "median": 40.0
+      }
+    }
+  },
+  "balance": {
+    "ao327_known_pulsar": {
+      "rows": 500,
+      "units": 42
+    },
+    "ao327_noise": {
+      "rows": 500,
+      "units": 5
+    },
+    "ao327_rfi": {
+      "rows": 548,
+      "units": 86
+    },
+    "gbncc_known_pulsar": {
+      "rows": 300,
+      "units": 62
+    },
+    "gbncc_noise": {
+      "rows": 500,
+      "units": 19
+    },
+    "gbncc_rfi": {
+      "rows": 398,
+      "units": 69
+    }
+  },
+  "code": {
+    "commit": "fca90d6afd05f86c3008a6b148efd1d6ab6e8370",
+    "dirty_code": []
+  },
+  "data_requirements": {
+    "AO327 RFI": {
+      "halfwidth_by_sources": {
+        "10": 0.026562531045129435,
+        "20": 0.01910003328592026,
+        "40": 0.04365634798663252,
+        "42": 0.04128115364065447
+      },
+      "sources_for_halfwidth_0.015": 319
+    },
+    "GBNCC RFI": {
+      "halfwidth_by_sources": {
+        "10": 0.07842357867387681,
+        "20": 0.07637230696895946,
+        "40": 0.07238049584021347,
+        "62": 0.05906476847777187
+      },
+      "sources_for_halfwidth_0.015": 962
+    }
+  },
+  "labels": {
+    "fundamental_pulsar_rows": 242,
+    "label_uncertain_rows": 9,
+    "match_classes": {
+      "A": 479,
+      "B1": 153,
+      "B2": 62,
+      "B3": 7,
+      "C1": 21,
+      "C2": 45,
+      "D": 33
+    },
+    "psc_count_distribution": {
+      "ao327_known_pulsar": {
+        "1": 448,
+        "2": 43,
+        "3": 9
+      },
+      "ao327_noise": {
+        "2": 5,
+        "3": 192,
+        "4": 156,
+        "5": 147
+      },
+      "ao327_rfi": {
+        "1": 509,
+        "2": 33,
+        "3": 4,
+        "4": 2
+      },
+      "gbncc_known_pulsar": {
+        "1": 259,
+        "2": 20,
+        "3": 7,
+        "4": 3,
+        "5": 11
+      },
+      "gbncc_noise": {
+        "2": 185,
+        "3": 48,
+        "4": 4,
+        "5": 263
+      },
+      "gbncc_rfi": {
+        "1": 291,
+        "2": 78,
+        "3": 13,
+        "4": 6,
+        "5": 10
+      }
+    },
+    "weak_known_pulsar_rows_snr_lt_5": {
+      "ao327": 17,
+      "gbncc": 18
+    }
+  },
+  "rfi_diversity": {
+    "ao327": {
+      "effective_families": 7.541231882780082,
+      "nights": 86,
+      "period_families": 15,
+      "rows": 548,
+      "top_family_share": 0.24635036496350365
+    },
+    "gbncc": {
+      "effective_families": 7.225968374756405,
+      "nights": 69,
+      "period_families": 12,
+      "rows": 398,
+      "top_family_share": 0.3165829145728643
+    }
+  },
+  "stage": "Track C data quality"
+}

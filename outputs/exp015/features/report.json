@@ -1,0 +1,223 @@
+{
+  "F_star": "v2",
+  "acceptance": {
+    "LR_v1": {
+      "A1_sensitivity": {
+        "pass": true,
+        "snr90_noise_w0.05": {
+          "ao327": 7.085253118121791,
+          "gbncc": 7.58289786223278
+        }
+      },
+      "A2_physics_ordering": {
+        "failing": [
+          "ao327_noise_bursty",
+          "ao327_rfi_narrowband",
+          "ao327_rfi_bursty",
+          "gbncc_noise_narrowband",
+          "gbncc_noise_bursty",
+          "gbncc_rfi_narrowband",
+          "gbncc_rfi_bursty"
+        ],
+        "pass": false
+      },
+      "A3_invariance": {
+        "failing": [
+          "phase_roll_gbncc"
+        ],
+        "frac_over_10": {
+          "freq_reverse_ao327": 0.0,
+          "freq_reverse_gbncc": 0.0,
+          "phase_roll_ao327": 0.05,
+          "phase_roll_gbncc": 0.14035087719298245
+        },
+        "pass": false
+      },
+      "B_bursty": {
+        "median": {
+          "ao327": -0.573655787190255,
+          "gbncc": -0.3683559323743202
+        },
+        "pass": false
+      },
+      "criteria_met": 1
+    },
+    "LR_v1v2": {
+      "A1_sensitivity": {
+        "pass": true,
+        "snr90_noise_w0.05": {
+          "ao327": 5.882027649769589,
+          "gbncc": 4.100872600349041
+        }
+      },
+      "A2_physics_ordering": {
+        "failing": [
+          "ao327_noise_bursty",
+          "ao327_rfi_bursty",
+          "gbncc_noise_bursty",
+          "gbncc_rfi_bursty"
+        ],
+        "pass": false
+      },
+      "A3_invariance": {
+        "failing": [
+          "phase_roll_gbncc"
+        ],
+        "frac_over_10": {
+          "freq_reverse_ao327": 0.0,
+          "freq_reverse_gbncc": 0.0,
+          "phase_roll_ao327": 0.03666666666666667,
+          "phase_roll_gbncc": 0.11842105263157894
+        },
+        "pass": false
+      },
+      "B_bursty": {
+        "median": {
+          "ao327": -0.39309367122144545,
+          "gbncc": -0.23053392934735983
+        },
+        "pass": false
+      },
+      "criteria_met": 1
+    },
+    "LR_v2": {
+      "A1_sensitivity": {
+        "pass": true,
+        "snr90_noise_w0.05": {
+          "ao327": 5.932957746478872,
+          "gbncc": 4.639363241678726
+        }
+      },
+      "A2_physics_ordering": {
+        "failing": [
+          "ao327_noise_bursty",
+          "ao327_rfi_bursty",
+          "gbncc_noise_bursty",
+          "gbncc_rfi_bursty"
+        ],
+        "pass": false
+      },
+      "A3_invariance": {
+        "failing": [],
+        "frac_over_10": {
+          "freq_reverse_ao327": 0.0,
+          "freq_reverse_gbncc": 0.0,
+          "phase_roll_ao327": 0.0,
+          "phase_roll_gbncc": 0.0
+        },
+        "pass": true
+      },
+      "B_bursty": {
+        "median": {
+          "ao327": -1.0263797083083486,
+          "gbncc": -0.8317118710812936
+        },
+        "pass": false
+      },
+      "criteria_met": 2
+    }
+  },
+  "chosen_C": {
+    "v1": {
+      "0.1": 8,
+      "1.0": 4,
+      "10.0": 2,
+      "100.0": 1
+    },
+    "v1v2": {
+      "0.01": 1,
+      "0.1": 7,
+      "1.0": 3,
+      "100.0": 4
+    },
+    "v2": {
+      "0.01": 1,
+      "0.1": 5,
+      "10.0": 2,
+      "100.0": 7
+    }
+  },
+  "code": {
+    "commit": "2a1e5aca023845d1624f6d5c4aab74382b709a42",
+    "dirty_code": []
+  },
+  "dev_T": {
+    "AO327 RFI": {
+      "LR_v1": {
+        "high": 1.0006500606123903,
+        "low": 0.9502231530028306,
+        "value": 0.9860966284323949
+      },
+      "LR_v1v2": {
+        "high": 0.9995178796399685,
+        "low": 0.9809685547700325,
+        "value": 0.9932365890395087
+      },
+      "LR_v2": {
+        "high": 0.9981891811798852,
+        "low": 0.963918425886869,
+        "value": 0.9851697369945546
+      }
+    },
+    "GBNCC RFI": {
+      "LR_v1": {
+        "high": 0.9304155178657629,
+        "low": 0.8212617931183959,
+        "value": 0.8811800940184794
+      },
+      "LR_v1v2": {
+        "high": 0.9547461845256762,
+        "low": 0.8622179925603163,
+        "value": 0.9122899443453828
+      },
+      "LR_v2": {
+        "high": 0.9592133728099774,
+        "low": 0.8692544926504264,
+        "value": 0.9176527800291782
+      }
+    }
+  },
+  "selection": {
+    "baseline_dev_T": {
+      "AO327 RFI": 0.9860966284323949,
+      "GBNCC RFI": 0.8811800940184794
+    },
+    "flagged_no_eligible": false,
+    "ranking": [
+      {
+        "criteria_met": 2,
+        "dev_T": {
+          "AO327 RFI": 0.9851697369945546,
+          "GBNCC RFI": 0.9176527800291782
+        },
+        "eligible": true,
+        "mean_dev_T": 0.9514112585118664,
+        "name": "LR_v2"
+      },
+      {
+        "criteria_met": 1,
+        "dev_T": {
+          "AO327 RFI": 0.9932365890395087,
+          "GBNCC RFI": 0.9122899443453828
+        },
+        "eligible": true,
+        "mean_dev_T": 0.9527632666924457,
+        "name": "LR_v1v2"
+      },
+      {
+        "criteria_met": 1,
+        "dev_T": {
+          "AO327 RFI": 0.9860966284323949,
+          "GBNCC RFI": 0.8811800940184794
+        },
+        "eligible": true,
+        "mean_dev_T": 0.9336383612254371,
+        "name": "LR_v1"
+      }
+    ],
+    "selected": [
+      "LR_v2"
+    ]
+  },
+  "stage": "Track B features"
+}

@@ -1,0 +1,5 @@
+# PSC-derived or large: keep local (DATA_USE.md).
+cache/
+runs/
+gate/
+*/rows/

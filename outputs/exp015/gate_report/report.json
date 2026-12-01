@@ -1,0 +1,6 @@
+{
+  "max_abs_logit_diff": 0.0,
+  "passed": true,
+  "rows": 1053,
+  "tolerance": 0.001
+}

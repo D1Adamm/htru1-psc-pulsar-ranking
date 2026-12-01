@@ -1,0 +1,62 @@
+{
+  "scorer": "hybrid_E2",
+  "status": "Experimental decision support. Score is an uncalibrated priority score (pulsar log-odds), not a probability.",
+  "selection": "EXP-011 pre-specified v0 rule chose hybrid_E2; the deployed pair is run E2_a0_f0_s42, chosen by position (first in the EXP-009 plan), not by performance.",
+  "cnn": {
+    "architecture": "ThreeClassCNN (src/models/three_class_head.py), random initialization (E2)",
+    "source_checkpoint": "outputs/exp009/runs/E2_a0_f0_s42/best.pt",
+    "source_checkpoint_sha256": "2fcacaeaab8f528a918b4ad3742b19fdde5df0830669f4ef00caa5b0f84ad0d6",
+    "training": {
+      "recipe": {
+        "batch_size": 32,
+        "epochs": 40,
+        "learning_rate": 0.001,
+        "optimizer": "Adam",
+        "selection": "validation accuracy"
+      },
+      "best_epoch": 26,
+      "best_val_accuracy": 0.9204545617103577,
+      "split_sizes": {
+        "test": 522,
+        "train": 1688,
+        "val": 528,
+        "val_scored": 531
+      },
+      "model_seed": 42
+    },
+    "trained_at_commit": "f0618d7880bcc86120f3de053e2469e0ed2bf2bc",
+    "input": "arrays_to_tensor: bilinear resize (align_corners=False, no antialias) of FvP and TvP to 32x32, per-channel min-max, float32, shape (1, 2, 32, 32), channel 0 = FvP",
+    "output": "logits over [known_pulsar, rfi, noise]",
+    "onnx_file": "cnn_e2.onnx",
+    "onnx_opset": 17,
+    "onnx_sha256": "78b88d0f84d42e2865b6124e37a825d4404e1419764dd686b0acc53de53b7aef"
+  },
+  "stacker": {
+    "file": "stacker.json",
+    "fit_on": "non-uncertain rows of validation fold 1 (assignment 0)",
+    "fit_rows": 528
+  },
+  "held_out_boundaries": "Folds 2-4 trained the CNN; fold 1 chose its epoch and fit the stacker; fold 0 is the pair's untouched test fold (assignment 0 of data/psc/folds/folds_v1.json).",
+  "data_sha256": {
+    "manifest": "273379bd6d3cc02bd4feb7cb8256dab965201eae0c30b6ca5be4d7b4fc0ad93f",
+    "identity": "e225cc6459762c9dd18460b95a2be05c8dbadc5a4389cab565b28efe4363bc1d",
+    "folds": "ef4681d2ae99c51cf3b17bfab4a7d794d9bc248fe41753f00b789ed1ee045890"
+  },
+  "parity": {
+    "P1_refit_stacker_vs_exp011_max_abs": 4.999714668940669e-07,
+    "P1_json_math_vs_sklearn_max_abs": 7.105427357601002e-15,
+    "P2_onnx_vs_pytorch_logits_max_abs": 9.298324584960938e-06,
+    "P2_rows": 2746,
+    "P3_deployed_vs_exp011_score_max_abs": 2.413161645620221e-06,
+    "P3_rows": 522,
+    "pytorch_log_odds_vs_stored_exp009_max_abs": 5.519383575958159e-06
+  },
+  "versions": {
+    "python": "3.13.14",
+    "torch": "2.13.0",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.31.1",
+    "sklearn": "1.9.0",
+    "numpy": "2.5.1"
+  }
+}

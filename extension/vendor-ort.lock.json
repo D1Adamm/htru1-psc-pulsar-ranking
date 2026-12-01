@@ -1,0 +1,10 @@
+{
+  "package": "onnxruntime-web",
+  "version": "1.31.1",
+  "license": "MIT",
+  "note": "Files the extension loads from vendor/ort/. Recreate with `npm ci && npm run vendor`; the hashes are verified on copy and by tests/security.test.mjs.",
+  "files": {
+    "ort.wasm.bundle.min.mjs": "51bd7168175767324ab0acfcfc4ca94a096a3826e3ebac9ccc4f195eb865f8dd",
+    "ort-wasm-simd-threaded.wasm": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+  }
+}

@@ -1,6 +1,7 @@
 // Static guarantees: minimal permissions, no remote code, and PSC is the only host contacted.
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -24,8 +25,9 @@ test("manifest is MV3 with only the side panel permission and the PSC host", () 
   assert.equal(manifest.optional_permissions, undefined);
   assert.equal(manifest.externally_connectable, undefined);
   for (const script of manifest.content_scripts) assert.deepEqual(script.matches, ["https://pulsars.nanograv.org/*"]);
-  assert.match(manifest.content_security_policy.extension_pages, /connect-src 'self'/);
-  assert.doesNotMatch(manifest.content_security_policy.extension_pages, /unsafe-eval|https?:/);
+  // Milestone 2 adds exactly one thing: 'wasm-unsafe-eval', which ONNX Runtime's wasm
+  // backend needs. Network access stays limited to the extension itself.
+  assert.equal(manifest.content_security_policy.extension_pages, "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self'");
 });
 
 test("every file the manifest names exists", () => {
@@ -65,4 +67,31 @@ test("no hard-coded host other than PSC, and no remote scripts or styles", () =>
 
 test("nothing is persisted: no storage permission or storage API use", () => {
   for (const path of sources) assert.doesNotMatch(read(path), /chrome\.storage|localStorage|indexedDB/, relative(root, path));
+});
+
+const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+
+test("ONNX Runtime is loaded only from the vendored copy, single-threaded, with no proxy", () => {
+  const runtime = read(join(root, "src", "sidepanel", "hybrid_runtime.js"));
+  assert.match(runtime, /import\("\.\.\/\.\.\/vendor\/ort\/ort\.wasm\.bundle\.min\.mjs"\)/);
+  assert.match(runtime, /chrome\.runtime\.getURL\("vendor\/ort\/ort-wasm-simd-threaded\.wasm"\)/);
+  assert.match(runtime, /numThreads = 1/);
+  assert.match(runtime, /proxy = false/);
+  for (const path of sources) assert.doesNotMatch(read(path), /onnxruntime-web["']|cdn\.|jsdelivr|unpkg/, relative(root, path));
+});
+
+test("vendored ONNX Runtime files, when present, match the pinned hashes", () => {
+  const lock = JSON.parse(read(join(root, "vendor-ort.lock.json")));
+  const pkg = JSON.parse(read(join(root, "package.json")));
+  assert.equal(pkg.devDependencies["onnxruntime-web"], lock.version, "package.json and the lock pin the same version");
+  for (const [name, expected] of Object.entries(lock.files)) {
+    const path = join(root, "vendor", "ort", name);
+    if (existsSync(path)) assert.equal(sha256(path), expected, name);
+  }
+});
+
+test("model files match the model card and stacker fixtures", () => {
+  const card = JSON.parse(read(join(root, "models", "hybrid_e2", "model_card.json")));
+  assert.equal(sha256(join(root, "models", "hybrid_e2", "cnn_e2.onnx")), card.cnn.onnx_sha256);
+  assert.match(card.status, /not a probability/);
 });

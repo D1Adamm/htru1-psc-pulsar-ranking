@@ -45,6 +45,18 @@ class ExtensionSyncTest(unittest.TestCase):
             "extension reference is stale: run python scripts/make_extension_reference.py",
         )
 
+    def test_hybrid_fixtures_match_python_reference(self):
+        try:
+            import onnxruntime  # noqa: F401
+        except ImportError:
+            self.skipTest("onnxruntime not installed (pip install -r requirements-extension.txt)")
+        fixtures = _load("make_hybrid_e2_fixtures")
+        self.assertEqual(
+            fixtures.OUTPUT.read_text(),
+            fixtures.render(fixtures.build()),
+            "hybrid_E2 fixtures are stale: run python scripts/make_hybrid_e2_fixtures.py",
+        )
+
     def test_fixtures_hold_no_psc_plot_ids(self):
         text = (EXTENSION / "tests" / "fixtures" / "features_v1.json").read_text()
         self.assertIn("Synthetic data only", text)

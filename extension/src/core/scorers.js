@@ -1,27 +1,26 @@
-// Pluggable model scorers. Milestone 1 ships none; Milestone 2 adds hybrid_E2.
+// Pluggable model scorers.
 //
-// Scorer contract (keep stable so Milestone 2 only adds a module):
+// Scorer contract:
 //   id:       string, e.g. "hybrid_E2"
 //   version:  string tied to a frozen model artifact
 //   async score({ payload, features, summary, survey }) ->
 //       { available: false, reason: string }
-//     | { available: true, value: number, kind: "priority-score", label: string, notes: string[] }
+//     | { available: true, value: number, kind: "priority-score", label: string, notes: string[], details?: object }
 //
-// hybrid_E2 (EXP-011) will need: the bilinear32 2x32x32 tensor (a JavaScript port of
-// arrays_to_tensor), the E2 CNN as ONNX (onnxruntime-web, bundled locally, never
-// from a CDN), and the stacker coefficients over [CNN log-odds, 7 image features,
-// survey indicator]. Scores must stay labelled as experimental priority scores,
+// Milestone 2 adds hybrid_E2 (scorers/hybrid_e2.js, registered by
+// sidepanel/hybrid_runtime.js). Reviewers still see indicators only: presenting the
+// score is Milestone 3. Scores must stay labelled as experimental priority scores,
 // never probabilities.
 
 export const SCORER_API_VERSION = 1;
 
 export const indicatorsOnly = {
   id: "indicators-only",
-  version: "m1",
+  version: "m2",
   async score() {
     return {
       available: false,
-      reason: "No model score in Milestone 1. The planned scorer (hybrid_E2: CNN + physical features, chosen in EXP-011) arrives in Milestone 2.",
+      reason: "No model score is shown yet. The hybrid_E2 scorer (CNN + physical features, chosen in EXP-011) is bundled and tested; showing its score to reviewers comes in Milestone 3.",
     };
   },
 };

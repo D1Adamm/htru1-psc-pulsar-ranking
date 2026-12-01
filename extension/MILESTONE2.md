@@ -76,3 +76,96 @@ Real PSC rows are used only locally (P2, P3). Committed fixtures are synthetic.
 - The scorer can be exercised in the synthetic preview with `&scorer=hybrid_E2`.
 - The score is an **experimental priority score**. It is not calibrated and must
   never be presented as a probability.
+
+## Results (2026-12-01)
+
+All seven pre-specified parity checks passed. The plan above was followed with no
+changes.
+
+| # | Check | Tolerance | Result |
+|---|---|---|---|
+| P1 | Refit stacker vs EXP-011 stored scores, 522 test rows of the run | 1e-5 | **5.0e-7**. The JSON arithmetic matches sklearn to 7e-15 |
+| P2 | ONNX Runtime (Python) vs PyTorch logits, all 2,746 local rows | 1e-4 | **9.3e-6** |
+| P3 | Deployed end-to-end score vs EXP-011, 522 test rows | 1e-3 | **2.4e-6** |
+| P4 | JavaScript CNN input vs `arrays_to_tensor`, 12 synthetic candidates (24,576 pixels) | 1e-6 | **1.8e-7** |
+| P5 | JavaScript stacker vs Python, 12 synthetic candidates | 1e-9 | **3.6e-15** |
+| P6 | ONNX Runtime Web (Node) vs Python: logits / final score | 1e-4 | **4.2e-6 / 1.9e-6** |
+| P7 | Extension in headless Brave: vendored runtime under the extension CSP, 12 synthetic previews | 1e-4 | **1.8e-6**; no console errors; no requests outside the extension |
+
+**Two further observations:**
+- The PyTorch log-odds also match the EXP-009 stored test scores to 5.5e-6.
+- If the runtime is not vendored, the scorer fails safely. The browser only tries
+  the missing local file (no external fallback), and the panel shows no score with
+  the install instruction.
+
+### What was built
+
+| Piece | Where |
+|---|---|
+| Python reference scorer: the definition the browser must match | `src/hybrid_e2.py` |
+| Export with checks P1–P3; refuses to overwrite | `scripts/export_hybrid_e2.py` |
+| CNN as ONNX (opset 17, 1.07 MB), stacker, model card | `extension/models/hybrid_e2/` |
+| CNN input preprocessing in JavaScript (PyTorch float32 bilinear and min-max) | `extension/src/core/preprocess.js` |
+| Stacker arithmetic and stacker-file validation | `extension/src/core/hybrid.js` |
+| `hybrid_E2` scorer, with the runtime injected | `extension/src/core/scorers/hybrid_e2.js` |
+| Local ONNX Runtime loader (single thread, no proxy) | `extension/src/sidepanel/hybrid_runtime.js` |
+| Pinned runtime vendoring with sha256 checks | `extension/tools/vendor-ort.mjs`, `extension/vendor-ort.lock.json` |
+| Synthetic fixtures | `scripts/make_hybrid_e2_fixtures.py`, `extension/tests/fixtures/hybrid_e2_v1.json` |
+| Tests | `extension/tests/hybrid.test.mjs`, the additions to `security.test.mjs`, `tests/test_hybrid_e2.py`, `tests/test_extension.py` |
+
+### Implementation decisions
+
+- **Runtime version.** ONNX Runtime 1.31.1 is used for both Python and the browser
+  (released 2026-10-26), so parity is tested against one runtime version. `onnx`
+  is 1.23.2.
+- **Runtime build.** `ort.wasm.bundle.min.mjs` is the wasm-only ES module with its
+  glue code built in. Only the `.wasm` binary is loaded beside it. The WebGPU and
+  WebNN builds are not shipped.
+- **Single thread.** Threads would need cross-origin isolation and worker scripts.
+  The model takes milliseconds, so threading buys nothing.
+- **Vendored files are not committed** (about 15 MB). `npm ci` installs the exact
+  version from `package-lock.json`, and `npm run vendor` copies the two files only
+  if their sha256 matches the lock. The security test re-checks the hashes whenever
+  the files are present.
+- **CSP.** The only change is `'wasm-unsafe-eval'` in `script-src` for extension
+  pages. `connect-src 'self'` is unchanged, so neither the runtime nor the panel can
+  reach the network. The content script and its single PSC fetch are untouched.
+- **Survey indicator from the telescope.** `GBT` → 1, `Arecibo` → 0; any other
+  telescope gets no score. GBT data from other receivers, such as 820 MHz, still
+  gets the indicator 1, but the coverage warnings already flag the band. Milestone 3
+  should decide whether to withhold the score there.
+- **Logit precision.** EXP-011 fit the stacker on CNN logits rounded to 6 decimals,
+  as stored in `scores.csv`; the browser uses unrounded logits. The effect is
+  measured by P3 (2.4e-6).
+- **Default scorer.** The panel still uses `indicators-only`. The model runs only in
+  the synthetic preview with `&scorer=hybrid_E2`. Turning it on for reviewers, and
+  deciding how to show it, is Milestone 3.
+
+### Limitations
+
+- **The score is uncalibrated pulsar log-odds from one model pair**, trained on about
+  60% of the labelled rows. It is a ranking signal, not a probability, and its
+  scale has no meaning outside comparison with other candidates.
+- **The evidence is EXP-011's**, on reused AO327/GBNCC data with limited RFI types
+  and noise from one night per survey. The deployed pair's only untouched data is
+  fold 0 of assignment 0, which EXP-011 already reported as part of its pooled
+  evaluation. Nothing here is new validation.
+- **Parity on real PSC data was checked in Python only** (P2 and P3, all local rows).
+  The JavaScript path was checked on synthetic candidates (P4–P7) plus the 7 live
+  candidates from Milestone 1's feature check. It has not yet been run end to end on
+  live PSC candidates in the browser.
+- **Distribution question.** The ONNX weights were trained on PSC data. Whether
+  distributing them needs PSC's permission belongs with the open `DATA_USE.md`
+  question.
+- **Live testing scope.** Chrome and Edge were not tested live. P7 used headless
+  Brave with the same Chromium extension APIs.
+
+### Remaining work (Milestone 3, not started)
+
+- Turn on `hybrid_E2` in the live panel for reviewers, with a clear "experimental
+  priority score" presentation, such as rank against known pulsars in training.
+- Decide how coverage warnings gate or qualify the score (other telescopes, other
+  bands, unseen shapes).
+- Run the live browser path on real PSC candidates and compare with
+  `src/hybrid_e2.py` on the same plots.
+- Test Chrome and Edge.

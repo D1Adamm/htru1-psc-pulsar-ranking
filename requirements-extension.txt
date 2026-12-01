@@ -1,0 +1,4 @@
+# Extra Python packages for the browser-extension model export (Milestone 2).
+# requirements.txt is part of the EXP-009 protected manifest, so these live here.
+onnx==1.23.2
+onnxruntime==1.31.1

@@ -1,0 +1,6 @@
+# npm install output and the vendored ONNX Runtime (recreate: npm ci && npm run vendor)
+node_modules/
+vendor/
+
+# The shipped model is committed (the repository-wide .gitignore excludes *.onnx).
+!models/hybrid_e2/cnn_e2.onnx

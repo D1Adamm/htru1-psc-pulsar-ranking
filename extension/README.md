@@ -1,12 +1,14 @@
-# PSC Candidate Assistant: browser extension (Milestone 1)
+# PSC Candidate Assistant: browser extension (Milestones 1–2)
 
 An experimental side panel for Pulsar Search Collaboratory reviewers. On a PSC
 candidate page it fetches that candidate's plot data with your own PSC sign-in,
 computes the EXP-011 physical indicators in the browser, and shows them next to
 typical values from the labelled training data.
 
-It is **decision support only**. It does not grade, hide or reject candidates, and in
-Milestone 1 it shows **no model score**.
+It is **decision support only**. It does not grade, hide or reject candidates.
+Reviewers see **no model score yet**. Milestone 2 bundles and verifies the
+`hybrid_E2` scorer, which runs entirely in the browser, and Milestone 3 will decide
+how to show it. See [`MILESTONE2.md`](MILESTONE2.md).
 
 > Status: development build, not published. It is not yet approved by PSC for
 > distribution; see `DATA_USE.md` at the repository root.
@@ -17,20 +19,33 @@ Milestone 1 it shows **no model score**.
 |---|---|
 | Detects plot IDs on `pulsars.nanograv.org` pages (URL, links, `data-plot-id`, "Plot ID: …" labels), or takes one you type | Scrape lists or prefetch candidates |
 | Requests `https://pulsars.nanograv.org/api/psrsearch/plots/<id>/json` for the plot you choose, from the PSC tab, with your session | Contact any other server, CDN or analytics service |
-| Computes 7 image indicators plus DM-curve facts, in JavaScript identical to `src/psc_features.py` | Run any model (Milestone 2 adds `hybrid_E2`) |
+| Computes 7 image indicators plus DM-curve facts, in JavaScript identical to `src/psc_features.py` | Show a model score to reviewers (Milestone 3) |
+| Bundles `hybrid_E2` (ONNX CNN + stacker) and ONNX Runtime Web locally; the model runs in the browser | Load any code or model from a CDN or other server |
 | Warns when a candidate is unlike the training data (telescope, band, array shape, period) | Store candidate data: results live in memory until the panel closes |
 
 The test suite enforces these guarantees (`tests/security.test.mjs`):
 - Permissions are only `sidePanel` plus the PSC host.
+- Extension pages run under exactly `script-src 'self' 'wasm-unsafe-eval';
+  object-src 'self'; connect-src 'self'`. The wasm permission is for ONNX Runtime.
+- ONNX Runtime is loaded only from the vendored copy, and its hashes are pinned.
 - There is exactly one `fetch` call, in the content script, and it goes to the PSC
   plot URL.
 - No other host appears in the code.
 - There is no remote code.
 - No storage API is used.
-- Extension pages run under `connect-src 'self'`.
 
 ## Load it in Chrome or Edge
 
+0. **One-time setup for the bundled model runtime.** Run this in this folder (needs
+   Node 20+):
+
+   ```bash
+   npm ci && npm run vendor
+   ```
+
+   This installs the pinned `onnxruntime-web` and copies its two files into
+   `vendor/ort/`, after checking their sha256. Without this step everything except
+   the (not yet shown) model score still works.
 1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and choose this `extension/` folder.
@@ -47,8 +62,9 @@ any open PSC tabs** so they get the new content script.
 2. Open `chrome-extension://<ID>/src/sidepanel/sidepanel.html?preview=narrow_pulse_200_bins`.
    In Edge it is the same URL with the same ID.
 
-This renders a **synthetic** candidate from `tests/fixtures/features_v1.json`. Other
-cases:
+This renders a **synthetic** candidate from `tests/fixtures/features_v1.json`.
+Developers can add `&scorer=hybrid_E2` to run the bundled model on it. Reviewers
+never see that score in Milestone 2. Other cases:
 - `broad_sinusoid_50_bins`
 - `narrowband_signal`
 - `bursty_in_time`
@@ -102,6 +118,15 @@ date, then runs the JavaScript suite:
 python -m unittest tests.test_extension
 ```
 
+The JavaScript suite includes the `hybrid_E2` parity tests. Those that need ONNX
+Runtime Web are skipped, with a message, until `npm ci` has run.
+
+Python checks for the model artifacts need `pip install -r requirements-extension.txt`:
+
+```bash
+python -m unittest tests.test_hybrid_e2
+```
+
 When `src/psc_features.py` or the EXP-010/011 reports change, regenerate:
 
 ```bash
@@ -110,6 +135,12 @@ python scripts/make_extension_fixtures.py
 
 ```bash
 python scripts/make_extension_reference.py
+```
+
+When the model artifacts change (`scripts/export_hybrid_e2.py`), regenerate:
+
+```bash
+python scripts/make_hybrid_e2_fixtures.py
 ```
 
 The fixtures are seeded synthetic arrays (no PSC data), with the features Python
@@ -130,33 +161,35 @@ src/core/                     pure modules, no browser APIs (tested in Node)
   detect.js                   plot-ID detection; the one allowed request URL
   coverage.js                 training-coverage warnings
   indicators.js               plain-language indicators with training typical values
-  scorers.js                  scorer interface and registry (Milestone 2 plugs in here)
+  scorers.js                  scorer interface and registry
+  scorers/hybrid_e2.js        hybrid_E2 scorer (runtime injected)
+  preprocess.js               CNN input: PyTorch float32 bilinear resize + min-max
+  hybrid.js                   CNN log-odds, survey indicator, stacker arithmetic
   analysis.js                 payload -> facts, features, warnings, indicators, score
   reference_v1.json           aggregate training reference (generated)
 src/content/detector.js       content script: detection and the PSC fetch
 src/background/service_worker.js   toolbar button opens the panel; badge count
-src/sidepanel/                panel UI (controller, rendering, canvas plots)
+src/sidepanel/                panel UI (controller, rendering, canvas plots, ONNX Runtime loader)
+models/hybrid_e2/             cnn_e2.onnx, stacker.json, model_card.json (generated, committed)
+vendor/ort/                   ONNX Runtime Web files (generated by npm run vendor; not committed)
+tools/vendor-ort.mjs          copies and hash-checks the runtime files
 tests/                        node --test suites and synthetic fixtures
 ```
 
-## Milestone 2 integration points
+## Milestone 2 status
 
-- **Scorer.** Add `src/core/scorers/hybrid_e2.js` implementing the contract in
-  `scorers.js` (`score({payload, features, summary, survey})`), and register it.
-  `analysis.js` and the panel already display `score.available`, `label`, `value`
-  and the reason when no score is available.
-- **Preprocessing.** `hybrid_E2` needs the bilinear 2×32×32 tensor from
-  `arrays_to_tensor`. Port it to `src/core/preprocess.js`, with fixtures generated
-  from Python the same way as the features.
-- **Model files.** Bundle the ONNX model, the ONNX Runtime Web files and the stacker
-  JSON inside the extension. Do not load them from a CDN.
-  - Model and runtime files go in `web_accessible_resources` only if the content
-    script needs them; the side panel can load them directly.
-  - The WASM backend needs `'wasm-unsafe-eval'` in `script-src`. That is the only CSP
-    change, and `security.test.mjs` should be updated to allow exactly that.
-- **Presentation.** Show the score as an "experimental priority score", ranked
-  against known PSC pulsars in training. Never call it a probability, and never use
-  it to hide anything.
+- **Done:** `hybrid_E2` exported, parity checked at every step, the JavaScript
+  preprocessing written, and ONNX Runtime Web bundled locally. The checks:
+  - Python vs ONNX;
+  - ONNX vs ONNX Runtime Web;
+  - synthetic previews in a real Chromium browser under the extension CSP.
+
+  Details, numbers and limitations are in [`MILESTONE2.md`](MILESTONE2.md).
+- **Not done (Milestone 3):**
+  - showing the score to reviewers, as an experimental priority score and never a
+    probability;
+  - deciding how coverage warnings qualify the score;
+  - running the live browser path on real PSC candidates.
 
 ## Known limitations
 

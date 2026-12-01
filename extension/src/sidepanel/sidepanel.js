@@ -125,13 +125,29 @@ $("manual").addEventListener("submit", (event) => {
 });
 
 // Synthetic preview for UI work without PSC access: sidepanel.html?preview=<case name>.
-// Uses the committed synthetic fixtures only; no tab or network access.
-const preview = new URLSearchParams(location.search).get("preview");
+// Uses the committed synthetic fixtures only; no tab or network access. Developers can
+// add &scorer=hybrid_E2 to run the bundled model; reviewers never see a model score
+// until Milestone 3.
+const params = new URLSearchParams(location.search);
+const preview = params.get("preview");
 if (preview) {
   const { default: fixtures } = await import("../../tests/fixtures/features_v1.json", { with: { type: "json" } });
   const found = fixtures.cases.find((c) => c.name === preview) ?? fixtures.cases[0];
-  renderResult(`synthetic: ${found.name}`, await analyzePayload(found.payload, reference));
-  setStatus(`Synthetic preview (${found.name}). Not PSC data.`);
+  let scorerId;
+  let loadError = null;
+  if (params.get("scorer") === "hybrid_E2") {
+    const { loadHybridE2 } = await import("./hybrid_runtime.js");
+    try {
+      scorerId = await loadHybridE2();
+    } catch (error) {
+      loadError = error.message;
+    }
+  }
+  const result = await analyzePayload(found.payload, reference, { scorerId });
+  window.__pscPreviewResult = { score: result.score }; // read by the browser parity check (P7)
+  renderResult(`synthetic: ${found.name}`, result);
+  if (loadError) setStatus(loadError, true);
+  else setStatus(`Synthetic preview (${found.name}${scorerId ? `, ${scorerId}` : ""}). Not PSC data.`);
 } else {
   chrome.runtime.onMessage.addListener((message, sender) => {
     if (sender.id === chrome.runtime.id && message?.type === "psc:detected" && sender.tab?.id === state.tabId) refresh();

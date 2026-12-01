@@ -39,6 +39,16 @@ class SourceEvalTest(unittest.TestCase):
         rl = row_level(recs, {"perfect": perfect}, "gbncc")
         self.assertAlmostEqual(rl["perfect"]["roc_auc"], 1.0)
 
+    def test_population_without_shape_matched_pairs_gives_nan_interval_not_error(self):
+        recs = _records()
+        for r in recs:  # pulsars only in shape A, RFI only in shape B: no within-shape pairs
+            key = (128, 40, 50) if r["category"] == "known_pulsar" else (64, 16, 200)
+            r["subbands"], r["subints"], r["phase_bins"] = key
+        y = np.array([r["category"] == "known_pulsar" for r in recs])
+        res = evaluate_population(recs, (y, ~y), {"a": np.where(y, 1.0, 0.0)[None]}, n_boot=20)
+        self.assertTrue(np.isnan(res["models"]["a"]["W"]["low"]))
+        self.assertEqual(res["models"]["a"]["T"]["value"], 1.0)
+
     def test_no_bootstrap_mode(self):
         recs = _records()
         y = np.array([r["category"] == "known_pulsar" for r in recs])

@@ -19,6 +19,8 @@ STATS = ("T", "W", "X")
 
 def _interval(point, draws, by_assignment, level):
     keep = ~np.isnan(draws)
+    if not keep.any() or not np.isfinite(point):  # e.g. no shape-matched pairs in a subsample
+        return {"value": float(point), "low": float("nan"), "high": float("nan")}
     low, high = combined_interval(point, draws[keep], list(by_assignment), level)
     return {"value": float(point), "low": low, "high": high}
 

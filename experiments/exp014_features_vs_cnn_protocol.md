@@ -138,4 +138,10 @@ It is a proposal only; nothing is trained in EXP-014.
 
 ## Amendments
 
-None.
+**2026-12-01, technical; made after the first run stopped on a report-serialization bug. Only the gate values had been printed; no EXP-014 result had been computed into a report or viewed.**
+
+1. **Part B reproduction tolerance.** The protocol said hybrid, CNN and duty scores
+   must reproduce EXP-013's stored per-row scores "to within 1e-9". EXP-013 stored
+   them rounded to 6 decimals, so the best attainable agreement is about 5e-7. The
+   gate uses 1e-5, the same tolerance as the features-only gates. The first run
+   measured 5.0e-7.

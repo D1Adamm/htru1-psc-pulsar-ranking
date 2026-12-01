@@ -73,6 +73,13 @@ def code_state():
             "protected_changes": [s for s in status if s[3:].startswith(("outputs/exp009/", "outputs/exp010/", "outputs/exp011/", "outputs/exp013/"))]}
 
 
+def _json_default(o):
+    """numpy scalars (e.g. np.bool_) to plain Python for the report."""
+    if hasattr(o, "item"):
+        return o.item()
+    raise TypeError(f"not JSON serializable: {type(o).__name__}")
+
+
 def frozen_linear(scaler, model, features: list[str], C: float, fit: str) -> dict:
     return {"features": features, "classes": ["known_pulsar", "rfi", "noise"], "scaler_mean": scaler.mean_.tolist(), "scaler_scale": scaler.scale_.tolist(),
             "coef": model.coef_.tolist(), "intercept": model.intercept_.tolist(), "C": C, "fit": fit,
@@ -286,9 +293,9 @@ def main(argv=None) -> int:
         write_exclusive(gi, "# Per-candidate rows are PSC-derived; keep them local (DATA_USE.md).\n*/rows/\n")
     rows_out = ["plot_id,fold,assignment0_" + ",".join(BENCH_SCORERS)] + [",".join([plot_ids[i], "0", *[f"{s0[n][k]:.6f}" for n in BENCH_SCORERS]]) for k, i in enumerate(f0)]
     write_exclusive(out_dir / "rows" / "fold0_scores.csv", "\n".join(rows_out) + "\n")
-    write_exclusive(out_dir / "report.json", json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    write_exclusive(out_dir / "report.json", json.dumps(rep, indent=2, sort_keys=True, default=_json_default) + "\n")
     write_exclusive(out_dir / "report.md", render(rep))
-    write_exclusive(out_dir / "metadata.json", json.dumps(meta, indent=2, sort_keys=True) + "\n")
+    write_exclusive(out_dir / "metadata.json", json.dumps(meta, indent=2, sort_keys=True, default=_json_default) + "\n")
     print(render(rep))
     print(f"Wrote {out_dir}")
     return 0

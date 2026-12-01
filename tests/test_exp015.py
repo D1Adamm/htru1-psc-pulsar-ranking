@@ -149,6 +149,10 @@ class RunnerRuleTest(unittest.TestCase):
     def setUpClass(cls):
         cls.r = _load("run_exp015")
 
+    def test_hybrid_names_with_underscored_configs(self):
+        self.assertEqual(self.r.split_hybrid("hybrid_robust_pcnn64_v1"), ("robust_pcnn64", "v1"))
+        self.assertEqual(self.r.split_hybrid("hybrid_base_v2"), ("base", "v2"))
+
     def test_selection_rule(self):
         dev = {p: {"a": {"value": v}, "b": {"value": v - 0.05}, "c": {"value": v - 0.01}} for p, v in (("AO327 RFI", 0.95), ("GBNCC RFI", 0.88))}
         acc = {"a": {"criteria_met": 1}, "b": {"criteria_met": 3}, "c": {"criteria_met": 2}}

@@ -486,6 +486,23 @@ def cmd_features(args):
 # --- Thorough stage, recommendation, final evaluation ---------------------------------------------------------------
 
 
+def split_hybrid(name):
+    """'hybrid_<config>_<feature set>' -> (config, feature set); configs may contain underscores."""
+    config, feature_set = name[len("hybrid_"):].rsplit("_", 1)
+    return config, feature_set
+
+
+def cached_benchmark(kind, name, compute):
+    """Benchmark results per candidate, cached under the git-ignored cache/ so a re-run skips finished work."""
+    path = CACHE / "benchmarks" / f"{kind}_{name}.json"
+    if path.exists():
+        return json.loads(path.read_text())
+    result = compute()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(jdump(result))
+    return result
+
+
 def hybrid_scores(ctx, exp011, baselines, config, F, assignments=ASSIGNMENTS):
     """Hybrid of a config's CNN with feature matrix F: (dev cross-fit, test) arrays, plus fold-0 stackers."""
     n = len(ctx.records)
@@ -566,7 +583,7 @@ def cmd_thorough(args):
             return lambda items: exp011.logistic_scores(sc, m, feature_items_matrix(items, s))
         if name.startswith("cnn_"):
             return cnn_score_fn(name[4:])
-        _, c, s = name.split("_", 2)
+        c, s = split_hybrid(name)
         cfn, hv = cnn_score_fn(c), fold0[name]["halves"]
         def fn(items, cfn=cfn, hv=hv, s=s):
             X = np.c_[cfn(items), feature_items_matrix(items, s), [[float(i[2] == "GBT")] for i in items]]
@@ -574,7 +591,7 @@ def cmd_thorough(args):
         return fn
     acc = {}
     for name in cands:
-        res = benchmark(ctx, lambda items, fn=make_fn(name), name=name: {name: fn(items)}, [name], "dev", tags)
+        res = cached_benchmark("dev", name, lambda name=name: benchmark(ctx, lambda items, fn=make_fn(name), name=name: {name: fn(items)}, [name], "dev", tags))
         acc[name] = res["acceptance"][name]
         print(f"dev benchmark {name}: criteria {acc[name]['criteria_met']}", flush=True)
     # recommendation rule
@@ -599,12 +616,12 @@ def cmd_thorough(args):
             sc, m = exp011.fit_logistic(X[v1rows], ctx.labels[v1rows], baselines.balanced_weights(v1rows, ctx.records, ctx.labels), 1.0)
             fn = lambda items, sc=sc, m=m, s=s: exp011.logistic_scores(sc, m, np.c_[feature_items_matrix(items, s), [[float(i[2] == "GBT")] for i in items]])
         elif name.startswith("hybrid_"):
-            _, c, s = name.split("_", 2)
+            c, s = split_hybrid(name)
             cfn, (sc, m) = cnn_score_fn(c), fold0[name]["full"]
             fn = lambda items, cfn=cfn, sc=sc, m=m, s=s: exp011.logistic_scores(sc, m, np.c_[cfn(items), feature_items_matrix(items, s), [[float(i[2] == "GBT")] for i in items]])
         else:
             fn = make_fn(name)
-        final_bench[name] = benchmark(ctx, lambda items, fn=fn, name=name: {name: fn(items)}, [name], "final")["acceptance"][name]
+        final_bench[name] = cached_benchmark("final", name, lambda fn=fn, name=name: benchmark(ctx, lambda items, fn=fn, name=name: {name: fn(items)}, [name], "final"))["acceptance"][name]
         print(f"final benchmark {name}: criteria {final_bench[name]['criteria_met']}", flush=True)
     rep = {"stage": "thorough + recommendation + final", "code": state, "selected_trackA": selA, "F_star": f_star, "gate_hybrid_base_v1_vs_exp011": gate,
            "dev_T": dev, "dev_acceptance": acc, "recommendation": rec, "final_test": final_eval, "final_row_level": row_lv, "final_benchmark": final_bench}

@@ -75,10 +75,17 @@ cases:
 5. If PSC refuses the request, you are not signed in, or your account cannot view
    that candidate.
 
-**Not yet verified:** detection on the logged-in PSRsearch pages. Those pages need a
-member sign-in, and the development session did not have one. If no ID is detected,
-type it in, and please note the page URL pattern. Adding it to `src/core/detect.js`
-(with a test) is a one-line change.
+Detection was verified live on 2026-12-01 (see [`LIVE_TESTING.md`](LIVE_TESTING.md)):
+- **Candidate pages** (`/psrsearch/plots/view/<id>`) are analyzed automatically and
+  follow you as you move between candidates.
+- **Activity, survey and plot lists** (your activity, and
+  `/psrsearch/surveys/<survey>/plots/<class>`) show every plot ID in table order.
+
+**Not supported in Milestone 1.** Single-pulse plots, and legacy plots that exist only
+as images, have no prepfold arrays. The panel says so instead of analyzing them.
+
+**Brave.** Brave disables unpacked extensions whenever **Developer mode** is off, so
+keep it on in `brave://extensions`.
 
 ## Tests
 
@@ -153,14 +160,14 @@ tests/                        node --test suites and synthetic fixtures
 
 ## Known limitations
 
-- Plot-ID detection on logged-in PSC pages is heuristic and unverified (see above).
+- Plot-ID detection is verified for the PSRsearch pages listed above. Other page
+  layouts may need a new pattern in `src/core/detect.js`; manual entry always works.
+- Single-pulse and image-only plots are not analyzed.
 - Indicator typical values come from reused EXP-009–011 data: two surveys, a few
   RFI types, and noise from one night each. They describe that data, not PSC in
   general.
 - The DM-curve indicator is shown but marked unvalidated, because training RFI was
   partly selected by low DM.
 - No icons yet; the browser shows a default letter icon.
-- Edge support is expected (same Chromium side panel API) but was not checked
-  interactively. The development check used headless Brave: the extension loaded,
-  the service worker registered, and the panel rendered synthetic previews with no
-  console errors.
+- Live testing used Brave (Chromium). Chrome and Edge use the same side panel API but
+  have not been tested live.

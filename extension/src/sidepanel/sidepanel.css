@@ -49,7 +49,8 @@ h2 { font-size: 13px; margin: 18px 0 6px; text-transform: uppercase; letter-spac
 .status { margin: 0 0 8px; }
 .status.error { color: var(--major-border); }
 
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; max-height: 132px; overflow-y: auto; }
+.chips > small { color: var(--muted); align-self: center; }
 .chips button, .manual button {
   border: 1px solid var(--border);
   background: var(--surface);

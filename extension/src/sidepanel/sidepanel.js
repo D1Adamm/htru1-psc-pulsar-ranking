@@ -7,7 +7,15 @@ import { PSC_ORIGIN, isPlotId } from "../core/detect.js";
 import { el, renderResult } from "./render.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { tabId: null, selected: null, results: new Map() }; // in memory only, cleared when the panel closes
+// In memory only, cleared when the panel closes. `shown` is the plot whose results are
+// on screen; results are hidden whenever they might not match what the user asked for.
+const state = { tabId: null, pageUrl: null, selected: null, shown: null, results: new Map() };
+const MAX_CHIPS = 100;
+
+function clearResult() {
+  $("result").hidden = true;
+  state.shown = null;
+}
 
 function setStatus(message, isError = false) {
   $("status").textContent = message;
@@ -31,23 +39,27 @@ async function askTab(message) {
 
 function renderCandidates(candidates) {
   const box = $("detected");
+  const extra = candidates.length - MAX_CHIPS;
   box.replaceChildren(
-    ...candidates.slice(0, 12).map(({ id, sources }) =>
+    ...candidates.slice(0, MAX_CHIPS).map(({ id, sources }) =>
       el("button", { type: "button", "data-id": id, "aria-pressed": String(id === state.selected), title: `Found via ${sources.join("; ")}` }, [
         `${id} `,
         el("small", { text: sources.some((s) => s.startsWith("page URL")) ? "(this page)" : "" }),
       ]),
     ),
   );
+  if (extra > 0) box.append(el("small", { text: `+${extra} more on this page; type an ID below to analyze one of them.` }));
   box.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => analyze(button.dataset.id)));
 }
+
+const ownPlot = (candidates) => candidates.find((c) => c.sources.some((s) => s.startsWith("page URL")));
 
 async function refresh() {
   const tab = await activeTab();
   state.tabId = tab?.id ?? null;
   if (!onPsc(tab)) {
     renderCandidates([]);
-    setStatus("Open a candidate page on pulsars.nanograv.org to use the assistant.");
+    setStatus(`Open a candidate page on pulsars.nanograv.org to use the assistant.${state.shown ? ` Still showing plot ${state.shown}.` : ""}`);
     return;
   }
   const reply = await askTab({ type: "psc:get-candidates" });
@@ -55,12 +67,21 @@ async function refresh() {
     setStatus(reply?.error || "No response from the PSC page.", true);
     return;
   }
+  const pageChanged = reply.url !== state.pageUrl;
+  state.pageUrl = reply.url;
   renderCandidates(reply.candidates);
+  // A candidate page (/plots/view/<id>) always shows its own plot, including after
+  // navigating from another candidate page in the same tab (found in live testing).
+  const own = ownPlot(reply.candidates);
+  if (own && (pageChanged || !state.selected) && own.id !== state.shown) {
+    analyze(own.id);
+    return;
+  }
   if (!reply.candidates.length) {
     setStatus("No plot ID found on this page. Enter one below.");
     return;
   }
-  setStatus(`Found ${reply.candidates.length} plot ID${reply.candidates.length > 1 ? "s" : ""} on this page.`);
+  setStatus(`Found ${reply.candidates.length} plot ID${reply.candidates.length > 1 ? "s" : ""} on this page.${state.shown ? ` Still showing plot ${state.shown}.` : ""}`);
   if (reply.candidates.length === 1 && !state.selected) analyze(reply.candidates[0].id);
 }
 
@@ -76,21 +97,25 @@ async function analyze(id) {
   }
   state.selected = id;
   document.querySelectorAll("#detected button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  if (state.shown !== id) clearResult(); // never leave another plot's results under this one's status
   if (!state.results.has(id)) {
     setStatus(`Fetching plot ${id} from PSC…`);
     const reply = await askTab({ type: "psc:fetch-plot", id });
+    if (state.selected !== id) return; // the user moved on while this was loading
     if (!reply?.ok) {
-      setStatus(reply?.error || "Fetch failed.", true);
+      setStatus(`Plot ${id}: ${reply?.error || "fetch failed."}`, true);
       return;
     }
     try {
       state.results.set(id, await analyzePayload(reply.payload, reference));
     } catch (error) {
-      setStatus(`Plot ${id} could not be analyzed: ${error.message}`, true);
+      setStatus(`Plot ${id} could not be analyzed. ${error.message}`, true);
       return;
     }
   }
+  if (state.selected !== id) return;
   renderResult(id, state.results.get(id));
+  state.shown = id;
   setStatus(`Showing plot ${id}.`);
 }
 

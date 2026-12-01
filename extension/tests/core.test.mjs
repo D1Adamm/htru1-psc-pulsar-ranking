@@ -26,6 +26,29 @@ test("plot IDs from URL paths, query strings, links, data attributes and labels"
   assert.ok(found[0].sources.some((s) => s.startsWith("page URL")));
 });
 
+test("real PSRsearch routes (verified live 2026-12-01; IDs here are made up)", () => {
+  const view = extractPlotIds({
+    url: "https://pulsars.nanograv.org/psrsearch/plots/view/1234567",
+    links: [
+      "/psrsearch/plots/json/1234567",
+      "https://hub.pulsars.nanograv.org/services/nbtemplate/?filename=viewplot_prep-1234567.ipynb&p.plot_id=1234567&template=view_prep.ipynb",
+      "/psrsearch/plots/presto/1234567",
+      "/psrsearch/plots/grade/plot/1234567?return=L3BzcnNlYXJjaC9kYXNoYm9hcmQ=  ",
+      "/psrsearch/plots/grade/psc-survey/AO327",
+      "/members/1234",
+    ],
+  });
+  assert.deepEqual(view.map((c) => c.id), ["1234567"]);
+  assert.ok(view[0].sources.includes("page URL: plot path"));
+  assert.ok(view[0].sources.includes("link: query parameter"));
+
+  const activity = extractPlotIds({
+    url: "https://pulsars.nanograv.org/psrsearch/activity/plots/rfi/54321",
+    links: ["/psrsearch/activity/54321/rfi", "/psrsearch/plots/view/7000003", "/psrsearch/plots/view/7000001", "/psrsearch/plots/view/7000002"],
+  });
+  assert.deepEqual(activity.map((c) => c.id), ["7000003", "7000001", "7000002"], "member number ignored; page order kept");
+});
+
 test("pages without plot IDs find nothing", () => {
   assert.deepEqual(extractPlotIds({ url: "https://pulsars.nanograv.org/psrsearch", links: ["/login?return=L3BzcnNlYXJjaA==", "/kb/members"] }), []);
 });
@@ -52,6 +75,26 @@ test("payload validation catches the problems the Python preprocessing rejects",
     assert.throws(() => validatePayload(p), undefined, name);
   }
   assert.throws(() => validatePayload([1, 2]));
+});
+
+test("image-only plots (empty arrays, seen live) get a clear message", () => {
+  const imageOnly = { meta: { telescope: "", bestdm: 343.8, period: 50.05 }, FvP: [], TvP: [], profile: [], DMc: [] };
+  assert.throws(() => validatePayload(imageOnly), /image-only plot/);
+  assert.throws(() => validatePayload({ meta: { telescope: "GBT" } }), /image-only plot/);
+});
+
+test("single-pulse plots (spp block, no prepfold arrays, seen live) are named as such", () => {
+  assert.throws(() => validatePayload({ meta: { telescope: "GBT" }, spp: {} }), /single-pulse plot/);
+});
+
+test("blank metadata strings are treated as missing", () => {
+  const p = sample();
+  p.meta.telescope = "";
+  p.meta.candidate = "  ";
+  const s = summarizePayload(validatePayload(p));
+  assert.equal(s.telescope, null);
+  assert.equal(s.candidate, null);
+  assert.ok(coverageWarnings(s, reference).warnings.some((w) => w.code === "telescope-unknown"));
 });
 
 test("summary reports shapes and units", () => {

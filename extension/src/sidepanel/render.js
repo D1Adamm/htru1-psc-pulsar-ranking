@@ -31,7 +31,11 @@ export function renderResult(id, result) {
     ["Band", s.frequencyMHz ? `${s.frequencyMHz[0].toFixed(0)}–${s.frequencyMHz[1].toFixed(0)} MHz` : "—"],
     ["MJD", fmt(s.mjd, 3)],
     ["Arrays", `${s.shape.subbands} subbands × ${s.shape.subints} subints × ${s.shape.phaseBins} bins`],
-    ["Compared with", result.survey ? `${result.survey.toUpperCase()} training data` : "both training surveys"],
+    [
+      "Compared with",
+      (result.survey ? `${result.survey.toUpperCase()} training data` : "both training surveys") +
+        (result.warnings.some((w) => w.code === "band-unseen") ? " (different observing band)" : ""),
+    ],
   ];
   $("facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
 

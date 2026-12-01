@@ -228,4 +228,16 @@ Changing the extension's model needs a separate decision after EXP-012.
 
 ## Amendments
 
-None.
+**2026-12-01, before any EXP-015 model was trained or evaluated.**
+
+1. **Development benchmark for stacked models.** The rule above ("stacker fit on
+   fold 1 rows excluding the benchmark backgrounds' own rows") cannot work. The
+   development benchmark's backgrounds are fold 1's noise and RFI rows, so excluding
+   them would leave the stacker with no negatives.
+
+   Instead, stacked models on the development benchmark use the two **cross-fit**
+   stackers already defined for development predictions. Each benchmark item, and
+   every injected or edited copy of it, is scored by the stacker fit on the other
+   half of units, so no item is scored by a stacker that saw its own unit.
+   `src/benchmark/injection.py` now passes extra per-item fields through unchanged
+   to carry the half label. EXP-013/014 behaviour is identical.

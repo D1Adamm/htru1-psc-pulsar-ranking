@@ -59,10 +59,10 @@ def percentile_rank(reference: np.ndarray, values: np.ndarray) -> np.ndarray:
 
 def injected_items(arrays: list, cond_index: int, cond: dict) -> list:
     items = []
-    for bi, (f, t, tel) in enumerate(arrays):
+    for bi, (f, t, *rest) in enumerate(arrays):
         rng = np.random.default_rng([SEED, cond_index, bi])
         f2, t2, _ = inject_pulse(f, t, cond["snr"], cond["width"], rng, cond["band"], cond["time"])
-        items.append((f2, t2, tel))
+        items.append((f2, t2, *rest))  # extra per-item fields (telescope, tags) pass through
     return items
 
 
@@ -117,10 +117,10 @@ def run_invariance(score_fn: ScoreFn, arrays: list, survey: np.ndarray, category
     base = score_fn(arrays)
     out, raw = {}, {"base": base}
     for edit, (fn, applies) in EDITS.items():
-        idx = [i for i, (f, t, _) in enumerate(arrays) if applies(f, t)]
+        idx = [i for i, (f, t, *_) in enumerate(arrays) if applies(f, t)]
         if not idx:
             continue
-        edited = score_fn([(*fn(i, arrays[i][0], arrays[i][1]), arrays[i][2]) for i in idx])
+        edited = score_fn([(*fn(i, arrays[i][0], arrays[i][1]), *arrays[i][2:]) for i in idx])
         raw[edit] = (idx, edited)
         entry = {"physics_neutral": edit in NEUTRAL_EDITS, "surveys": {}}
         idx_arr = np.array(idx)

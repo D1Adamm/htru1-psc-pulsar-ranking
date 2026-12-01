@@ -1,0 +1,18 @@
+{
+  "code": {
+    "commit": "d7238119a2a42a61a8d841d43fa9a0fe7c08b0ec",
+    "dirty_code": [],
+    "protected_changes": []
+  },
+  "inputs_sha256": {
+    "folds": "ef4681d2ae99c51cf3b17bfab4a7d794d9bc248fe41753f00b789ed1ee045890",
+    "identity": "e225cc6459762c9dd18460b95a2be05c8dbadc5a4389cab565b28efe4363bc1d",
+    "manifest": "273379bd6d3cc02bd4feb7cb8256dab965201eae0c30b6ca5be4d7b4fc0ad93f"
+  },
+  "n_boot": 1000,
+  "numpy": "2.5.1",
+  "onnxruntime": "1.31.1",
+  "python": "3.13.14",
+  "seconds": 22.832340291934088,
+  "seed": 13013
+}

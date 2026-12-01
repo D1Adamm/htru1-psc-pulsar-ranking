@@ -1,0 +1,12 @@
+{
+  "code": {
+    "commit": "e22bf856ad0beec3e3c6ee952cb8f6d85c86236e",
+    "dirty_code": [],
+    "protected_changes": []
+  },
+  "n_boot": 2000,
+  "onnxruntime": "1.31.1",
+  "python": "3.13.14",
+  "seconds": 81.33271120791323,
+  "seed": 14014
+}

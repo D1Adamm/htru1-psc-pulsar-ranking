@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| `status` | **Adopted 2026-12-01** by the owner, with the changes recorded in section 14. Proposed and adopted before any new candidate was collected, graded, fetched or scored. **Access record added 2026-12-02** (section 15): verbal authorization replaces the written-answer requirement in section 4. The access record changes no part of the design or analysis. |
+| `status` | **Adopted 2026-12-01** by the owner, with the changes recorded in section 14. Proposed and adopted before any new candidate was collected, graded, fetched or scored. **Access record added 2026-12-02** (section 15): verbal authorization replaces the written-answer requirement in section 4. The access record changes no part of the design or analysis. **Collection on hold since 2026-12-02** at the owner's request, before any candidate was collected, graded, fetched or scored. The design, analysis, frozen models and tooling are kept as they are, so collection can resume without changes. |
 | `amends` | `experiments/exp012_protocol.md` v1.0 (sha256 `11946e3a…78dd`, commit `aa3ff1b`). v1.0 stays unchanged as the historical record and remains the full study design. |
 | `models` | The four frozen candidates, unchanged (`outputs/exp012/frozen/manifest.json`, sha256 `506dae57…19f4`) |
 | `tooling` | `src/exp012/pilot.py`, `scripts/exp012_pilot_tracker.py` (tests: `tests/test_exp012_pilot.py`) |
-| `extension` | Unchanged. Milestone 4 stays on hold. |
+| `extension` | Unchanged at adoption, when Milestone 4 was on hold. Milestone 4 resumed on 2026-12-02 while collection is on hold. The pilot scores the frozen Python candidates, not the extension, so extension changes do not affect it. |
 
 ## 1. Why
 

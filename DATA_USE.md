@@ -1,0 +1,114 @@
+# Data use and redistribution
+
+**Status, 2026-12-02:**
+- **Research use of PSC data: verbal permission** from the person who runs PSC (see
+  "Verbal authorization" below).
+- **Redistributing PSC-derived data:** no written or verbal permission is documented.
+  Do not add more PSC-derived material to the repository, apart from the aggregate
+  EXP-012P summaries described below.
+
+Having access to a dataset does not mean having permission to publish it.
+
+## Code
+
+No license has been chosen yet. Until one is added, the default copyright rules
+apply, and others may not reuse the code.
+
+## HTRU1
+
+HTRU1 is a public dataset.
+
+- Source: the [project page](https://as595.github.io/HTRU1/) and
+  [Zenodo, DOI 10.5281/zenodo.3205409](https://doi.org/10.5281/zenodo.3205409).
+- Cite [Morello et al. 2014](https://arxiv.org/abs/1406.3627) and
+  [Keith et al. 2010](https://arxiv.org/abs/1006.5744).
+- The raw batches are not in the repository (`data/raw/` is ignored). Download them
+  from Zenodo. `experiments/exp009_protected_hashes.sha256` records a digest for
+  checking a fresh download.
+
+## ATNF Pulsar Catalogue
+
+EXP-009 matched candidates against psrcat v2.9.0, whose `psrcat.db` has sha256
+`bac32471fef3e60cfd734f1db85503a9bd0a565018cb98edff54475f87eb642f`.
+
+- The catalogue file is not in the repository.
+- `data/psc/identity/source_identity_v1.csv` contains only derived match results:
+  matched pulsar names, sky separations, DM differences and harmonic ratios.
+- Cite Manchester, R. N., Hobbs, G. B., Teoh, A. & Hobbs, M. 2005, AJ, 129, 1993,
+  and the [catalogue website](https://www.atnf.csiro.au/research/pulsar/psrcat/).
+
+## Pulsar Search Collaboratory (PSC)
+
+Candidate data at [pulsars.nanograv.org](https://pulsars.nanograv.org/) is restricted
+to authorized participants.
+
+### In the repository (redistribution permission not documented)
+
+| Material | Where |
+|---|---|
+| Candidate lists: plot ID, consensus label, number of grades, RA/Dec, MJD, period, DM, χ² (3,127 plot IDs) | `data/psc/*.csv`, `data/psc/source/` |
+| Model scores keyed by plot ID | `outputs/predictions/psc_*.csv`, `outputs/predictions/gbncc_rfi_binary.csv`, `outputs/exp009/runs/*/scores.csv`, `outputs/exp009/baselines/scores.csv` |
+| Figures made from PSC plot arrays, including three candidates at native resolution | `poster_assets/*.png`, `outputs/figures/exp003_category_comparison.png` |
+| ATNF matches, identity decisions with notes on plot content, fold assignments | `data/psc/identity/`, `data/psc/folds/` |
+| Individual plot IDs and pulsar names in experiment records | `experiments/` |
+
+### Not in the repository
+
+- **Raw candidate JSON and plot arrays.** These are cached locally in `data/psc/raw/`,
+  which git ignores.
+- **Local backup.** It also holds the raw cache, so it must not be uploaded or shared.
+
+### Verbal authorization (recorded 2026-12-02)
+
+| | |
+|---|---|
+| Kind | **Verbal.** There is no written permission. Do not describe this as written permission. |
+| Granted by | The person who runs PSC, in a direct conversation with the project owner |
+| Date of the conversation | Not stated when recorded; add it here if known |
+| What was permitted, as the owner reports it | Use of PSC data for this research |
+| Recorded by | The project owner's statement on 2026-12-02. No copy of the words exists beyond that. |
+
+**How the project reads it.** "Use of the data for this research" is taken to cover the
+EXP-012P pilot (Amendment 1, section 15):
+- copying candidate listings from the psrsearch tabs the owner can see;
+- fetching about 400 plot JSON files, one at a time, for the final labelled list;
+- keeping them **only on the owner's computer**, in `data/exp012/pilot/`, which git ignores;
+- publishing **aggregate** results (counts, AUCs and intervals) in the write-up.
+
+**What it is not taken to cover:**
+- redistributing PSC data, including raw JSON, plot arrays, listings, plot IDs, or
+  per-candidate scores, in this repository or anywhere else;
+- bulk downloading, crawling, or automated paging of PSC;
+- submitting grades to PSC.
+
+**Limits of a verbal record.**
+- Nobody outside the conversation can check it.
+- Its scope rests on the owner's account.
+
+A short follow-up email confirming the scope ("use for this research; plots kept locally;
+only aggregate results published") would make it checkable. That email is recommended,
+but it is not required before collection.
+
+**Use so far:** none. EXP-012P collection was put on hold on 2026-12-02, before any
+candidate was collected under this authorization.
+
+The collection tracker records this as `kind: verbal` in
+`data/exp012/pilot/authorization.json`. The pilot freeze summary records the kind and
+the dates.
+
+### Rules
+
+- Never commit raw PSC JSON, plot arrays, or images that reproduce them.
+- Add no new PSC-derived files to the repository. The exceptions are the EXP-012P
+  freeze summary and evaluation report. These hold counts and aggregate metrics only:
+  no plot IDs, candidate rows, arrays or per-candidate scores.
+- Do not bulk-download PSC data. The pilot fetch is limited to the final list, one plot
+  at a time, rate-limited.
+- If PSC withdraws or narrows the permission, stop collection and record the change here.
+- If PSC asks for removal, act at once. Removing files from the current branch is not
+  enough: purging the history, including pull-request references, needs GitHub
+  Support.
+
+## Contact
+
+Questions or removal requests: [maintainer name and contact].

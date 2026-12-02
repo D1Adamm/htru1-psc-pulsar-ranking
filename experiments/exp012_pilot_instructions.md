@@ -1,5 +1,9 @@
 # EXP-012P pilot: how to collect, check and grade candidates
 
+> **On hold since 2026-12-02.** The owner paused collection before any candidate was
+> collected. These steps, the tracker, the recorded verbal authorization and the evaluation
+> script are kept unchanged; resume by starting at "Before you start".
+
 These steps follow Amendment 1 (`experiments/exp012_amendment_01_pilot.md`, including the
 access record in section 15).
 

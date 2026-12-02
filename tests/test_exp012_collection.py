@@ -37,6 +37,15 @@ def match(name, cls="A direct"):
     return {"match_class": cls, "jname": name, "alts": []}
 
 
+class WorkspaceIgnoredTest(unittest.TestCase):
+    def test_workspace_contents_are_git_ignored(self):
+        import subprocess
+
+        for rel in ("data/exp012/export.csv", "data/exp012/raw/1.json", "data/exp012/sealed/B/raw/2.json", "data/exp012/sheets/G1_pool.csv"):
+            self.assertEqual(subprocess.run(["git", "check-ignore", "-q", rel], cwd=REPO_ROOT).returncode, 0, rel)
+        self.assertNotEqual(subprocess.run(["git", "check-ignore", "-q", "data/exp012/.gitignore"], cwd=REPO_ROOT).returncode, 0)
+
+
 class StableRankTest(unittest.TestCase):
     def test_deterministic_and_salted(self):
         self.assertEqual(C.stable_rank("x", 1), C.stable_rank("x", 1))

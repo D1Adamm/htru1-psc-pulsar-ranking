@@ -1,0 +1,812 @@
+{
+  "below_minimum": [
+    "Descriptive estimates only, with wide intervals. No confirmatory claim and no evidence for switching models.",
+    "Can still reveal a gross failure on new data (for example T well below 0.85, or a large artifact shift)."
+  ],
+  "inputs": {
+    "alpha_one_sided": 0.025,
+    "code_commit": "4b2ba389df16c1ace39df219a880f9b4755d6cca",
+    "effort_model": {
+      "adjudication_share": 0.1,
+      "fetch_spare_per_night": 2,
+      "loss_factor": 1.15,
+      "mb_per_plot": 0.364,
+      "pulsar_second_expert_share": 0.2,
+      "rows_per_source": 2.5,
+      "sec_adjudicate": 60,
+      "sec_natural": 25,
+      "sec_noise": 20,
+      "sec_pulsar": 15,
+      "sec_rfi": 30,
+      "training_hours": 6.0
+    },
+    "floor": 0.85,
+    "g5_stage_B_min": {
+      "ao327": {
+        "rfi_nights": 150,
+        "sources": 100
+      },
+      "gbncc": {
+        "rfi_nights": 150,
+        "sources": 150
+      }
+    },
+    "margin": 0.03,
+    "report_json_sha256": "a032aa47328565f458b6b09093373c1d7f7c4a3c63299f3f0f37adcdf4ff28c3",
+    "rho_vs_E2": 0.7728850288098582,
+    "rho_vs_duty": 0.6211277417171912,
+    "sd_models_gbncc_plasmode": {
+      "T": {
+        "a": 0.036882584919314475,
+        "b": 0.005465053170829736,
+        "max_relative_error": 0.133538780162891
+      },
+      "diff_duty": {
+        "a": 0.031540356958638924,
+        "b": 0.010933735369380311,
+        "max_relative_error": 0.042543830003835326
+      },
+      "diff_e2": {
+        "a": 0.010630634266440592,
+        "b": 0.006113055603843797,
+        "max_relative_error": 0.05158586190890535
+      }
+    },
+    "split_A": 0.3333333333333333
+  },
+  "never_supported": [
+    "Ranking the four candidates at differences of about 0.01 (no feasible size resolves it).",
+    "Calibrated probabilities.",
+    "Claims beyond AO327 and GBNCC, or about new-pulsar discovery rates."
+  ],
+  "tiers": {
+    "ideal": {
+      "conclusions": [
+        "Everything the recommended design supports. H1 power is 0.94-0.99 for GBNCC and 0.75-0.91 for AO327; both together 0.71-0.89.",
+        "H1 at a true loss of 0.01 is powered only for GBNCC at GBNCC-like difficulty (0.80).",
+        "Stratified estimates (S/N band, MSP vs normal, masking stratum) become precise enough to read, though they stay descriptive.",
+        "A larger natural sample makes precision-at-budget estimates usable for reviewer guidance.",
+        "AO327 at 250 sources exceeds the bright ATNF ceiling (209) and is possible only if PSC holds plots of fainter or unknown-flux pulsars."
+      ],
+      "effort": {
+        "expert_hours": {
+          "adjudication": 10.2,
+          "natural_share": 24.9,
+          "natural_two_experts": 22.2,
+          "noise_two_experts": 10.2,
+          "pulsar_expert": 10.1,
+          "rfi_two_experts": 60.4,
+          "total": 119.1,
+          "training_and_calibration": 6.0
+        },
+        "labelled_rows": {
+          "natural": 1600,
+          "noise": 920,
+          "pulsar": 2012,
+          "rfi": 3622,
+          "total": 8155
+        },
+        "max_plots_fetched": 10070,
+        "storage_gb": 3.58
+      },
+      "joint_both_surveys": {
+        "single_stage_holm": {
+          "gbncc_like": {
+            "H1_true_diff_0": 0.9437306626463521,
+            "H3_true_T_0.92": 0.99982793614843
+          },
+          "harder": {
+            "H1_true_diff_0": 0.7763731427380238,
+            "H3_true_T_0.92": 0.99988805490089
+          }
+        },
+        "two_stage_B": {
+          "gbncc_like": {
+            "H1_true_diff_0": 0.8943555772639716,
+            "H3_true_T_0.92": 0.994847324182096
+          },
+          "harder": {
+            "H1_true_diff_0": 0.7054979770180729,
+            "H3_true_T_0.92": 0.9960250887197818
+          }
+        }
+      },
+      "natural_rows_per_survey": 800,
+      "surveys": {
+        "ao327": {
+          "A": {
+            "noise_nights": 27,
+            "rfi_nights": 150,
+            "sources": 83
+          },
+          "B": {
+            "noise_nights": 53,
+            "rfi_nights": 300,
+            "sources": 167
+          },
+          "meets_G5_stage_B": true,
+          "single_stage_holm": {
+            "H2": {
+              "true_rate_0.05": 0.999999995878339,
+              "true_rate_0.08": 0.9806423612316195
+            },
+            "H2_units": 780,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.9464221918054129,
+                "true_diff_-0.01": 0.6087568708048293
+              },
+              "H3": {
+                "true_T_0.90": 0.9770822501019587,
+                "true_T_0.92": 0.9998279743863815
+              },
+              "H4": {
+                "true_gain_0.03": 0.6864418705050598,
+                "true_gain_0.05": 0.982840018161766
+              },
+              "sd_T": 0.012636253490615871,
+              "sd_paired_diff_vs_E2": 0.007490467613861243
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.8004850330729611,
+                "true_diff_-0.01": 0.4068107723621211
+              },
+              "H3": {
+                "true_T_0.90": 0.9531757168971563,
+                "true_T_0.92": 0.9998880718496405
+              },
+              "H4": {
+                "true_gain_0.03": 0.6480603189717061,
+                "true_gain_0.05": 0.9620346858799563
+              },
+              "sd_T": 0.01374978033752334,
+              "sd_paired_diff_vs_E2": 0.009266882141699628
+            }
+          },
+          "stage_A_sd_paired_diff_gbncc_like": 0.012993599768601321,
+          "total": {
+            "noise_nights": 80,
+            "rfi_nights": 450,
+            "sources": 250
+          },
+          "two_stage_B": {
+            "H2": {
+              "true_rate_0.05": 0.9999989383099069,
+              "true_rate_0.08": 0.9572996272017332
+            },
+            "H2_units": 520,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.9053503667656088,
+                "true_diff_-0.01": 0.587758175763192
+              },
+              "H3": {
+                "true_T_0.90": 0.8986309431278434,
+                "true_T_0.92": 0.9948751655699567
+              },
+              "H4": {
+                "true_gain_0.03": 0.515418782716736,
+                "true_gain_0.05": 0.9148240496691438
+              },
+              "sd_T": 0.015461909513861104,
+              "sd_paired_diff_vs_E2": 0.009166970307916862
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.7531635615736882,
+                "true_diff_-0.01": 0.42191293412364905
+              },
+              "H3": {
+                "true_T_0.90": 0.8438663877205692,
+                "true_T_0.92": 0.9960419919791494
+              },
+              "H4": {
+                "true_gain_0.03": 0.4806678005999583,
+                "true_gain_0.05": 0.8623182450409661
+              },
+              "sd_T": 0.01683252241487309,
+              "sd_paired_diff_vs_E2": 0.011344544969962969
+            }
+          }
+        },
+        "gbncc": {
+          "A": {
+            "noise_nights": 27,
+            "rfi_nights": 200,
+            "sources": 150
+          },
+          "B": {
+            "noise_nights": 53,
+            "rfi_nights": 400,
+            "sources": 300
+          },
+          "meets_G5_stage_B": true,
+          "single_stage_holm": {
+            "H2": {
+              "true_rate_0.05": 0.9999999999974817,
+              "true_rate_0.08": 0.9930262734833954
+            },
+            "H2_units": 1130,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.9971561009638559,
+                "true_diff_-0.01": 0.8521066486043141
+              },
+              "H3": {
+                "true_T_0.90": 0.9994799581303617,
+                "true_T_0.92": 0.9999999617554695
+              },
+              "H4": {
+                "true_gain_0.03": 0.8910968281090865,
+                "true_gain_0.05": 0.9996111514518237
+              },
+              "sd_T": 0.009543045728282021,
+              "sd_paired_diff_vs_E2": 0.005814813643583743
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.9698783995468662,
+                "true_diff_-0.01": 0.6753301598918697
+              },
+              "H3": {
+                "true_T_0.90": 0.9977427951623786,
+                "true_T_0.92": 0.9999999830493523
+              },
+              "H4": {
+                "true_gain_0.03": 0.8687141660686346,
+                "true_gain_0.05": 0.9983869339224286
+              },
+              "sd_T": 0.010417213701744575,
+              "sd_paired_diff_vs_E2": 0.00702084609712054
+            }
+          },
+          "stage_A_sd_paired_diff_gbncc_like": 0.010071552667231748,
+          "total": {
+            "noise_nights": 80,
+            "rfi_nights": 600,
+            "sources": 450
+          },
+          "two_stage_B": {
+            "H2": {
+              "true_rate_0.05": 0.9999999907636851,
+              "true_rate_0.08": 0.9770502680440382
+            },
+            "H2_units": 753,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.9878557629120798,
+                "true_diff_-0.01": 0.8018836853607996
+              },
+              "H3": {
+                "true_T_0.90": 0.9897754052991542,
+                "true_T_0.92": 0.9999720151946453
+              },
+              "H4": {
+                "true_gain_0.03": 0.7410467271072061,
+                "true_gain_0.05": 0.9914434544470638
+              },
+              "sd_T": 0.011687796313168818,
+              "sd_paired_diff_vs_E2": 0.007121663188077028
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.9367128377055032,
+                "true_diff_-0.01": 0.6425112776638513
+              },
+              "H3": {
+                "true_T_0.90": 0.9748676289798893,
+                "true_T_0.92": 0.9999830295715404
+              },
+              "H4": {
+                "true_gain_0.03": 0.7103054132568755,
+                "true_gain_0.05": 0.9795199731994177
+              },
+              "sd_T": 0.012762694215421895,
+              "sd_paired_diff_vs_E2": 0.00860161982239853
+            }
+          }
+        }
+      }
+    },
+    "minimum": {
+      "conclusions": [
+        "A confirmatory result is valid wherever a hypothesis passes: low power raises the chance of an inconclusive result, not of a false claim.",
+        "H2 (artifact robustness) and H3 (useful, T > 0.85) are adequately powered in both surveys if the true T is about 0.92.",
+        "H1 (non-inferior to the deployed model within 0.03) has power 0.5-0.8 per survey and 0.35-0.56 for both together, so failing it is weak evidence, not evidence of inferiority.",
+        "H4 (beats duty cycle) is powered for GBNCC only if the true gain is about 0.05 or more; AO327 is underpowered.",
+        "Noise results span 20 nights per survey, so they are no longer single-night, but remain imprecise.",
+        "Supports: 'the selected model met (or did not meet) these pre-specified criteria on independent data.' Does not support a ranking of the four candidates."
+      ],
+      "effort": {
+        "expert_hours": {
+          "adjudication": 3.0,
+          "natural_share": 0.0,
+          "natural_two_experts": 0.0,
+          "noise_two_experts": 2.6,
+          "pulsar_expert": 5.4,
+          "rfi_two_experts": 25.9,
+          "total": 42.8,
+          "training_and_calibration": 6.0
+        },
+        "labelled_rows": {
+          "natural": 0,
+          "noise": 230,
+          "pulsar": 1078,
+          "rfi": 1552,
+          "total": 2861
+        },
+        "max_plots_fetched": 3655,
+        "storage_gb": 1.3
+      },
+      "joint_both_surveys": {
+        "single_stage_holm": {
+          "gbncc_like": {
+            "H1_true_diff_0": 0.6348571242807511,
+            "H3_true_T_0.92": 0.9884113120280267
+          },
+          "harder": {
+            "H1_true_diff_0": 0.38153893589089405,
+            "H3_true_T_0.92": 0.990706521437244
+          }
+        },
+        "two_stage_B": {
+          "gbncc_like": {
+            "H1_true_diff_0": 0.5643404534932482,
+            "H3_true_T_0.92": 0.9225949995382839
+          },
+          "harder": {
+            "H1_true_diff_0": 0.3545653490978986,
+            "H3_true_T_0.92": 0.9321160838851075
+          }
+        }
+      },
+      "natural_rows_per_survey": 0,
+      "surveys": {
+        "ao327": {
+          "A": {
+            "noise_nights": 7,
+            "rfi_nights": 75,
+            "sources": 50
+          },
+          "B": {
+            "noise_nights": 13,
+            "rfi_nights": 150,
+            "sources": 100
+          },
+          "meets_G5_stage_B": true,
+          "single_stage_holm": {
+            "H2": {
+              "true_rate_0.05": 0.9999764409378029,
+              "true_rate_0.08": 0.925002821074594
+            },
+            "H2_units": 395,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.7375658625535806,
+                "true_diff_-0.01": 0.35416971611614023
+              },
+              "H3": {
+                "true_T_0.90": 0.860365867872566,
+                "true_T_0.92": 0.9892400329221663
+              },
+              "H4": {
+                "true_gain_0.03": 0.4620132490918427,
+                "true_gain_0.05": 0.8744546745813017
+              },
+              "sd_T": 0.016436940854848394,
+              "sd_paired_diff_vs_E2": 0.009901516607403509
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.5349158900676433,
+                "true_diff_-0.01": 0.2297801298590667
+              },
+              "H3": {
+                "true_T_0.90": 0.796043899856908,
+                "true_T_0.92": 0.991311149382464
+              },
+              "H4": {
+                "true_gain_0.03": 0.43292707238475214,
+                "true_gain_0.05": 0.81459400765511
+              },
+              "sd_T": 0.0179369798798162,
+              "sd_paired_diff_vs_E2": 0.012088911563967169
+            }
+          },
+          "stage_A_sd_paired_diff_gbncc_like": 0.017149929836009898,
+          "total": {
+            "noise_nights": 20,
+            "rfi_nights": 225,
+            "sources": 150
+          },
+          "two_stage_B": {
+            "H2": {
+              "true_rate_0.05": 0.9996351873993135,
+              "true_rate_0.08": 0.890134491604479
+            },
+            "H2_units": 263,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.6963352366230514,
+                "true_diff_-0.01": 0.37800347921380123
+              },
+              "H3": {
+                "true_T_0.90": 0.6997773629105833,
+                "true_T_0.92": 0.9353982120733517
+              },
+              "H4": {
+                "true_gain_0.03": 0.3308658099662756,
+                "true_gain_0.05": 0.7181777064592705
+              },
+              "sd_T": 0.020131059013342452,
+              "sd_paired_diff_vs_E2": 0.012126831683916093
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.525689635883598,
+                "true_diff_-0.01": 0.2708110048187845
+              },
+              "H3": {
+                "true_T_0.90": 0.6232394851929943,
+                "true_T_0.92": 0.9428506670263215
+              },
+              "H4": {
+                "true_gain_0.03": 0.3089379103173206,
+                "true_gain_0.05": 0.6439687565003256
+              },
+              "sd_T": 0.02198803502386073,
+              "sd_paired_diff_vs_E2": 0.01481918431362977
+            }
+          }
+        },
+        "gbncc": {
+          "A": {
+            "noise_nights": 7,
+            "rfi_nights": 75,
+            "sources": 75
+          },
+          "B": {
+            "noise_nights": 13,
+            "rfi_nights": 150,
+            "sources": 150
+          },
+          "meets_G5_stage_B": true,
+          "single_stage_holm": {
+            "H2": {
+              "true_rate_0.05": 0.9999968841839737,
+              "true_rate_0.08": 0.950034006141459
+            },
+            "H2_units": 470,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.8607463502754398,
+                "true_diff_-0.01": 0.469892208395602
+              },
+              "H3": {
+                "true_T_0.90": 0.9539679955151958,
+                "true_T_0.92": 0.9991622651059807
+              },
+              "H4": {
+                "true_gain_0.03": 0.5884354699819282,
+                "true_gain_0.05": 0.9534414920466872
+              },
+              "sd_T": 0.013719027838920853,
+              "sd_paired_diff_vs_E2": 0.008626494040077126
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.7132690259820963,
+                "true_diff_-0.01": 0.33626202892424917
+              },
+              "H3": {
+                "true_T_0.90": 0.9133216524416,
+                "true_T_0.92": 0.9993900724857209
+              },
+              "H4": {
+                "true_gain_0.03": 0.5654697180251582,
+                "true_gain_0.05": 0.9214617129476815
+              },
+              "sd_T": 0.015053616739081878,
+              "sd_paired_diff_vs_E2": 0.010145623326555317
+            }
+          },
+          "stage_A_sd_paired_diff_gbncc_like": 0.014941525968603693,
+          "total": {
+            "noise_nights": 20,
+            "rfi_nights": 225,
+            "sources": 225
+          },
+          "two_stage_B": {
+            "H2": {
+              "true_rate_0.05": 0.9998792170930768,
+              "true_rate_0.08": 0.9076001972036671
+            },
+            "H2_units": 313,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.8104436251568636,
+                "true_diff_-0.01": 0.4733041908467348
+              },
+              "H3": {
+                "true_T_0.90": 0.8451418498366896,
+                "true_T_0.92": 0.9863125539798832
+              },
+              "H4": {
+                "true_gain_0.03": 0.42969334774324663,
+                "true_gain_0.05": 0.8440837667542205
+              },
+              "sd_T": 0.01680230898619675,
+              "sd_paired_diff_vs_E2": 0.010565254333674568
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.6744765825598453,
+                "true_diff_-0.01": 0.3625007279995435
+              },
+              "H3": {
+                "true_T_0.90": 0.7732776598897295,
+                "true_T_0.92": 0.9886147578650285
+              },
+              "H4": {
+                "true_gain_0.03": 0.41041490272256365,
+                "true_gain_0.05": 0.7862515491941349
+              },
+              "sd_T": 0.01845257726323079,
+              "sd_paired_diff_vs_E2": 0.01243640658333359
+            }
+          }
+        }
+      }
+    },
+    "recommended": {
+      "conclusions": [
+        "Everything the minimum supports. H1 power is 0.81-0.93 for GBNCC and 0.65-0.81 for AO327; both together 0.53-0.76.",
+        "An H1 failure in GBNCC is informative; in AO327 on harder data it is only weakly informative.",
+        "Noise results across 40 nights per survey are no longer provisional.",
+        "A natural-distribution sample (EXP-012N) gives descriptive estimates of what reviewers see in practice.",
+        "Supports a switch decision (H1 and H2 pass in both surveys) and a usefulness claim (H3)."
+      ],
+      "effort": {
+        "expert_hours": {
+          "adjudication": 6.1,
+          "natural_share": 12.4,
+          "natural_two_experts": 11.1,
+          "noise_two_experts": 5.1,
+          "pulsar_expert": 7.2,
+          "rfi_two_experts": 40.2,
+          "total": 75.8,
+          "training_and_calibration": 6.0
+        },
+        "labelled_rows": {
+          "natural": 800,
+          "noise": 460,
+          "pulsar": 1438,
+          "rfi": 2415,
+          "total": 5112
+        },
+        "max_plots_fetched": 6360,
+        "storage_gb": 2.26
+      },
+      "joint_both_surveys": {
+        "single_stage_holm": {
+          "gbncc_like": {
+            "H1_true_diff_0": 0.8354812388734041,
+            "H3_true_T_0.92": 0.9984216325705833
+          },
+          "harder": {
+            "H1_true_diff_0": 0.5883985544162712,
+            "H3_true_T_0.92": 0.9988469822062667
+          }
+        },
+        "two_stage_B": {
+          "gbncc_like": {
+            "H1_true_diff_0": 0.7578158665465955,
+            "H3_true_T_0.92": 0.97818913601026
+          },
+          "harder": {
+            "H1_true_diff_0": 0.5253915078981892,
+            "H3_true_T_0.92": 0.9819705411152843
+          }
+        }
+      },
+      "natural_rows_per_survey": 400,
+      "surveys": {
+        "ao327": {
+          "A": {
+            "noise_nights": 13,
+            "rfi_nights": 100,
+            "sources": 67
+          },
+          "B": {
+            "noise_nights": 27,
+            "rfi_nights": 200,
+            "sources": 133
+          },
+          "meets_G5_stage_B": true,
+          "single_stage_holm": {
+            "H2": {
+              "true_rate_0.05": 0.9999993091000119,
+              "true_rate_0.08": 0.9598791236993824
+            },
+            "H2_units": 540,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.8653284930750569,
+                "true_diff_-0.01": 0.47543720768977976
+              },
+              "H3": {
+                "true_T_0.90": 0.9397349682806887,
+                "true_T_0.92": 0.9984495739875677
+              },
+              "H4": {
+                "true_gain_0.03": 0.5765564502256985,
+                "true_gain_0.05": 0.9482865483561735
+              },
+              "sd_T": 0.014234808340801016,
+              "sd_paired_diff_vs_E2": 0.008574964918004949
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.68183404155351,
+                "true_diff_-0.01": 0.3146292139227162
+              },
+              "H3": {
+                "true_T_0.90": 0.8962121689934313,
+                "true_T_0.92": 0.9988639333551885
+              },
+              "H4": {
+                "true_gain_0.03": 0.5434188579498394,
+                "true_gain_0.05": 0.9095538320346781
+              },
+              "sd_T": 0.015526871290038316,
+              "sd_paired_diff_vs_E2": 0.010464580723624996
+            }
+          },
+          "stage_A_sd_paired_diff_gbncc_like": 0.01482554346793536,
+          "total": {
+            "noise_nights": 40,
+            "rfi_nights": 300,
+            "sources": 200
+          },
+          "two_stage_B": {
+            "H2": {
+              "true_rate_0.05": 0.9999661703513879,
+              "true_rate_0.08": 0.9288240434012667
+            },
+            "H2_units": 360,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.8143420966534043,
+                "true_diff_-0.01": 0.4771476349737281
+              },
+              "H3": {
+                "true_T_0.90": 0.8171953887796726,
+                "true_T_0.92": 0.9798473116152706
+              },
+              "H4": {
+                "true_gain_0.03": 0.41925958029355276,
+                "true_gain_0.05": 0.8332269753987422
+              },
+              "sd_T": 0.01745388021101391,
+              "sd_paired_diff_vs_E2": 0.01051165348410516
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.6467644984489896,
+                "true_diff_-0.01": 0.3437482708269866
+              },
+              "H3": {
+                "true_T_0.90": 0.7468605671483094,
+                "true_T_0.92": 0.9832022425024227
+              },
+              "H4": {
+                "true_gain_0.03": 0.3922109932861804,
+                "true_gain_0.05": 0.7667643570995984
+              },
+              "sd_T": 0.01905047136010924,
+              "sd_paired_diff_vs_E2": 0.012839366775640819
+            }
+          }
+        },
+        "gbncc": {
+          "A": {
+            "noise_nights": 13,
+            "rfi_nights": 133,
+            "sources": 100
+          },
+          "B": {
+            "noise_nights": 27,
+            "rfi_nights": 267,
+            "sources": 200
+          },
+          "meets_G5_stage_B": true,
+          "single_stage_holm": {
+            "H2": {
+              "true_rate_0.05": 0.9999999903556525,
+              "true_rate_0.08": 0.9781869805323632
+            },
+            "H2_units": 740,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.9655076026728454,
+                "true_diff_-0.01": 0.6606921813970557
+              },
+              "H3": {
+                "true_T_0.90": 0.9897754052991542,
+                "true_T_0.92": 0.9999720151946453
+              },
+              "H4": {
+                "true_gain_0.03": 0.7410467271072061,
+                "true_gain_0.05": 0.9914434544470638
+              },
+              "sd_T": 0.011687796313168818,
+              "sd_paired_diff_vs_E2": 0.007121663188077028
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.8629644731079241,
+                "true_diff_-0.01": 0.47255994235227616
+              },
+              "H3": {
+                "true_T_0.90": 0.9748676289798893,
+                "true_T_0.92": 0.9999830295715404
+              },
+              "H4": {
+                "true_gain_0.03": 0.7103054132568755,
+                "true_gain_0.05": 0.9795199731994177
+              },
+              "sd_T": 0.012762694215421895,
+              "sd_paired_diff_vs_E2": 0.00860161982239853
+            }
+          },
+          "stage_A_sd_paired_diff_gbncc_like": 0.012339739330855293,
+          "total": {
+            "noise_nights": 40,
+            "rfi_nights": 400,
+            "sources": 300
+          },
+          "two_stage_B": {
+            "H2": {
+              "true_rate_0.05": 0.999997451287848,
+              "true_rate_0.08": 0.9473588955609744
+            },
+            "H2_units": 494,
+            "gbncc_like": {
+              "H1": {
+                "true_diff_+0.00": 0.9305866289620698,
+                "true_diff_-0.01": 0.6306070365849363
+              },
+              "H3": {
+                "true_T_0.90": 0.9373865910798738,
+                "true_T_0.92": 0.9983077204117884
+              },
+              "H4": {
+                "true_gain_0.03": 0.5669211503234183,
+                "true_gain_0.05": 0.9438052897622755
+              },
+              "sd_T": 0.014313674878669849,
+              "sd_paired_diff_vs_E2": 0.008720579721121864
+            },
+            "harder": {
+              "H1": {
+                "true_diff_+0.00": 0.8123381990788521,
+                "true_diff_-0.01": 0.4751655721339897
+              },
+              "H3": {
+                "true_T_0.90": 0.8920405230456288,
+                "true_T_0.92": 0.9987472553113756
+              },
+              "H4": {
+                "true_gain_0.03": 0.5366919806904327,
+                "true_gain_0.05": 0.9045643270367703
+              },
+              "sd_T": 0.015637622582760392,
+              "sd_paired_diff_vs_E2": 0.010539223310742954
+            }
+          }
+        }
+      }
+    }
+  }
+}

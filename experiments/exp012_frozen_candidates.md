@@ -156,7 +156,12 @@ This refuses to overwrite, and needs the git-ignored EXP-009/015 run directories
 - **Untouched:** the deployed extension and its model files (sha256 recorded in
   `verification.json`), EXP-009 to EXP-015 outputs, and protected files.
 - **EXP-009 protection check:** `scripts/verify_exp009_protected.py` passes.
-- **Durability:** the parameter files are local only, as DATA_USE.md requires. Add
-  them to the existing local backup. Back up `outputs/exp012/frozen/artifacts/`
-  before any cleanup, because the manifest can detect a lost or changed file but
-  cannot restore it.
+- **Durability:** the parameter files are local only, as DATA_USE.md requires.
+  - **Backup made 2026-12-01:** `~/Backups/htru1-psc-pulsar-ranking/exp012_frozen_2026-12-01/`.
+    It holds 169 files (the artifacts plus the manifest and verification files).
+    Archive sha256 `70084ff3…a8c2`; per-file `SHA256SUMS` and a restore `README.txt`
+    are alongside it.
+  - **Restore-checked:** the checksums match, and all 60 instances load from the
+    extracted copy.
+  - The archive is restricted, like the EXP-009 backup next to it. It must not be
+    uploaded.

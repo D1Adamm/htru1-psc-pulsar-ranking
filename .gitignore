@@ -273,7 +273,3 @@ CLAUDE_CODE_START_PROMPT.txt
 # exports under data/psc/source/ ARE tracked -- they are what make the
 # experiments reproducible.
 data/psc/raw/
-
-# EXP-012 collection workspace: PSC metadata exports, fetched plots, labelling sheets
-# and sealed selection/confirmation/natural sets. Local only (DATA_USE.md).
-data/exp012/

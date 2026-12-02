@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| `status` | **Pre-specified draft for owner review.** No EXP-012 data has been requested, collected, labelled or scored. |
+| `status` | **Superseded on 2026-12-01 by `experiments/exp012_protocol.md` v1.0**, which the owner approved. This draft is kept unchanged below as the record of what was reviewed. No EXP-012 data has been requested, collected, labelled or scored. |
 | `freezes when` | On owner approval, before any PSC data is requested. Changes after that are dated amendments, made before data collection. |
 | `date` | 2026-12-01 |
 | `branch` | `exp012-plan` |

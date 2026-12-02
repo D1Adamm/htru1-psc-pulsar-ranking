@@ -574,14 +574,12 @@ def design_from_counts(counts: dict) -> dict:
     }
 
 
-def artifact_forest_T(descriptors: np.ndarray, records: list[dict], labels: np.ndarray, uncertain: np.ndarray) -> dict:
-    """G3 second half: an artifact-only forest, cross-validated by unit, EXP-009 procedure.
+def forest_oof_scores(X: np.ndarray, records: list[dict], labels: np.ndarray, uncertain: np.ndarray) -> np.ndarray:
+    """Out-of-fold pulsar scores of a three-class forest, cross-validated by unit, EXP-009 procedure.
 
-    Folds are ``int(stable_rank(unit), 16) % 5``. Returns the typical-detection T (pulsar vs RFI) per survey.
+    Folds are ``int(stable_rank(unit), 16) % 5``; uncertain rows are never trained on but are scored.
     """
     from importlib.util import module_from_spec, spec_from_file_location
-
-    from src.psc_source_metrics import typical_detection_auc
 
     spec = spec_from_file_location("run_exp009_baselines", REPO_ROOT / "scripts" / "run_exp009_baselines.py")
     baselines = module_from_spec(spec)
@@ -590,8 +588,22 @@ def artifact_forest_T(descriptors: np.ndarray, records: list[dict], labels: np.n
     oof = np.full(len(records), np.nan)
     for k in range(5):
         train, val, test = baselines.within_splits(fold, uncertain, k)
-        forest, _ = baselines.fit_forest(descriptors, labels, records, train, val)
-        oof[test] = forest.predict_proba(descriptors[test])[:, 0]
+        if not len(train) or not len(val) or not len(test):
+            raise ValueError(f"fold {k} has no training, validation or test rows")
+        forest, _ = baselines.fit_forest(X, labels, records, train, val)
+        proba = forest.predict_proba(X[test])
+        oof[test] = proba[:, list(forest.classes_).index(0)] if 0 in forest.classes_ else 0.0
+    return oof
+
+
+def artifact_forest_T(descriptors: np.ndarray, records: list[dict], labels: np.ndarray, uncertain: np.ndarray) -> dict:
+    """G3 second half: an artifact-only forest, cross-validated by unit, EXP-009 procedure.
+
+    Returns the typical-detection T (pulsar vs RFI) per survey.
+    """
+    from src.psc_source_metrics import typical_detection_auc
+
+    oof = forest_oof_scores(descriptors, records, labels, uncertain)
     out = {}
     for s in SURVEYS:
         src = collections.defaultdict(list)

@@ -304,13 +304,20 @@ def validate_agreement(rows: list[dict]) -> dict[str, dict]:
 
 
 AUTH_SCOPES = ("listing_imports", "plot_fetch")
+AUTH_KINDS = ("written", "verbal")  # Amendment 1, section 15: a recorded authorization of stated kind
 
 
 def authorization_allows(record: dict | None, scope: str) -> bool:
-    """True only if a recorded written answer grants ``scope``."""
+    """True only if a recorded authorization of stated kind (written or verbal) grants ``scope``.
+
+    The record must say who granted it and what they said. A verbal grant is recorded as
+    verbal and never as written.
+    """
     if scope not in AUTH_SCOPES:
         raise ValueError(scope)
-    return bool(record and record.get(scope) is True and record.get("evidence", "").strip() and record.get("date", "").strip())
+    if not record or record.get("kind") not in AUTH_KINDS:
+        return False
+    return bool(record.get(scope) is True and str(record.get("evidence", "")).strip() and str(record.get("granted_by", "")).strip() and str(record.get("date", "")).strip())
 
 
 def avoid_guide(excl: dict) -> dict:

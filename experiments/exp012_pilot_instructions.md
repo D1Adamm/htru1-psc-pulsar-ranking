@@ -1,8 +1,11 @@
 # EXP-012P pilot: how to collect, check and grade candidates
 
-These steps follow Amendment 1 (`experiments/exp012_amendment_01_pilot.md`). The tool is
-`scripts/exp012_pilot_tracker.py`. Everything it stores goes in `data/exp012/pilot/`. That
-folder is git-ignored, so nothing you paste or grade ends up in GitHub.
+These steps follow Amendment 1 (`experiments/exp012_amendment_01_pilot.md`, including the
+access record in section 15).
+
+- **The tool:** `scripts/exp012_pilot_tracker.py`.
+- **Where data goes:** everything it stores goes in `data/exp012/pilot/`. Git ignores that
+  folder, so nothing you paste, grade or fetch ends up in GitHub.
 
 **The goal:** about 400 candidates, split by survey:
 
@@ -12,9 +15,29 @@ folder is git-ignored, so nothing you paste or grade ends up in GitHub.
 | RFI nights (≤ 2 rows each) | 50 | 50 |
 | Noise nights (≤ 4 rows each) | 5 | 5 |
 
+A survey needs at least **30 sources and 30 RFI nights** for the formal test. Below that,
+it is reported as descriptive only.
+
+## Quick reference: the whole loop
+
+The tracker command used below is `python scripts/exp012_pilot_tracker.py`.
+
+| You want to | Run |
+|---|---|
+| See what's already used (skip those pages) | `guide` |
+| Preview a pasted page (stores nothing) | `check FILE --survey S --tab T` |
+| Keep it | `import FILE --survey S --tab T` |
+| See progress | `status` |
+| Get a grading sheet | `sheet --limit 40` |
+| Store your grades | `grades data/exp012/pilot/sheets/sheet_NNN.csv` |
+| When `status` shows "Targets met: yes" and "To grade: 0" | `fetch-list`, then `fetch` (repeat), then `freeze` |
+
+Surveys are `ao327` and `gbncc`. Tabs are `known_pulsars`, `new_pulsars`, `rfi` and
+`noise`.
+
 ## Before you start (once)
 
-1. Open a terminal in the project folder and activate the environment:
+1. **Open a terminal** in the project folder and activate the environment:
 
    ```bash
    cd ~/htru1-psc-pulsar-ranking
@@ -24,91 +47,91 @@ folder is git-ignored, so nothing you paste or grade ends up in GitHub.
    source .venv/bin/activate
    ```
 
-2. See what is already used:
+2. **Check the authorization.** Your verbal permission from the person who runs PSC was
+   recorded on 2026-12-02. It is recorded as **verbal**, not written. Confirm with:
+
+   ```bash
+   python scripts/exp012_pilot_tracker.py status
+   ```
+
+   It should print `Authorization recorded (verbal): listing_imports yes, plot_fetch yes`.
+
+   - **If you remember the date of the conversation,** record it. This replaces the
+     record and keeps the old one in history:
+
+     ```bash
+     python scripts/exp012_pilot_tracker.py authorize --kind verbal --granted-by "the person who runs PSC" --listing yes --fetch yes --evidence "Verbal, in a direct conversation with me: permission to use PSC data for this research" --date 2026-11-20
+     ```
+
+     Also put the date in `DATA_USE.md`.
+   - **If she later confirms by email,** record it again with `--kind written`, and quote
+     the email in `--evidence`.
+
+3. **See what is already used:**
 
    ```bash
    python scripts/exp012_pilot_tracker.py guide
    ```
 
-   This prints the 88 pulsars and the MJD ranges, per survey, that earlier experiments
-   used. Candidates on those nights or from those pulsars are rejected automatically.
-   Use the list to skip listing pages made up of them.
+   It prints the 88 pulsars and the MJD ranges, per survey, that earlier experiments used.
+   Candidates from those pulsars or on those nights are rejected automatically, so skip
+   listing pages made up of them.
 
-3. **Turn the extension off** in the browser you use for PSC, or use a browser profile
-   without it, for **all** pilot work. It shows model scores on PSC pages, and your
+4. **Turn the extension off** in the browser you use for PSC, or use a browser profile
+   without it. Do this for **all** pilot work. The extension shows model scores, and your
    grades must not see them.
 
-## Step 1: get PSC's written answer (required before anything is stored)
+## Step 1: copy one listing page from PSC
 
-PSC's public pages do not say whether participants may copy candidate listings or
-store plots. The tracker therefore refuses to store any PSC listing until you record
-a written answer.
+Do this in your normal PSC session, with the extension off.
 
-1. Send the short note in section 13 of Amendment 1, through the PSC support ticket
-   page or your PSC contact. It also asks what the "Count" column means, and whether
-   grade breakdowns are visible.
-2. When PSC replies, record exactly what they allowed:
-
-   ```bash
-   python scripts/exp012_pilot_tracker.py authorize --listing yes --fetch yes --evidence "PSC support reply from <name>, <how>: <what they allowed>" --date 2026-12-10
-   ```
-
-   - Use `no` for anything they did not allow. Recording again later replaces the
-     answer and keeps the old one in history.
-3. Update `DATA_USE.md`: fill in the recipient and date placeholders, and summarise the
-   answer.
-
-**If PSC says no to listings:** stop here. Nothing has been stored.
-
-## Step 2: copy candidate listings from PSC
-
-Do this in your normal PSC session (extension off).
-
-1. Open **PSRsearch** and choose a survey: AO327 or GBNCC.
+1. Open **PSRsearch**, and choose AO327 or GBNCC.
 2. Open one tab: **Known Pulsars**, **New Pulsars**, **RFI** or **Noise**.
-3. Select the table rows on the page, including the header row if you like, and copy
-   them.
-4. Paste into a **plain-text** file. In TextEdit, use Format → Make Plain Text first;
-   VS Code also works. Save it anywhere outside the project, for example
-   `~/Desktop/psc_pastes/gbncc_rfi_p07.tsv`.
+3. Select the table rows on the page and copy them. Including the header row is fine.
+4. Paste them into a **plain-text** file, and save it outside the project. A good place is
+   a folder such as `~/Desktop/psc_pastes/`, with names like `gbncc_rfi_p07.tsv`.
+   - In TextEdit, choose Format → Make Plain Text before pasting. VS Code also works.
    - **Use one file per page and tab.** Never mix tabs or surveys in one file.
 
-**To save time:**
-- **Known Pulsars / New Pulsars:** these tabs repeat bright pulsars many times, and
-  many of them are already used. Pages sorted by name or position, away from the used
-  names in `guide`, give the most new sources.
-- **RFI:** each night counts once, and only 2 rows per night are used. Copying 30 rows
-  from one night adds one unit. Pages spread over **many different dates** are the
-  most useful.
-- **Noise:** only 5 nights per survey are needed, so one or two pages from different
-  dates are usually enough.
-- **Period bands:** pages with a range of periods help. `status` shows how each class's
-  periods are spread.
+**What to copy first (most units per minute):**
+1. **RFI:** each night counts once, and only 2 rows per night are used. A page spanning
+   **many different dates** is worth far more than 30 rows from one night.
+2. **Known Pulsars / New Pulsars:** bright pulsars repeat, and many are already used.
+   Pages sorted by name or position, away from the names `guide` lists, give the most new
+   sources. AO327 sources are the hardest to find, so start early.
+3. **Noise:** only 5 nights per survey are needed. One or two pages from different dates
+   usually cover it.
+4. **Periods:** `status` shows how each class's periods are spread. Steer later pages
+   toward period bands that are thin.
 
-## Step 3: check a listing, then import it
+## Step 2: check, then import
 
-Preview what a pasted file would add. This stores nothing:
+Preview what the file would add. **This stores nothing.**
 
 ```bash
 python scripts/exp012_pilot_tracker.py check ~/Desktop/psc_pastes/gbncc_rfi_p07.tsv --survey gbncc --tab rfi
 ```
 
-It reports how many rows are new, the reason for every rejection, and how many units
-the file would add toward the targets.
-- If it would add something, import it.
-- If it would add nothing, discard the file and copy a different page.
+It reports:
+- how many rows are new;
+- the reason for every rejection;
+- how many units the file would add toward the targets.
+
+**If it would add units,** import the file:
 
 ```bash
 python scripts/exp012_pilot_tracker.py import ~/Desktop/psc_pastes/gbncc_rfi_p07.tsv --survey gbncc --tab rfi
 ```
 
-**What happens on import:**
-- An imported file is stored unchanged.
+**If it would add nothing,** delete the file and copy a different page.
+
+**Import rules:**
+- Imports are stored unchanged.
 - Re-importing the same file is refused.
-- Rows that repeat earlier imports are skipped.
+- Rows repeated from earlier imports are skipped.
 - Candidates chosen earlier never change when you import more.
 
-## Step 4: see where you are
+## Step 3: see where you are
 
 ```bash
 python scripts/exp012_pilot_tracker.py status
@@ -120,86 +143,89 @@ python scripts/exp012_pilot_tracker.py status
 | el.units | distinct pulsars or nights among the eligible rows |
 | selected | units chosen so far (up to the target) |
 | final | units with a final label |
-| to grade | rows waiting for your grade |
+| to grade | rows waiting for your grade (with an estimate in minutes) |
 
-**The "Ineligible" line explains rejections:**
-- `plot_already_used` / `night_already_used` / `pulsar_already_used`: earlier
-  experiments used it.
-- `near_unidentified_existing_source`: an unidentified existing source is nearby.
-- `known_tab_without_accepted_atnf_match`: the catalogue cross-match didn't confirm it.
-- `rfi_or_noise_row_matches_catalogued_pulsar`: an "RFI" row that lines up with a real
-  pulsar.
-- `grade_does_not_match_tab`: probably pasted under the wrong `--tab`.
-- `listed_under_two_tabs_or_surveys`.
+**Rejection reasons** (the "Ineligible" line):
 
-Add `--rows` to write `data/exp012/pilot/rows.csv`, with every row's status, if you
-want to look at individual rows.
+| Reason | Meaning |
+|---|---|
+| `plot_already_used`, `night_already_used`, `pulsar_already_used` | Used by an earlier experiment |
+| `near_unidentified_existing_source` | An unidentified existing source is nearby |
+| `known_tab_without_accepted_atnf_match` | The catalogue cross-match didn't confirm it |
+| `rfi_or_noise_row_matches_catalogued_pulsar` | An "RFI" row that lines up with a real pulsar |
+| `grade_does_not_match_tab` | Probably imported with the wrong `--tab` |
+| `listed_under_two_tabs_or_surveys` | The same plot appears under two tabs or surveys |
 
-## Step 5: grade (only rows that need it)
+To see every row's status, add `--rows`. That writes `data/exp012/pilot/rows.csv`.
 
-You never grade:
-- already-used candidates, because they are rejected before any sheet is written;
+## Step 4: grade (only the rows that need it)
+
+**You never grade:**
+- already-used candidates, which are rejected before any sheet is made;
 - known pulsars with a strong catalogue match, which are accepted automatically;
-- crowd labels with recorded agreement (step 6), apart from the 20% audit sample.
+- crowd labels with recorded agreement (step 5), apart from a 20% audit sample.
 
-**One-time convenience.** Open any candidate's page in PSC and copy its address. Replace
-the plot number in it with `{plot_id}`, then:
+**Once: clickable links.** Open any candidate's page in PSC and copy its address. Replace
+the plot number in it with `{plot_id}`, then run:
 
 ```bash
 python scripts/exp012_pilot_tracker.py config --plot-url-template "https://pulsars.nanograv.org/<the page address with {plot_id}>"
 ```
 
-Sheets will then include a clickable link per row.
+**Each grading session (about 20 minutes for 40 rows):**
 
-**Each grading session:**
-
-1. Make a sheet (40 rows is about 20 minutes):
+1. Make a sheet:
 
    ```bash
    python scripts/exp012_pilot_tracker.py sheet --limit 40
    ```
 
-2. Open the new `data/exp012/pilot/sheets/sheet_NNN.csv` in Numbers, Excel or Google
-   Sheets (offline copy). For each row, open the candidate (extension off) and fill in
-   two columns:
-   - **label**, for rows with `kind` = `pool`:
-     - `rfi`: terrestrial interference (zero-DM peak, narrowband or broadband bursts,
-       mains harmonics, drifting signals);
-     - `noise`: nothing coherent, just random fluctuations;
-     - `pulsar_like`: looks like a real dispersed periodic signal (it will be referred
-       to PSC, not used);
-     - `uncertain`: you can't tell.
-   - **label**, for rows with `kind` = `confirm`: is this detection the catalogued
-     pulsar named in `atnf_name`? Use `confirmed`, `harmonic`, `sidelobe`, `wrong_dm`,
-     `not_source` or `uncertain`.
-   - **seen_before**:
-     - `no`;
-     - `graded_in_psc` (you graded this candidate on PSC before);
-     - `seen_with_extension` (you looked at it with the extension on).
+2. Open the new `data/exp012/pilot/sheets/sheet_NNN.csv` in Numbers or Excel. For each
+   row, click the link (extension off), look at the plot, and fill two columns.
 
-     Either of the last two removes the row, and the tracker picks a replacement.
+   **`label`, when `kind` is `pool`** (is it interference, nothing, or a pulsar?):
 
-   Leave rows **completely blank** if you run out of time. They return on the next
-   sheet.
+   | Label | Use it for |
+   |---|---|
+   | `rfi` | Terrestrial interference: zero-DM peak, narrowband or broadband bursts, mains harmonics, drifting signals |
+   | `noise` | Nothing coherent; random fluctuations only |
+   | `pulsar_like` | A real dispersed periodic signal. It is set aside for PSC, not used. |
+   | `uncertain` | You can't tell |
 
-3. Save as CSV and store it:
+   **`label`, when `kind` is `confirm`** (is this detection the catalogued pulsar named in
+   `atnf_name`?): `confirmed`, `harmonic`, `sidelobe`, `wrong_dm`, `not_source` or
+   `uncertain`.
+
+   **`seen_before`:**
+   - `no`;
+   - `graded_in_psc`: you graded this candidate on PSC before;
+   - `seen_with_extension`: you looked at it with the extension on.
+
+   Either of the last two removes the row, and the tracker picks a replacement.
+
+   **Out of time?** Leave the remaining rows **completely blank**. They return on the
+   next sheet.
+
+3. Save as CSV in the same place, then store it:
 
    ```bash
    python scripts/exp012_pilot_tracker.py grades data/exp012/pilot/sheets/sheet_001.csv
    ```
 
-**Rules while grading:**
-- **Do not submit grades in PSC.** Record them only in the sheet.
-- **Grade from the plot alone.** If the PSC page shows the crowd grade, try not to let
-  it decide.
-- **Disagreements are expected.** If your label differs from the crowd's, the row
-  becomes `uncertain` and is replaced automatically. Don't try to match the crowd.
+4. Run `status`. Import more pages if units are short, or make the next sheet.
 
-## Step 6 (optional): crowd grade breakdowns
+**While grading:**
+- **Never submit grades in PSC.** Record them only in the sheet.
+- **Grade from the plot alone.** If the page shows the crowd grade, try not to let it
+  decide.
+- **Disagreeing with the crowd is fine.** The row becomes `uncertain`, a replacement is
+  chosen, and the row is kept for a sensitivity analysis. Don't try to match the crowd.
 
-Only if PSC shows how many graders gave each grade. A crowd label is accepted without
-your grade only when at least 2 graders gave the consensus grade, and they make up at
-least 75% of all its grades. The "Count" column alone never qualifies.
+## Step 5 (optional): crowd grade breakdowns
+
+Only do this if PSC shows how many graders gave each grade. A crowd label is accepted
+without your grade only when **at least 2 graders** gave the consensus grade **and** they
+make up **at least 75%** of its grades. The "Count" column alone never qualifies.
 
 Write a CSV with the columns `plot_id,agreeing,total`, then store it:
 
@@ -207,66 +233,97 @@ Write a CSV with the columns `plot_id,agreeing,total`, then store it:
 python scripts/exp012_pilot_tracker.py agreement ~/Desktop/psc_pastes/breakdowns_01.csv
 ```
 
-If PSC doesn't show breakdowns, skip this step. You grade those rows instead, about
-240 in all, or roughly 2 hours.
+If PSC shows no breakdowns, skip this step. You grade those rows instead: about 240 in
+all, roughly 2 hours over several sessions.
 
-## Step 7: when `status` says "Targets met: yes" and "To grade: 0"
+## Step 6: fetch the plots and freeze the set
 
-These steps need the `--fetch yes` authorization from step 1.
+Start this when `status` shows **"Targets met: yes"** and **"To grade: 0"**.
 
-1. Fix the list of plots to fetch:
+1. **Fix the list.** It holds the final-label rows plus your `uncertain` rows, which are
+   kept for the sensitivity analysis:
 
    ```bash
    python scripts/exp012_pilot_tracker.py fetch-list
    ```
 
-2. Fetch them one at a time: 3 seconds apart, 50 per run. Run it again until it says
-   everything is fetched. It stops at the first error; if PSC refuses a request, stop
-   and ask.
+2. **Fetch.** Plots come one at a time, 3 seconds apart, 50 per run. Repeat until it says
+   every plot is fetched; each run takes about 2.5 minutes.
 
    ```bash
    python scripts/exp012_pilot_tracker.py fetch
    ```
 
-3. Freeze the pilot set:
+   It stops at the first error. If PSC refuses a request, stop and ask.
+
+3. **Freeze:**
 
    ```bash
    python scripts/exp012_pilot_tracker.py freeze
    ```
 
-   - It checks every file and seals the set.
-   - It computes the shape and artifact checks, and decides whether each survey has
-     enough units (30 sources and 30 RFI nights) for the formal test.
-   - It writes `outputs/exp012/pilot_freeze/summary.json`, which contains counts only
-     and no plot IDs.
-   - If you could not reach the targets, `freeze --accept-shortfall` freezes what
-     exists and records that.
+   - It checks and seals every file, and computes the shape and artifact gates.
+   - It decides each survey's role (confirmatory or descriptive) from the counts alone.
+   - It writes `outputs/exp012/pilot_freeze/summary.json`, which holds counts and no plot
+     IDs.
+   - If you can't reach the targets, `freeze --accept-shortfall` freezes what exists and
+     records that it fell short.
 
-4. Commit the summary:
+4. **Commit the summary.** This releases the sealed set to the evaluation:
 
    ```bash
    git add outputs/exp012/pilot_freeze/summary.json && git commit -m "EXP-012P data freeze"
    ```
 
-5. **Stop.** Nothing is scored yet. The evaluation script is built and committed next,
-   before the sealed set is opened.
+## Step 7: evaluate (once)
+
+The evaluation script is built, committed, and tested on synthetic data only. Run it a
+single time:
+
+```bash
+python scripts/exp012_pilot_evaluate.py
+```
+
+**What it does:**
+- It refuses to run if its code is uncommitted, if the freeze summary isn't committed, if
+  any sealed plot has changed, or if a report already exists.
+- It scores every row once with the four frozen models, duty cycle (native and on the
+  CNN input), the C1 row-shuffled control, and the metadata and artifact forests.
+- It runs the usefulness test (`hybrid_E2` first, then the fixed sequence, both surveys)
+  and every descriptive analysis.
+- It writes the required wording for each model.
+- It takes about 10 minutes.
+
+Commit the report:
+
+```bash
+git add outputs/exp012/pilot_eval/report.json outputs/exp012/pilot_eval/report.md && git commit -m "EXP-012P evaluation"
+```
+
+`data/exp012/pilot/eval_scores.csv` holds per-row scores and stays local.
+
+**Reading the result:**
+- "Validated (pilot)" applies only to a model that passes in **both** surveys.
+- Everything else is "preliminary".
+- Quote the wording the report gives.
 
 ## If something goes wrong
 
 | Message | What to do |
 |---|---|
-| `Not authorized for copying PSC tab listings` | Step 1 is not done, or PSC said no. |
+| `Not authorized for …` | The authorization record is missing. Rerun the `authorize` command in "Before you start". |
 | `this exact file was already imported` | Nothing to do; it is already in. |
 | `no rows recognised` | The paste lost its tabs or grades. Copy again into a plain-text file. |
-| Many `grade_does_not_match_tab` | The file was imported with the wrong `--tab`. Import the correct file instead; the wrong one stays harmlessly ineligible. |
+| Many `grade_does_not_match_tab` | The file was imported with the wrong `--tab`. Import the right file; the wrong one stays harmlessly ineligible. |
 | `import … changed after it was stored` | A stored import was edited. Restore it from your original paste. |
-| `graded twice with different answers` | A later sheet contradicts an earlier one. Fix the new file, and keep the first answer unless it was a typo. |
+| `graded twice with different answers` | A later sheet contradicts an earlier one. Fix the new file; keep the first answer unless it was a typo. |
 | `rows still need grades` | Make and fill another sheet. |
 
 ## Never
 
-- Paste or store anything before step 1.
 - Grade with the extension on.
 - Submit grades to PSC as part of this pilot.
 - Copy pages automatically, or fetch anything outside `fetch`.
 - Edit files inside `data/exp012/pilot/imports`, `grades` or `sealed`.
+- Commit anything from `data/exp012/pilot/`, or share plots, listings or plot IDs.
+- Describe the permission as written, unless a written confirmation has been recorded.

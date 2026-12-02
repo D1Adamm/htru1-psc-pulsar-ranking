@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| `status` | **Adopted 2026-12-01** by the owner, with the changes recorded in section 14. Proposed and adopted before any new candidate was collected, graded, fetched or scored. |
+| `status` | **Adopted 2026-12-01** by the owner, with the changes recorded in section 14. Proposed and adopted before any new candidate was collected, graded, fetched or scored. **Access record added 2026-12-02** (section 15): verbal authorization replaces the written-answer requirement in section 4. The access record changes no part of the design or analysis. |
 | `amends` | `experiments/exp012_protocol.md` v1.0 (sha256 `11946e3a…78dd`, commit `aa3ff1b`). v1.0 stays unchanged as the historical record and remains the full study design. |
 | `models` | The four frozen candidates, unchanged (`outputs/exp012/frozen/manifest.json`, sha256 `506dae57…19f4`) |
 | `tooling` | `src/exp012/pilot.py`, `scripts/exp012_pilot_tracker.py` (tests: `tests/test_exp012_pilot.py`) |
@@ -64,6 +64,8 @@ cross-survey validation."*
 | Reporting | Confirmed or not | **"Validated (pilot)" only with significance in both surveys; otherwise "preliminary"** (section 9) |
 
 ## 4. Access and permission
+
+*Superseded in part on 2026-12-02 by section 15. Where this section asks for a written answer, a recorded authorization of stated kind is now enough. The owner's verbal authorization is recorded. The text below is kept as adopted.*
 
 **The smaller permission ask.** No administrator export is needed. One written answer
 from PSC is still needed before any plot is stored. `DATA_USE.md` records permission as
@@ -330,7 +332,7 @@ Step-by-step instructions are in `experiments/exp012_pilot_instructions.md`.
 7. **Freeze:** `freeze`, then commit `outputs/exp012/pilot_freeze/summary.json`.
 8. **Evaluation script.** The pilot evaluation script (P1 fixed sequence, descriptive
    metrics, baselines) is built and committed **before** the frozen set is scored.
-   It is the one tool not yet built. Then score once and report under section 9.
+   *Built 2026-12-02 (section 15).* Then score once and report under section 9.
 
 **Draft note to PSC (not sent):**
 
@@ -411,3 +413,42 @@ authorization is established."*
 - the four frozen models;
 - the deployed extension;
 - Milestone 4, on hold.
+
+## 15. Access record and evaluation tooling (2026-12-02)
+
+Recorded before any candidate was collected, graded, fetched or scored.
+
+**Authorization.**
+- **The owner's words:** *"I have already spoken directly with the person who runs PSC,
+  and she gave me verbal permission to use the data for this research. Record this
+  accurately as verbal authorization … Do not fabricate written permission."*
+- **Kind:** verbal. The date of the conversation was not stated.
+- **Scope, as recorded in `DATA_USE.md`:**
+  - listing imports and the one-at-a-time plot fetch for the final pilot list;
+  - local storage only;
+  - aggregate results only in the write-up;
+  - no redistribution of PSC data.
+- **Tracker:** `authorize --kind verbal` records it (`kind`, `granted_by`, `evidence`,
+  `date`, `recorded_on`). The freeze summary carries the kind and the dates. Section 4's
+  rule that "a written answer" is needed now reads "a recorded authorization of stated
+  kind".
+- **What did not change:** every other access rule in section 4. That covers the rate
+  limit, the final-list-only fetch, no crawling, and no grades submitted to PSC.
+
+**Uncertain rows for the sensitivity analysis.** Section 6 pre-specifies a sensitivity
+analysis that includes `uncertain` rows at their crowd label. The fetch list therefore
+also includes selected rows whose status is `uncertain`. The freeze seals them with
+`label_uncertain: true`. They are never part of the primary population, the gates, the
+unit counts or the confirmatory/descriptive role decision. Rows excluded for other
+reasons (seen before, possible discovery, wrong identity) are still not fetched.
+
+**Evaluation script** (`scripts/exp012_pilot_evaluate.py`, `src/exp012/pilot_eval.py`).
+It implements sections 8 and 9 as written, with these fixed choices:
+- primary instance `a0_f0` (v1.0, section 2);
+- 10,000 paired cluster-bootstrap draws, seed 12012;
+- P1's lower bound is the 2.5th percentile of the T draws.
+
+It opens the sealed set only through `SplitGuard` stage P, refuses uncommitted code, and
+writes once to `outputs/exp012/pilot_eval/`. The report contains aggregate numbers only.
+It was tested on synthetic fixtures only. No PSC candidate has been scored.
+

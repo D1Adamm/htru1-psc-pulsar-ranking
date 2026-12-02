@@ -90,12 +90,17 @@ class LabelTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 P.validate_agreement([bad])
 
-    def test_authorization_needs_scope_evidence_and_date(self):
+    def test_authorization_needs_kind_scope_grantor_evidence_and_date(self):
         self.assertFalse(P.authorization_allows(None, "listing_imports"))
-        rec = {"listing_imports": True, "plot_fetch": False, "evidence": "PSC email", "date": "2026-12-05"}
+        rec = {"kind": "written", "granted_by": "PSC support", "listing_imports": True, "plot_fetch": False, "evidence": "PSC email", "date": "2026-12-05"}
         self.assertTrue(P.authorization_allows(rec, "listing_imports"))
         self.assertFalse(P.authorization_allows(rec, "plot_fetch"))
         self.assertFalse(P.authorization_allows(rec | {"evidence": " "}, "listing_imports"))
+        self.assertFalse(P.authorization_allows(rec | {"granted_by": ""}, "listing_imports"))
+        # a verbal grant counts, recorded as verbal; a record without a stated kind does not
+        self.assertTrue(P.authorization_allows(rec | {"kind": "verbal", "date": "not stated"}, "listing_imports"))
+        self.assertFalse(P.authorization_allows({k: v for k, v in rec.items() if k != "kind"}, "listing_imports"))
+        self.assertFalse(P.authorization_allows(rec | {"kind": "implied"}, "listing_imports"))
 
     def test_avoid_guide_compresses_nights(self):
         g = P.avoid_guide({"used_pulsars": ["J1"], "nights": [["gbncc", 5], ["gbncc", 6], ["gbncc", 9], ["ao327", 1]]})
@@ -279,7 +284,7 @@ class CliTest(unittest.TestCase):
                 self.run_cli(cmd, files[("gbncc", "rfi")], "--survey", "gbncc", "--tab", "rfi")
         self.assertFalse((ws / "imports").exists())
         self.assertIn("Pulsars (88)", self.run_cli("guide"))  # the guide needs no PSC data
-        self.run_cli("authorize", "--listing", "yes", "--fetch", "no", "--evidence", "synthetic test", "--date", "2026-12-05")
+        self.run_cli("authorize", "--kind", "written", "--granted-by", "synthetic PSC", "--listing", "yes", "--fetch", "no", "--evidence", "synthetic test", "--date", "2026-12-05")
         out = self.run_cli("check", files[("gbncc", "rfi")], "--survey", "gbncc", "--tab", "rfi")
         self.assertIn("Nothing was stored", out)
         self.assertFalse((ws / "imports").exists())
@@ -298,7 +303,8 @@ class CliTest(unittest.TestCase):
         self.run_cli("sheet", "--limit", "10")
         first = ws / "sheets" / "sheet_001.csv"
         self.assertTrue(list(csv.DictReader(io.StringIO(first.read_text())))[0]["url"].startswith("https://example.test/plot/"))
-        truth = lambda r: "noise" if int(r["plot_id"]) % 1000 >= 500 else "rfi"  # noqa: E731
+        # owner disagrees on a few RFI rows: they become uncertain and are refilled
+        truth = lambda r: "noise" if int(r["plot_id"]) % 1000 >= 500 else ("uncertain" if int(r["plot_id"]) % 7 == 0 else "rfi")  # noqa: E731
         self.run_cli("grades", self.fill(first, truth, only=6))  # a partial session
         self.run_cli("sheet")
         second = sorted((ws / "sheets").glob("sheet_*.csv"))[-1]
@@ -308,10 +314,17 @@ class CliTest(unittest.TestCase):
         self.assertEqual(json.loads((ws / "status.json").read_text())["pending_grades"], 0)
         with self.assertRaises(SystemExit):
             self.run_cli("fetch-list")  # fetching not authorized
-        self.run_cli("authorize", "--listing", "yes", "--fetch", "yes", "--evidence", "synthetic test 2", "--date", "2026-12-06")
+        with self.assertRaises(SystemExit):  # an authorization must state its kind
+            self.run_cli("authorize", "--granted-by", "synthetic PSC", "--listing", "yes", "--fetch", "yes", "--evidence", "x")
+        self.run_cli("authorize", "--kind", "verbal", "--granted-by", "synthetic PSC lead", "--listing", "yes", "--fetch", "yes", "--evidence", "synthetic conversation")
+        self.assertEqual(json.loads((ws / "authorization.json").read_text())["kind"], "verbal")
+        self.assertEqual(json.loads((ws / "authorization.json").read_text())["date"], "not stated")
         self.assertTrue((ws / "authorization_history").exists())
-        self.run_cli("fetch-list")
+        self.assertIn("Authorization recorded (verbal)", self.run_cli("status"))
+        out = self.run_cli("fetch-list")
         listed = list(csv.DictReader(io.StringIO((ws / "fetch_list.csv").read_text())))
+        n_uncertain = int(out.split(" uncertain for the sensitivity analysis")[0].rsplit(", ", 1)[1])
+        self.assertGreater(n_uncertain, 0)  # uncertain rows are fetched for the pre-specified sensitivity analysis
         args = self.cli.main.__globals__["argparse"].Namespace(root=ws, catalogue=self.root / "cat.db", max=10, delay=3.0)
         sleeps = []
         with redirect_stdout(io.StringIO()):
@@ -335,6 +348,11 @@ class CliTest(unittest.TestCase):
         self.assertTrue(summary["accepted_shortfall"])
         self.assertEqual(summary["survey_roles"], {"ao327": "descriptive_only", "gbncc": "descriptive_only"})  # 12 sources < 30
         self.assertNotIn("plot_id", json.dumps(summary))
+        self.assertEqual(summary["authorization"]["kind"], "verbal")
+        self.assertEqual(sum(summary["counts"][s]["uncertain_rows"] for s in ("ao327", "gbncc")), n_uncertain)
+        sealed = json.loads((ws / "sealed" / "manifest.json").read_text())["records"]
+        self.assertEqual(sum(r["label_uncertain"] for r in sealed), n_uncertain)
+        self.assertFalse(any(r["primary"] for r in sealed if r["label_uncertain"]))  # never in the primary population
         manifest = ws / "sealed" / "manifest.json"
         self.assertEqual(summary["data_manifest_sha256"], hashlib.sha256(manifest.read_bytes()).hexdigest())
         (self.root / "rec.json").write_text(json.dumps({"data_manifest_sha256": summary["data_manifest_sha256"]}))

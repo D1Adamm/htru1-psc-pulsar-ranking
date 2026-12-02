@@ -4,12 +4,12 @@
 Instructions: experiments/exp012_pilot_instructions.md.
 
 Local and score-blind. It never submits a grade and never computes a model score. Only
-``fetch`` contacts PSC, one plot at a time, and only for the final list once a written
-authorization is recorded. Workspace: ``data/exp012/pilot/`` (git-ignored).
+``fetch`` contacts PSC, one plot at a time, and only for the final list once an
+authorization (written or verbal, recorded as such) is recorded. Workspace: ``data/exp012/pilot/`` (git-ignored).
 
     guide                                    what is already used (nights, pulsars): avoid copying it
-    authorize --listing yes|no --fetch yes|no --evidence TEXT --date YYYY-MM-DD
-                                             record PSC's written answer (required before import/fetch)
+    authorize --kind written|verbal --granted-by WHO --listing yes|no --fetch yes|no --evidence TEXT [--date YYYY-MM-DD]
+                                             record PSC's permission and its kind (required before import/fetch)
     check FILE --survey S --tab T            preview a pasted listing's eligible yield, without storing it
     import FILE --survey S --tab T           store rows pasted from a PSC psrsearch tab
     agreement FILE                           store recorded PSC grade breakdowns (plot_id, agreeing, total)
@@ -109,9 +109,9 @@ def require(root: Path, scope: str) -> None:
     if not P.authorization_allows(authorization(root), scope):
         what = {"listing_imports": "copying PSC tab listings", "plot_fetch": "fetching and storing plot arrays"}[scope]
         raise SystemExit(
-            f"Not authorized for {what}. PSC's public terms do not explicitly permit it, so a written answer from PSC is needed.\n"
-            f"When you have it, record it with:  authorize --listing yes|no --fetch yes|no --evidence '<who, how, what they said>' --date YYYY-MM-DD\n"
-            f"and update DATA_USE.md."
+            f"Not authorized for {what}: no recorded authorization grants it (see DATA_USE.md).\n"
+            f"Record PSC's permission, saying whether it was written or verbal, with:\n"
+            f"  authorize --kind written|verbal --granted-by '<who>' --listing yes|no --fetch yes|no --evidence '<how, and what they said>' [--date YYYY-MM-DD]"
         )
 
 
@@ -175,17 +175,19 @@ def cmd_guide(args):
 
 def cmd_authorize(args):
     path = args.root / "authorization.json"
-    rec = {"listing_imports": args.listing == "yes", "plot_fetch": args.fetch == "yes", "evidence": args.evidence.strip(), "date": args.date,
-           "recorded_on": date.today().isoformat()}
-    if not rec["evidence"]:
-        raise SystemExit("--evidence must say who answered, how, and what they permitted")
-    date.fromisoformat(args.date)
+    rec = {"kind": args.kind, "granted_by": args.granted_by.strip(), "listing_imports": args.listing == "yes", "plot_fetch": args.fetch == "yes",
+           "evidence": args.evidence.strip(), "date": args.date.strip(), "recorded_on": date.today().isoformat()}
+    if not rec["evidence"] or not rec["granted_by"]:
+        raise SystemExit("--granted-by and --evidence must say who granted it, how, and what they permitted")
+    if rec["date"] != "not stated":
+        date.fromisoformat(rec["date"])
     if path.exists():
         hist = args.root / "authorization_history"
         hist.mkdir(exist_ok=True)
         shutil.move(path, hist / f"authorization_{len(list(hist.iterdir())) + 1:03d}.json")
     path.write_text(json.dumps(rec, indent=2) + "\n")
-    print(f"recorded: listing imports {'allowed' if rec['listing_imports'] else 'NOT allowed'}, plot fetching {'allowed' if rec['plot_fetch'] else 'NOT allowed'}. Update DATA_USE.md to match.")
+    print(f"recorded ({rec['kind']}): listing imports {'allowed' if rec['listing_imports'] else 'NOT allowed'}, plot fetching {'allowed' if rec['plot_fetch'] else 'NOT allowed'}. "
+          "Keep DATA_USE.md consistent with this record.")
 
 
 def cmd_check(args):
@@ -244,6 +246,7 @@ def cmd_status(args):
     s = P.status_summary(screened, selected, dup)
     s["exclusions_sha256"] = C.exclusions_sha256(excl)
     s["authorization"] = {k: P.authorization_allows(authorization(args.root), k) for k in P.AUTH_SCOPES}
+    s["authorization_kind"] = (authorization(args.root) or {}).get("kind", "none")
     (args.root / "status.json").write_text(json.dumps(s, indent=2, sort_keys=True) + "\n")
     if args.rows:
         fields = ["plot_id", "survey", "tab", "import_index", "night", "period_ms", "dm", "psc_count", "match_class", "jname", "eligible", "reason", "selected", "route", "status"]
@@ -262,7 +265,7 @@ def render(s: dict) -> str:
     L += ["", "Audit of accepted crowd labels: " + "; ".join(f"{k} {v['disagreements_or_uncertain']}/{v['graded']}" for k, v in s["audit"].items())]
     L.append(f"To grade: {s['pending_grades']} rows (about {s['pending_minutes']} min). Final rows: {s['final_rows']} of at most {s['max_rows']}. Targets met: {'yes' if s['targets_met'] else 'no'}.")
     if "authorization" in s:
-        L.append("Authorization recorded: " + ", ".join(f"{k} {'yes' if v else 'no'}" for k, v in s["authorization"].items()))
+        L.append(f"Authorization recorded ({s.get('authorization_kind', 'none')}): " + ", ".join(f"{k} {'yes' if v else 'no'}" for k, v in s["authorization"].items()))
     return "\n".join(L)
 
 
@@ -297,8 +300,16 @@ def cmd_grades(args):
 
 
 def final_rows(root: Path, catalogue: Path) -> tuple[list[dict], dict]:
+    """Selected rows to fetch and seal: final labels, plus ``uncertain`` rows for the
+    pre-specified sensitivity analysis (Amendment 1, sections 6 and 15), which keep their crowd label."""
     screened, selected, dup, _, _ = compute(root, catalogue)
-    return [r for r in selected if r["selected"] and r["status"] == "final"], P.status_summary(screened, selected, dup)
+    rows = []
+    for r in selected:
+        if r["selected"] and r["status"] == "final":
+            rows.append(r | {"label_uncertain": False})
+        elif r["selected"] and r["status"] == "uncertain":
+            rows.append(r | {"label": r["tab_class"], "label_uncertain": True})
+    return rows, P.status_summary(screened, selected, dup)
 
 
 def cmd_fetch_list(args):
@@ -310,7 +321,9 @@ def cmd_fetch_list(args):
     if path.exists():
         raise SystemExit(f"{path} exists; the list is fixed once written")
     write_csv(path, rows, ["plot_id", "survey"])
-    print(f"{len(rows)} plots listed in {path}; targets met: {s['targets_met']}. Next: fetch.")
+    n_unc = sum(r["label_uncertain"] for r in rows)
+    print(f"{len(rows)} plots listed in {path} ({len(rows) - n_unc} with final labels, {n_unc} uncertain for the sensitivity analysis); "
+          f"targets met: {s['targets_met']}. Next: fetch.")
 
 
 def validate_payload(pid: str, payload: dict) -> None:
@@ -404,6 +417,7 @@ def cmd_freeze(args):
     if not status["targets_met"] and not args.accept_shortfall:
         raise SystemExit("targets not met; collect more, or rerun with --accept-shortfall to freeze what exists (recorded)")
     log = json.loads((args.root / "fetch_log.json").read_text())
+    auth = authorization(args.root) or {}
     r15 = load_script("run_exp015")
     desc, recs = {}, []
     for r in rows:
@@ -413,15 +427,18 @@ def cmd_freeze(args):
         p = json.loads(path.read_text())
         desc[r["plot_id"]] = dict(zip(r15.ARTIFACT_NAMES, (float(x) for x in r15.artifact_descriptors(np.asarray(p["FvP"], float), np.asarray(p["TvP"], float)))))
         recs.append({"plot_id": r["plot_id"], "survey": r["survey"], "category": r["label"], "source_id": r["jname"] if r["label"] == "known_pulsar" else None,
-                     "night": int(r["night"]), "obs": f"{r['survey']}:{int(r['night'])}", "label_uncertain": False, "route": r["route"],
-                     "stratum": list(C.stratum_of(desc[r["plot_id"]])), "period_ms": r["period_ms"], "dm": r["dm"], "psc_count": r["psc_count"], "match_class": r["match_class"]})
-    gates = pilot_gates(recs, desc)
+                     "night": int(r["night"]), "obs": f"{r['survey']}:{int(r['night'])}", "label_uncertain": bool(r["label_uncertain"]), "route": r["route"],
+                     "stratum": list(C.stratum_of(desc[r["plot_id"]])), "period_ms": r["period_ms"], "dm": r["dm"], "chi2": r.get("chi2", ""),
+                     "psc_count": r["psc_count"], "match_class": r["match_class"]})
+    certain = [r for r in recs if not r["label_uncertain"]]
+    gates = pilot_gates(certain, desc)
     matched = not all(g["computable"] and g["G2"]["passes"] and g["G3"] for g in gates.values())
-    primary = load_script("exp012_collection")._matched_subsample([dict(r, stratum=tuple(r["stratum"])) for r in recs]) if matched else recs
+    primary = load_script("exp012_collection")._matched_subsample([dict(r, stratum=tuple(r["stratum"])) for r in certain]) if matched else certain
     primary_ids = {r["plot_id"] for r in primary}
     counts, roles = {}, {}
     for s in C.SURVEYS:
-        for name, pop in (("all", recs), ("primary", [r for r in recs if r["plot_id"] in primary_ids])):
+        counts.setdefault(s, {})["uncertain_rows"] = sum(r["label_uncertain"] and r["survey"] == s for r in recs)
+        for name, pop in (("all", certain), ("primary", [r for r in certain if r["plot_id"] in primary_ids])):
             sv = [r for r in pop if r["survey"] == s]
             counts.setdefault(s, {})[name] = {"sources": len({r["source_id"] for r in sv if r["category"] == "known_pulsar"}), "rfi_nights": len({r["night"] for r in sv if r["category"] == "rfi"}),
                                               "noise_nights": len({r["night"] for r in sv if r["category"] == "noise"}), "rows": len(sv)}
@@ -454,7 +471,8 @@ def cmd_freeze(args):
                "counts": counts, "survey_roles": roles, "gates": gates, "matched_subsample_primary": matched,
                "label_routes": {f"{a}/{b}": v for (a, b), v in sorted(selected_status.items())},
                "owner_graded_outcomes": {f"{a}/{b}": v for (a, b), v in sorted(owner.items())}, "audit": status["audit"],
-               "reporting_rule": "validated (pilot) only if P1 passes in both surveys; otherwise preliminary (Amendment 1, section 9)"}
+               "reporting_rule": "validated (pilot) only if P1 passes in both surveys; otherwise preliminary (Amendment 1, section 9)",
+               "authorization": {k: auth.get(k) for k in ("kind", "date", "recorded_on", "listing_imports", "plot_fetch")}}
     args.summary_dir.mkdir(parents=True, exist_ok=True)
     with open(args.summary_dir / "summary.json", "x") as f:
         f.write(json.dumps(summary, indent=2, sort_keys=True, default=str) + "\n")
@@ -469,10 +487,12 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("guide")
     a = sub.add_parser("authorize")
+    a.add_argument("--kind", choices=P.AUTH_KINDS, required=True, help="written or verbal; never record a verbal grant as written")
+    a.add_argument("--granted-by", required=True, help="who granted it (a role is enough)")
     a.add_argument("--listing", choices=("yes", "no"), required=True)
     a.add_argument("--fetch", choices=("yes", "no"), required=True)
-    a.add_argument("--evidence", required=True)
-    a.add_argument("--date", required=True)
+    a.add_argument("--evidence", required=True, help="how it was given and what was said")
+    a.add_argument("--date", default="not stated", help="date it was granted, YYYY-MM-DD (default: not stated)")
     for name in ("check", "import"):
         i = sub.add_parser(name)
         i.add_argument("file", type=Path)

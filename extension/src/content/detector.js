@@ -31,7 +31,16 @@
     return candidates;
   }
 
-  async function fetchPlot(id) {
+  // Milestone 4: each fetch can be cancelled by the panel (psc:cancel-fetch) and times
+  // out on its own. Replies say whether a failure is transient, so the panel retries
+  // only those (network errors, timeouts, HTTP 408/425/429/5xx), never sign-in errors.
+  const FETCH_TIMEOUT_MS = 20000;
+  const MAX_RESPONSE_CHARS = 32 * 1024 * 1024; // largest real plot JSON is about 1 MB
+  const TRANSIENT = new Set([408, 425, 429, 500, 502, 503, 504]);
+  const controllers = new Map(); // requestId -> AbortController
+  const validRequestId = (value) => typeof value === "string" && /^[\w-]{1,64}$/.test(value);
+
+  async function fetchPlot(id, requestId) {
     const { plotJsonUrl } = await load();
     let url;
     try {
@@ -39,18 +48,32 @@
     } catch (error) {
       return { ok: false, error: error.message };
     }
+    const controller = new AbortController();
+    if (requestId) controllers.set(requestId, controller);
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)]);
     try {
-      const response = await fetch(url, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
+      const response = await fetch(url, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" }, signal });
       if (response.status === 401 || response.status === 403) {
         return { ok: false, status: response.status, error: "PSC refused the request. Sign in with an account that can view this candidate." };
       }
-      if (!response.ok) return { ok: false, status: response.status, error: `PSC returned HTTP ${response.status}.` };
+      if (!response.ok) return { ok: false, status: response.status, transient: TRANSIENT.has(response.status), error: `PSC returned HTTP ${response.status}.` };
       if (!(response.headers.get("content-type") || "").includes("json")) {
         return { ok: false, error: "PSC did not return JSON. You may need to sign in." };
       }
-      return { ok: true, payload: await response.json() };
+      if (Number(response.headers.get("content-length")) > MAX_RESPONSE_CHARS) return { ok: false, error: "PSC's reply is too large to analyze." };
+      const text = await response.text();
+      if (text.length > MAX_RESPONSE_CHARS) return { ok: false, error: "PSC's reply is too large to analyze." };
+      try {
+        return { ok: true, payload: JSON.parse(text) };
+      } catch {
+        return { ok: false, error: "PSC returned malformed JSON." };
+      }
     } catch (error) {
-      return { ok: false, error: `Request failed: ${error.message}` };
+      if (controller.signal.aborted) return { ok: false, aborted: true, error: "Cancelled." };
+      if (error.name === "TimeoutError") return { ok: false, transient: true, error: `PSC did not answer within ${FETCH_TIMEOUT_MS / 1000} s.` };
+      return { ok: false, transient: true, error: `Request failed: ${error.message}` };
+    } finally {
+      if (requestId) controllers.delete(requestId);
     }
   }
 
@@ -61,8 +84,12 @@
       return true;
     }
     if (message.type === "psc:fetch-plot") {
-      fetchPlot(message.id).then(sendResponse);
+      fetchPlot(message.id, validRequestId(message.requestId) ? message.requestId : null).then(sendResponse);
       return true;
+    }
+    if (message.type === "psc:cancel-fetch") {
+      if (validRequestId(message.requestId)) controllers.get(message.requestId)?.abort();
+      return false;
     }
     return false;
   });

@@ -1,6 +1,7 @@
 // Render one analysis result into the side panel DOM. Uses textContent only, so
 // strings from PSC metadata can never inject markup.
 
+import { maskedRows } from "../core/display.js";
 import { columnMean } from "../core/features.js";
 import { heatmap, linePlot } from "./plots.js";
 
@@ -19,7 +20,7 @@ export function el(tag, props = {}, children = []) {
 
 const fmt = (v, digits = 2, unit = "") => (v === null || v === undefined ? "—" : `${Number(v).toFixed(digits)}${unit}`);
 
-export function renderResult(id, result, { onComputeAnyway } = {}) {
+export function renderResult(id, result, { onComputeAnyway, onRetryModel } = {}) {
   const s = result.summary;
   const facts = [
     ["Plot ID", id],
@@ -42,7 +43,7 @@ export function renderResult(id, result, { onComputeAnyway } = {}) {
   $("warnings-section").hidden = result.warnings.length === 0;
   $("warnings").replaceChildren(...result.warnings.map((w) => el("li", { class: w.level, text: w.message })));
 
-  $("score").replaceChildren(...renderScore(result, onComputeAnyway));
+  $("score").replaceChildren(...renderScore(result, onComputeAnyway, onRetryModel));
 
   $("indicators").replaceChildren(
     ...result.indicators.map((item) =>
@@ -56,14 +57,20 @@ export function renderResult(id, result, { onComputeAnyway } = {}) {
     ),
   );
 
-  linePlot($("profile-plot"), Array.from(columnMean(result.payload.FvP)));
+  $("result").hidden = false; // before drawing, so the canvases have their laid-out size
+  linePlot($("profile-plot"), Array.from(columnMean(result.payload.FvP)), { cycles: 2 });
   heatmap($("fvp-plot"), result.payload.FvP);
   heatmap($("tvp-plot"), result.payload.TvP);
+  const masked = (array, noun) => {
+    const n = maskedRows(array).filter(Boolean).length;
+    return n ? ` ${n} of ${array.length} ${noun} masked or blank (tinted).` : "";
+  };
+  $("fvp-caption").textContent = `Frequency vs phase: frequency increases upward, two pulse cycles.${masked(result.payload.FvP, "channels")}`;
+  $("tvp-caption").textContent = `Time vs phase: time increases upward, two pulse cycles.${masked(result.payload.TvP, "subintegrations")}`;
   linePlot($("dm-plot"), result.payload.DMc);
   $("dm-caption").textContent = s.dmRange
     ? `DM curve, trial DM ${s.dmRange[0].toFixed(1)} → ${s.dmRange[1].toFixed(1)} pc cm⁻³ (left to right)`
     : "DM curve (trial DM increasing left to right)";
-  $("result").hidden = false;
 }
 
 // --- Model score -----------------------------------------------------------------------
@@ -106,17 +113,24 @@ function referenceStrip(value, interpretation) {
   return svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", class: "strip", "aria-label": "Held-out examples by class, with this candidate marked" }, [...rows, marker]);
 }
 
+const CACHE_TEXT = { hit: "reused from this panel's memory", miss: "computed now", withheld: "not run (withheld)", none: "no model" };
+
 function technicalDetails(result) {
   const d = result.score.details;
   const t = d?.timing ?? {};
   const ms = (v) => (Number.isFinite(v) ? `${v.toFixed(1)} ms` : "—");
+  const cache = result.cache ?? {};
   const rows = [
     ["Model", d?.version ?? "—"],
     ["Model load (once per panel)", ms(result.model?.loadMs ?? t.sessionLoadMs)],
+    ["Plot data", cache.candidate === "hit" ? "reused from this panel's memory" : `fetched in ${ms(result.timing?.fetchMs)}`],
+    ["Features and indicators", cache.candidate === "hit" ? "reused" : ms(result.timing?.prepareMs)],
+    ["Model score", CACHE_TEXT[cache.score] ?? "—"],
     ["CNN input preparation", ms(t.preprocessMs)],
     ["CNN inference", ms(t.inferenceMs)],
     ["Stacker", ms(t.stackerMs)],
-    ["Whole analysis", ms(result.totalMs)],
+    ["Whole analysis", ms(result.timing?.totalMs ?? result.totalMs)],
+    ...(result.timing?.modelWaitMs > 1 ? [["Waited for the model to load", ms(result.timing.modelWaitMs)]] : []),
     ["CNN pulsar log-odds", Number.isFinite(d?.cnnLogOdds) ? d.cnnLogOdds.toFixed(3) : "—"],
   ];
   return el("details", { class: "tech" }, [
@@ -126,7 +140,7 @@ function technicalDetails(result) {
   ]);
 }
 
-export function renderScore(result, onComputeAnyway) {
+export function renderScore(result, onComputeAnyway, onRetryModel) {
   const score = result.score;
   if (score.withheld) {
     const button = el("button", { type: "button", class: "secondary", text: "Compute anyway" });
@@ -142,7 +156,16 @@ export function renderScore(result, onComputeAnyway) {
       onComputeAnyway ? button : null,
     ];
   }
-  if (!score.available) return [el("p", { class: "score-unavailable", text: score.reason })];
+  if (!score.available) {
+    if (!onRetryModel) return [el("p", { class: "score-unavailable", text: score.reason })];
+    const button = el("button", { type: "button", class: "secondary", text: "Retry loading the model" });
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      button.textContent = "Loading…";
+      onRetryModel();
+    });
+    return [el("p", { class: "score-unavailable", text: score.reason }), button];
+  }
 
   const parts = [
     el("div", { class: `score-head${score.outOfCoverage ? " out" : ""}` }, [
@@ -167,4 +190,30 @@ export function renderScore(result, onComputeAnyway) {
   }
   parts.push(technicalDetails(result));
   return parts;
+}
+
+// --- Local performance diagnostics -------------------------------------------------------
+
+const msText = (d) => (d ? `${d.median.toFixed(1)} ms median · ${d.p95.toFixed(1)} ms p95 (n=${d.n})` : "—");
+const mb = (bytes) => `${(bytes / 2 ** 20).toFixed(1)} MB`;
+
+/** Render the diagnostics snapshot (timings, caches, model, memory). Local only. */
+export function renderDiagnostics(container, snap) {
+  const { summary, caches, model, heap, inflight } = snap;
+  const c = summary.counts;
+  const rows = [
+    ["Model", model.status === "ready" ? `ready (${model.id} ${model.version}), loaded in ${model.loadMs?.toFixed(0)} ms` : `${model.status}${model.error ? `: ${model.error}` : ""}`],
+    ["Model load attempts", String(model.attempts)],
+    ["First view of a plot", msText(summary.firstViewMs)],
+    ["Repeat view (cached)", msText(summary.repeatViewMs)],
+    ["Fetch from PSC", msText(summary.stages.fetchMs)],
+    ["Features and indicators", msText(summary.stages.prepareMs)],
+    ["Model score", msText(summary.stages.scoreMs)],
+    ["Requests", `${c.fetches} sent, ${c.fetchRetries} retried, ${c.dedupes} merged, ${c.cancelled} cancelled, ${inflight} in flight`],
+    ["Cached plots", `${caches.candidates.entries} of ${caches.candidates.maxEntries}, ${mb(caches.candidates.bytes)} of ${mb(caches.candidates.maxBytes)} (hits ${caches.candidates.hits}, evicted ${caches.candidates.evictions})`],
+    ["Cached scores", `${caches.scores.entries} of ${caches.scores.maxEntries} (hits ${caches.scores.hits})`],
+    ["JS heap", heap ? `${heap.usedMB.toFixed(1)} MB used` : "not reported by this browser"],
+    ["Errors", c.errors ? `${c.errors}; last: ${summary.recentErrors.at(-1)?.message ?? "—"}` : "none"],
+  ];
+  container.replaceChildren(el("dl", { class: "facts" }, rows.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })])));
 }

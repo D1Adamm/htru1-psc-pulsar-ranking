@@ -1,0 +1,154 @@
+{
+  "driver": "service",
+  "node": "v26.4.0",
+  "date": "2026-12-02",
+  "model_load_ms": 201.9,
+  "shapes": {
+    "ao327_512x40x200": {
+      "first_view_ms": {
+        "n": 40,
+        "median": 12.011,
+        "p95": 15.762
+      },
+      "repeat_view_ms": {
+        "n": 40,
+        "median": 0.007,
+        "p95": 0.023
+      },
+      "compute_anyway_ms": {
+        "n": 40,
+        "median": 0.005,
+        "p95": 0.013
+      },
+      "heatmaps_ms": {
+        "n": 30,
+        "median": 1.697,
+        "p95": 5.04
+      }
+    },
+    "ao327_64x16x200": {
+      "first_view_ms": {
+        "n": 40,
+        "median": 2.45,
+        "p95": 3.097
+      },
+      "repeat_view_ms": {
+        "n": 40,
+        "median": 0.004,
+        "p95": 0.008
+      },
+      "compute_anyway_ms": {
+        "n": 40,
+        "median": 0.004,
+        "p95": 0.007
+      },
+      "heatmaps_ms": {
+        "n": 30,
+        "median": 1.54,
+        "p95": 3.759
+      }
+    },
+    "gbncc_128x40x50": {
+      "first_view_ms": {
+        "n": 40,
+        "median": 1.451,
+        "p95": 1.915
+      },
+      "repeat_view_ms": {
+        "n": 40,
+        "median": 0.004,
+        "p95": 0.007
+      },
+      "compute_anyway_ms": {
+        "n": 40,
+        "median": 0.003,
+        "p95": 0.005
+      },
+      "heatmaps_ms": {
+        "n": 30,
+        "median": 0.462,
+        "p95": 0.485
+      }
+    },
+    "gbt820_128x40x50 (withheld)": {
+      "first_view_ms": {
+        "n": 40,
+        "median": 1.055,
+        "p95": 1.497
+      },
+      "repeat_view_ms": {
+        "n": 40,
+        "median": 0.003,
+        "p95": 0.006
+      },
+      "compute_anyway_ms": {
+        "n": 40,
+        "median": 0.388,
+        "p95": 0.433
+      },
+      "heatmaps_ms": {
+        "n": 30,
+        "median": 0.451,
+        "p95": 0.479
+      }
+    }
+  },
+  "concurrent_same_candidate_fetches": 1,
+  "memory": {
+    "views": 300,
+    "shape": "ao327_512x40x200",
+    "retained_heap_mb": [
+      {
+        "views": 50,
+        "heap_mb": 35.2
+      },
+      {
+        "views": 100,
+        "heap_mb": 35.4
+      },
+      {
+        "views": 150,
+        "heap_mb": 35.4
+      },
+      {
+        "views": 200,
+        "heap_mb": 35.5
+      },
+      {
+        "views": 250,
+        "heap_mb": 35.5
+      },
+      {
+        "views": 300,
+        "heap_mb": 35.6
+      }
+    ],
+    "cache": {
+      "candidates": {
+        "entries": 40,
+        "bytes": 36326720,
+        "maxEntries": 40,
+        "maxBytes": 67108864,
+        "ttlMs": 1800000,
+        "hits": 0,
+        "misses": 600,
+        "evictions": 260,
+        "expirations": 0,
+        "rejected": 0
+      },
+      "scores": {
+        "entries": 300,
+        "bytes": 0,
+        "maxEntries": 500,
+        "maxBytes": null,
+        "ttlMs": 1800000,
+        "hits": 0,
+        "misses": 300,
+        "evictions": 0,
+        "expirations": 0,
+        "rejected": 0
+      }
+    },
+    "gc_exposed": true
+  }
+}

@@ -1,10 +1,18 @@
 // Validation and summary of one PSC plot JSON payload ({meta, FvP, TvP, profile, DMc}).
 // Mirrors the checks in src/datasets/psc_preprocessing.py.
 
+// Size limits. The largest training shape is 512 subbands x 200 bins (DMc 401 points);
+// these leave ample headroom while stopping a malformed or hostile reply from making
+// the panel allocate without bound.
+export const LIMITS = Object.freeze({ rows: 4096, bins: 4096, cells: 4_000_000, dmTrials: 100_000 });
+
 function to2d(value, name) {
   if (!Array.isArray(value) || value.length === 0) throw new Error(`${name} is missing or empty`);
   const width = Array.isArray(value[0]) ? value[0].length : -1;
   if (width <= 0) throw new Error(`${name} must be a 2-D array`);
+  if (value.length > LIMITS.rows || width > LIMITS.bins || value.length * width > LIMITS.cells) {
+    throw new Error(`${name} is too large (${value.length} x ${width}); the assistant accepts up to ${LIMITS.rows} x ${LIMITS.bins}`);
+  }
   return value.map((row, i) => {
     if (!Array.isArray(row) || row.length !== width) throw new Error(`${name} has ragged rows (row ${i})`);
     return row.map((v) => {
@@ -17,6 +25,7 @@ function to2d(value, name) {
 
 function to1d(value, name) {
   if (!Array.isArray(value) || value.length === 0) throw new Error(`${name} is missing or empty`);
+  if (value.length > LIMITS.dmTrials) throw new Error(`${name} is too long (${value.length} points)`);
   return value.map((v) => {
     const x = Number(v);
     if (!Number.isFinite(x)) throw new Error(`${name} contains NaN or infinite values`);

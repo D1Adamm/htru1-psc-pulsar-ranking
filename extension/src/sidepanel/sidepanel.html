@@ -15,7 +15,10 @@
 
     <section aria-labelledby="pick-heading">
       <h2 id="pick-heading">Candidate</h2>
-      <p id="status" role="status" class="status">Looking for a PSC page…</p>
+      <div class="status-row">
+        <p id="status" role="status" class="status">Looking for a PSC page…</p>
+        <button id="retry" type="button" class="secondary" hidden>Try again</button>
+      </div>
       <div id="detected" class="chips" aria-label="Plot IDs found on this page"></div>
       <form id="manual" class="manual">
         <label for="plot-id">Plot ID</label>
@@ -50,24 +53,35 @@
         <h2 id="plots-heading">Plots</h2>
         <figure>
           <canvas id="profile-plot" width="320" height="90" aria-label="Pulse profile"></canvas>
-          <figcaption>Pulse profile (mean of FvP over frequency, native resolution)</figcaption>
+          <figcaption>Pulse profile: mean of FvP over frequency, native resolution, two cycles</figcaption>
         </figure>
         <div class="heatmaps">
           <figure>
             <canvas id="fvp-plot" width="150" height="120" aria-label="Frequency versus phase"></canvas>
-            <figcaption>Frequency vs phase</figcaption>
+            <figcaption id="fvp-caption">Frequency vs phase</figcaption>
           </figure>
           <figure>
             <canvas id="tvp-plot" width="150" height="120" aria-label="Time versus phase"></canvas>
-            <figcaption>Time vs phase</figcaption>
+            <figcaption id="tvp-caption">Time vs phase</figcaption>
           </figure>
         </div>
+        <p class="hint">Drawn like PSC's own plots: low frequency and the first subintegration at the bottom, darker means brighter signal. Display only; the analysis uses the arrays as PSC stores them.</p>
         <figure>
           <canvas id="dm-plot" width="320" height="90" aria-label="DM curve"></canvas>
           <figcaption id="dm-caption">DM curve</figcaption>
         </figure>
       </section>
     </div>
+
+    <details id="diagnostics" class="tech diagnostics">
+      <summary>Performance diagnostics (this panel only)</summary>
+      <div id="diagnostics-body"></div>
+      <div class="diag-actions">
+        <button id="clear-cache" type="button" class="secondary">Clear cached plots</button>
+        <button id="reload-model" type="button" class="secondary">Reload the model</button>
+      </div>
+      <p class="hint">Measured in this browser and kept in memory until the panel closes. Never stored or sent.</p>
+    </details>
 
     <footer>
       <p>Everything is computed in this browser. The only request goes to PSC for the plot you choose, using your own sign-in. Nothing is sent anywhere else.</p>

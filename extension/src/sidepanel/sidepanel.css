@@ -11,6 +11,7 @@
   --major-bg: #fdecec;
   --major-border: #d9534f;
   --plot-line: #3b5bdb;
+  --plot-masked: #e8d9b0;
   color-scheme: light dark;
 }
 
@@ -46,7 +47,8 @@ h2 { font-size: 13px; margin: 18px 0 6px; text-transform: uppercase; letter-spac
 .tag, .hint, figcaption, footer { color: var(--muted); font-size: 12px; }
 .tag { margin: 2px 0 0; }
 
-.status { margin: 0 0 8px; }
+.status-row { display: flex; gap: 8px; align-items: baseline; margin: 0 0 8px; }
+.status { margin: 0; flex: 1; }
 .status.error { color: var(--major-border); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; max-height: 132px; overflow-y: auto; }
@@ -123,3 +125,8 @@ canvas { width: 100%; height: auto; background: var(--surface); border-radius: 4
 .heatmaps canvas { image-rendering: pixelated; }
 
 footer { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 8px; }
+
+/* Heatmaps keep PSC's light background in both themes, so high values stay dark. */
+.heatmaps canvas { border: 1px solid var(--border); background: #ffffff; }
+.diagnostics { margin-top: 18px; }
+.diag-actions { display: flex; gap: 6px; margin-top: 6px; }

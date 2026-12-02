@@ -1,41 +1,73 @@
 // Side panel controller. Talks only to the content script in the active PSC tab;
 // it makes no network requests itself (its CSP allows connect-src 'self' only).
 //
-// Milestone 3: the hybrid_E2 model loads when the panel opens and scores every
-// supported candidate automatically, under the coverage policy in analysis.js.
+// Milestone 4 layout (see extension/MILESTONE4.md):
+//   core/requests.js       de-duplicated, cancellable plot requests with timeouts and retries
+//   core/service.js        plot ID -> analysis, with bounded in-memory LRU caches
+//   core/model_manager.js  one model session per panel, retried after failures
+//   core/diagnostics.js    local timings shown under "Performance diagnostics"
+// This file wires them to the DOM and to the browser tab.
 
 import reference from "../core/reference_v1.json" with { type: "json" };
 import scoreReference from "../core/score_reference_v1.json" with { type: "json" };
-import { analyzePayload } from "../core/analysis.js";
 import { PSC_ORIGIN, isPlotId } from "../core/detect.js";
-import { loadHybridE2 } from "./hybrid_runtime.js";
-import { el, renderResult } from "./render.js";
+import { createDiagnostics } from "../core/diagnostics.js";
+import { createModelManager } from "../core/model_manager.js";
+import { createRequester, isAbort } from "../core/requests.js";
+import { createAnalysisService } from "../core/service.js";
+import { loadDeployedModel } from "./model_runtime.js";
+import { el, renderDiagnostics, renderResult } from "./render.js";
 
 const $ = (id) => document.getElementById(id);
-// In memory only, cleared when the panel closes. `shown` is the plot whose results are
-// on screen. `generation` increases with every request, so a slower, older request can
-// never overwrite a newer one.
-const state = { tabId: null, pageUrl: null, selected: null, shown: null, generation: 0, payloads: new Map(), analyses: new Map() };
-const model = { status: "loading", id: null, loadMs: null, error: null, promise: null };
+// `shown` is the plot whose results are on screen. `generation` increases with every
+// request, so a slower, older request can never overwrite a newer one; `controller`
+// cancels the request the reviewer moved away from.
+const state = { tabId: null, pageUrl: null, selected: null, shown: null, generation: 0, controller: null };
 const MAX_CHIPS = 100;
+const RETRIES = 2;
 
-function startModel() {
-  model.status = "loading";
-  model.promise = loadHybridE2().then(
-    ({ id, loadMs }) => Object.assign(model, { status: "ready", id, loadMs, error: null }),
-    (error) => Object.assign(model, { status: "failed", id: null, error: error.message }),
-  );
-  return model.promise;
+const diagnostics = createDiagnostics();
+const models = createModelManager({ load: loadDeployedModel, onEvent: (e) => diagnostics.record(e) });
+
+async function askTab(message, tabId = state.tabId) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, message);
+  } catch {
+    return { ok: false, error: "The extension cannot reach this tab. Reload the PSC page and try again." };
+  }
 }
+
+let requestSeq = 0;
+/** One attempt: ask the PSC tab's content script for the plot JSON; cancellable. */
+async function transport(id, { signal }) {
+  const requestId = `r${++requestSeq}`;
+  const tabId = state.tabId;
+  const cancel = () => chrome.tabs.sendMessage(tabId, { type: "psc:cancel-fetch", requestId }).catch(() => {});
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    return (await askTab({ type: "psc:fetch-plot", id, requestId }, tabId)) ?? { ok: false, error: "No response from the PSC page." };
+  } finally {
+    signal.removeEventListener("abort", cancel);
+  }
+}
+
+const requester = createRequester({ transport, retries: RETRIES, onEvent: (e) => diagnostics.record(e) });
+
+function makeService(fetchPlot, { getScorer = () => models.get(), unavailable = () => models.status().error ?? "the model is not loaded" } = {}) {
+  return createAnalysisService({ reference, scoreReference, fetchPlot, getScorer, scorerUnavailableReason: unavailable, diagnostics });
+}
+let service = makeService((id, { signal }) => requester.request(id, { signal }));
 
 function clearResult() {
   $("result").hidden = true;
   state.shown = null;
 }
 
-function setStatus(message, isError = false) {
+function setStatus(message, { error = false, retry = null } = {}) {
   $("status").textContent = message;
-  $("status").classList.toggle("error", isError);
+  $("status").classList.toggle("error", error);
+  $("retry").hidden = !retry;
+  $("retry").onclick = retry;
 }
 
 async function activeTab() {
@@ -44,14 +76,6 @@ async function activeTab() {
 }
 
 const onPsc = (tab) => typeof tab?.url === "string" && tab.url.startsWith(`${PSC_ORIGIN}/`);
-
-async function askTab(message) {
-  try {
-    return await chrome.tabs.sendMessage(state.tabId, message);
-  } catch {
-    return { ok: false, error: "The extension cannot reach this tab. Reload the PSC page and try again." };
-  }
-}
 
 function renderCandidates(candidates) {
   const box = $("detected");
@@ -80,7 +104,7 @@ async function refresh() {
   }
   const reply = await askTab({ type: "psc:get-candidates" });
   if (!reply?.ok) {
-    setStatus(reply?.error || "No response from the PSC page.", true);
+    setStatus(reply?.error || "No response from the PSC page.", { error: true, retry: refresh });
     return;
   }
   const pageChanged = reply.url !== state.pageUrl;
@@ -101,64 +125,90 @@ async function refresh() {
   if (reply.candidates.length === 1 && !state.selected) analyze(reply.candidates[0].id);
 }
 
-/** Analyze a payload with the model if it is available; `null` scorer means indicators only. */
-async function analyzeWithModel(id, payload, { computeWithheld = false } = {}) {
-  if (model.status === "loading") await model.promise;
-  const scorerId = model.status === "ready" ? model.id : null;
-  const key = `${id}|${scorerId}|${computeWithheld}`;
-  if (state.analyses.has(key)) return state.analyses.get(key);
-  const started = performance.now();
-  const result = await analyzePayload(payload, reference, { scorerId: scorerId ?? undefined, scoreReference, computeWithheld });
-  result.totalMs = performance.now() - started;
-  result.model = { status: model.status, loadMs: model.loadMs };
-  if (!scorerId) result.score = { available: false, reason: `No model score: ${model.error ?? "the model is not loaded"}.` };
-  state.analyses.set(key, result);
-  return result;
+function failureMessage(id, error) {
+  const tried = error?.transient ? ` (tried ${RETRIES + 1} times)` : "";
+  return `Plot ${id}: ${error?.message || "the analysis failed."}${tried}`;
 }
 
 async function analyze(id, { computeWithheld = false } = {}) {
   id = String(id).trim();
   if (!isPlotId(id)) {
-    setStatus("A plot ID is digits only.", true);
+    setStatus("A plot ID is digits only.", { error: true });
     return;
   }
   if (state.tabId === null || !onPsc(await activeTab())) {
-    setStatus("Switch to a pulsars.nanograv.org tab first; the plot is fetched through it with your sign-in.", true);
+    setStatus("Switch to a pulsars.nanograv.org tab first; the plot is fetched through it with your sign-in.", { error: true });
     return;
   }
   const generation = ++state.generation;
   const current = () => generation === state.generation;
+  state.controller?.abort(); // the reviewer moved on: stop waiting for the previous plot
+  const controller = new AbortController();
+  state.controller = controller;
   state.selected = id;
   document.querySelectorAll("#detected button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
   if (state.shown !== id) clearResult(); // never leave another plot's results under this one's status
-  if (!state.payloads.has(id)) {
-    setStatus(`Fetching plot ${id} from PSC…`);
-    const reply = await askTab({ type: "psc:fetch-plot", id });
-    if (!current()) return; // the user moved on while this was loading
-    if (!reply?.ok) {
-      setStatus(`Plot ${id}: ${reply?.error || "fetch failed."}`, true);
-      return;
-    }
-    state.payloads.set(id, reply.payload);
-  }
-  setStatus(model.status === "loading" ? `Analyzing plot ${id} (loading the model)…` : `Analyzing plot ${id}…`);
+  const loading = models.status().status === "loading" ? " (loading the model)" : "";
+  setStatus(service.cached(id) ? `Analyzing plot ${id}${loading}…` : `Fetching plot ${id} from PSC${loading}…`);
   let result;
   try {
-    result = await analyzeWithModel(id, state.payloads.get(id), { computeWithheld });
+    result = await service.analyze(id, { computeWithheld, signal: controller.signal });
   } catch (error) {
-    if (current()) setStatus(`Plot ${id} could not be analyzed. ${error.message}`, true);
+    if (isAbort(error) || !current()) return;
+    setStatus(failureMessage(id, error), { error: true, retry: () => analyze(id, { computeWithheld }) });
     return;
   }
   if (!current()) return;
-  show(id, result);
+  show(id, result, () => analyze(id, { computeWithheld: true }));
 }
 
-function show(id, result) {
-  renderResult(id, result, { onComputeAnyway: () => analyze(id, { computeWithheld: true }) });
-  state.shown = id;
-  window.__pscLast = { id, score: result.score, totalMs: result.totalMs, model: result.model }; // read by test harnesses only
-  setStatus(`Showing plot ${id}.`);
+async function retryModel() {
+  setStatus("Loading the model…");
+  await models.retry();
+  if (state.selected) analyze(state.selected);
+  else setStatus(models.status().status === "ready" ? "Model loaded." : `The model did not load: ${models.status().error}`, { error: models.status().status !== "ready" });
 }
+
+function show(id, result, onComputeAnyway) {
+  result.model = models.status();
+  try {
+    renderResult(id, result, { onComputeAnyway, onRetryModel: result.model.status === "failed" ? retryModel : null });
+  } catch (error) {
+    diagnostics.record({ kind: "error", stage: "render", message: error.message });
+    setStatus(`Plot ${id} was analyzed but could not be displayed: ${error.message}`, { error: true });
+    return;
+  }
+  state.shown = id;
+  window.__pscLast = { id, score: result.score, totalMs: result.timing?.totalMs, timing: result.timing, cache: result.cache, model: result.model }; // read by test harnesses only
+  setStatus(`Showing plot ${id}.`);
+  updateDiagnostics();
+}
+
+// --- Local performance diagnostics ------------------------------------------------------
+
+function diagnosticsSnapshot() {
+  const heap = performance.memory ? { usedMB: performance.memory.usedJSHeapSize / 2 ** 20, limitMB: performance.memory.jsHeapSizeLimit / 2 ** 20 } : null;
+  return { summary: diagnostics.summary(), caches: service.stats(), model: models.status(), inflight: requester.inflightCount(), heap };
+}
+
+function updateDiagnostics() {
+  if ($("diagnostics").open) renderDiagnostics($("diagnostics-body"), diagnosticsSnapshot());
+}
+
+window.__pscDiagnostics = diagnosticsSnapshot; // read by test harnesses only
+$("diagnostics").addEventListener("toggle", updateDiagnostics);
+$("clear-cache").addEventListener("click", () => {
+  service.invalidate();
+  diagnostics.record({ kind: "cache-cleared" });
+  updateDiagnostics();
+});
+$("reload-model").addEventListener("click", async () => {
+  $("reload-model").disabled = true;
+  const scorer = await models.replace();
+  if (scorer) service.retainModel(scorer);
+  $("reload-model").disabled = false;
+  updateDiagnostics();
+});
 
 $("manual").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -177,18 +227,20 @@ if (preview) {
   const payload = structuredClone(found.payload);
   if (params.get("telescope")) payload.meta.telescope = params.get("telescope");
   if (params.get("band")) [payload.meta.lowfreq, payload.meta.highfreq] = params.get("band").split("-").map(Number);
-  if (params.get("scorer") === "indicators-only") Object.assign(model, { status: "failed", error: "turned off in this preview" });
-  else await startModel();
+  const modelOff = params.get("scorer") === "indicators-only";
+  service = makeService(async () => structuredClone(payload), modelOff ? { getScorer: async () => null, unavailable: () => "turned off in this preview" } : {});
   const id = `synthetic: ${found.name}`;
   const render = async (computeWithheld) => {
-    const result = await analyzeWithModel(id, payload, { computeWithheld });
+    const result = await service.analyze(id, { computeWithheld });
+    result.model = models.status();
     renderResult(id, result, { onComputeAnyway: () => render(true) });
-    window.__pscPreviewResult = { score: result.score, totalMs: result.totalMs, model: result.model }; // read by browser checks
+    window.__pscPreviewResult = { score: result.score, totalMs: result.timing.totalMs, timing: result.timing, model: result.model }; // read by browser checks
     setStatus(`Synthetic preview (${found.name}). Not PSC data.`);
+    updateDiagnostics();
   };
   await render(false);
 } else {
-  startModel();
+  models.get(); // warm start: load the model while the reviewer picks a candidate
   chrome.runtime.onMessage.addListener((message, sender) => {
     if (sender.id === chrome.runtime.id && message?.type === "psc:detected" && sender.tab?.id === state.tabId) refresh();
   });

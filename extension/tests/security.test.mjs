@@ -73,7 +73,7 @@ test("nothing is persisted: no storage permission or storage API use", () => {
 const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
 test("ONNX Runtime is loaded only from the vendored copy, single-threaded, with no proxy", () => {
-  const runtime = read(join(root, "src", "sidepanel", "hybrid_runtime.js"));
+  const runtime = read(join(root, "src", "sidepanel", "model_runtime.js"));
   assert.match(runtime, /import\("\.\.\/\.\.\/vendor\/ort\/ort\.wasm\.bundle\.min\.mjs"\)/);
   assert.match(runtime, /chrome\.runtime\.getURL\("vendor\/ort\/ort-wasm-simd-threaded\.wasm"\)/);
   assert.match(runtime, /numThreads = 1/);
@@ -95,4 +95,23 @@ test("model files match the model card and stacker fixtures", () => {
   const card = JSON.parse(read(join(root, "models", "hybrid_e2", "model_card.json")));
   assert.equal(sha256(join(root, "models", "hybrid_e2", "cnn_e2.onnx")), card.cnn.onnx_sha256);
   assert.match(card.status, /not a probability/);
+});
+
+test("Milestone 4: core modules stay pure (no browser, storage or network APIs)", () => {
+  for (const path of walk(join(root, "src", "core")).filter((p) => p.endsWith(".js"))) {
+    const text = read(path);
+    assert.doesNotMatch(text, /\bchrome\.|\bdocument\.|\bwindow\.|\bfetch\s*\(|localStorage|indexedDB|\bcaches\.(open|match|keys|delete)\b/, relative(root, path));
+  }
+});
+
+test("Milestone 4: the content script's fetch is cancellable, time-limited and size-capped", () => {
+  const text = read(join(root, "src", "content", "detector.js"));
+  assert.match(text, /AbortSignal\.timeout\(FETCH_TIMEOUT_MS\)/);
+  assert.match(text, /fetch\(url, \{.*\bsignal \}\)/);
+  assert.match(text, /MAX_RESPONSE_CHARS/);
+  assert.match(text, /validRequestId\(message\.requestId\)/);
+  assert.doesNotMatch(text, /method:\s*["'](POST|PUT|DELETE|PATCH)/i, "GET only");
+  // The panel cancels through a message, never by contacting PSC itself.
+  const panel = read(join(root, "src", "sidepanel", "sidepanel.js"));
+  assert.match(panel, /type: "psc:cancel-fetch"/);
 });

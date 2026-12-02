@@ -1,0 +1,132 @@
+{
+  "driver": "legacy",
+  "node": "v26.4.0",
+  "date": "2026-12-02",
+  "model_load_ms": 207.3,
+  "shapes": {
+    "ao327_512x40x200": {
+      "first_view_ms": {
+        "n": 40,
+        "median": 11.959,
+        "p95": 16.724
+      },
+      "repeat_view_ms": {
+        "n": 40,
+        "median": 0.002,
+        "p95": 0.005
+      },
+      "compute_anyway_ms": {
+        "n": 40,
+        "median": 5.391,
+        "p95": 7.921
+      },
+      "heatmaps_ms": {
+        "n": 30,
+        "median": 9.836,
+        "p95": 10.731
+      }
+    },
+    "ao327_64x16x200": {
+      "first_view_ms": {
+        "n": 40,
+        "median": 2.67,
+        "p95": 3.871
+      },
+      "repeat_view_ms": {
+        "n": 40,
+        "median": 0.002,
+        "p95": 0.006
+      },
+      "compute_anyway_ms": {
+        "n": 40,
+        "median": 1.581,
+        "p95": 3.245
+      },
+      "heatmaps_ms": {
+        "n": 30,
+        "median": 9.782,
+        "p95": 10.605
+      }
+    },
+    "gbncc_128x40x50": {
+      "first_view_ms": {
+        "n": 40,
+        "median": 1.455,
+        "p95": 3.017
+      },
+      "repeat_view_ms": {
+        "n": 40,
+        "median": 0.001,
+        "p95": 0.003
+      },
+      "compute_anyway_ms": {
+        "n": 40,
+        "median": 0.89,
+        "p95": 1.408
+      },
+      "heatmaps_ms": {
+        "n": 30,
+        "median": 3.505,
+        "p95": 4.104
+      }
+    },
+    "gbt820_128x40x50 (withheld)": {
+      "first_view_ms": {
+        "n": 40,
+        "median": 1.042,
+        "p95": 2.19
+      },
+      "repeat_view_ms": {
+        "n": 40,
+        "median": 0.001,
+        "p95": 0.002
+      },
+      "compute_anyway_ms": {
+        "n": 40,
+        "median": 0.842,
+        "p95": 1.02
+      },
+      "heatmaps_ms": {
+        "n": 30,
+        "median": 3.547,
+        "p95": 3.804
+      }
+    }
+  },
+  "concurrent_same_candidate_fetches": 2,
+  "memory": {
+    "views": 300,
+    "shape": "ao327_512x40x200",
+    "retained_heap_mb": [
+      {
+        "views": 50,
+        "heap_mb": 87.7
+      },
+      {
+        "views": 100,
+        "heap_mb": 175.4
+      },
+      {
+        "views": 150,
+        "heap_mb": 263.1
+      },
+      {
+        "views": 200,
+        "heap_mb": 351
+      },
+      {
+        "views": 250,
+        "heap_mb": 438.7
+      },
+      {
+        "views": 300,
+        "heap_mb": 526.5
+      }
+    ],
+    "cache": {
+      "payloads": 300,
+      "analyses": 300
+    },
+    "gc_exposed": true
+  }
+}

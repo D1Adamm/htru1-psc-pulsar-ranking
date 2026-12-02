@@ -22,7 +22,10 @@ const gbncc = () => ({ ...structuredClone(payloads.masked_channels_gbncc_like), 
 const gbt820 = () => { const p = gbncc(); p.meta.lowfreq = 720; p.meta.highfreq = 920; return p; };
 
 let calls = 0;
-registerScorer({ id: "m3-fixed", version: "t", score: async () => (calls++, { available: true, value: 2.5, kind: "priority-score", label: "Experimental priority score (test)", notes: [] }) });
+// Milestone 4: the held-out comparison is shown only when the reference was made for the
+// scorer's exact artifacts, so this stand-in declares the deployed model's identity.
+const artifacts = { onnx_sha256: scoreReference.onnx_sha256, stacker_sha256: scoreReference.stacker_sha256 };
+registerScorer({ id: "m3-fixed", artifacts, version: "t", score: async () => (calls++, { available: true, value: 2.5, kind: "priority-score", label: "Experimental priority score (test)", notes: [] }) });
 registerScorer({ id: "m3-broken", version: "t", score: async () => { throw new Error("inference exploded"); } });
 
 test("policy: major warnings withhold, minor warnings do not", () => {
@@ -49,7 +52,7 @@ test("GBT 820 MHz: score withheld by default, physical analysis kept, compute-an
 });
 
 test("in coverage: score shown with held-out interpretation; minor warnings attached", async () => {
-  const ok = await analyzePayload(gbncc(), reference, { scorerId: "m3-fixed", scoreReference });
+  const ok = await analyzePayload(gbncc(), reference, { scorerId: "m3-fixed", scoreReference: { ...scoreReference, scorer: "m3-fixed" } });
   assert.equal(ok.score.available, true);
   assert.equal(ok.score.outOfCoverage, false);
   assert.deepEqual(ok.score.minorWarnings, []);

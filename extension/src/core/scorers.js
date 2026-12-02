@@ -7,7 +7,7 @@
 //       { available: false, reason: string }
 //     | { available: true, value: number, kind: "priority-score", label: string, notes: string[], details?: object }
 //
-// hybrid_E2 (scorers/hybrid_e2.js) is registered by sidepanel/hybrid_runtime.js and
+// hybrid_E2 (scorers/hybrid_e2.js) is created by sidepanel/model_runtime.js (from core/model_config.js) and
 // used automatically from Milestone 3, under the coverage policy in analysis.js.
 // `indicatorsOnly` remains the fallback when no model is loaded. Scores must stay
 // labelled as experimental priority scores, never probabilities.

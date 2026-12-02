@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| `status` | **Proposed, 2026-12-01. Not adopted.** It takes effect only when the owner approves it and it is committed, before any new candidate is collected, graded, fetched or scored. |
+| `status` | **Adopted 2026-12-01** by the owner, with the changes recorded in section 14. Proposed and adopted before any new candidate was collected, graded, fetched or scored. |
 | `amends` | `experiments/exp012_protocol.md` v1.0 (sha256 `11946e3a…78dd`, commit `aa3ff1b`). v1.0 stays unchanged as the historical record and remains the full study design. |
 | `models` | The four frozen candidates, unchanged (`outputs/exp012/frozen/manifest.json`, sha256 `506dae57…19f4`) |
 | `tooling` | `src/exp012/pilot.py`, `scripts/exp012_pilot_tracker.py` (tests: `tests/test_exp012_pilot.py`) |
@@ -76,15 +76,23 @@ pending, and the project rule is never to collect without it. The short question
 **Plot arrays:**
 - fetched one at a time through the endpoint PSC's own Plot notebook uses;
 - only for the final, labelled pilot list;
-- only after `data/exp012/pilot/authorization.txt` records PSC's answer and
-  `DATA_USE.md` is updated. The tracker refuses to write the fetch list otherwise.
-- A rate-limited fetch helper is built after adoption. It is not part of this amendment.
+- only after `data/exp012/pilot/authorization.json` records PSC's written answer
+  granting fetching, and `DATA_USE.md` is updated. The tracker refuses `fetch-list`,
+  `fetch` and `freeze` otherwise.
+- The fetch helper waits at least 1 second between requests (default 3), takes at most
+  50 plots per run by default, and stops at the first error.
+
+**Listing imports (changed at adoption, section 14).** Copying tab listings into the
+tracker also needs a recorded written answer, because PSC's public terms do not
+clearly permit it. The tracker refuses `check`, `import` and `agreement` until
+`authorization.json` grants listing imports.
 
 **Never:** no crawling, no automated paging of PSC, and no grades submitted to PSC.
 Grades are recorded only in the local tracker.
 
-**Owner decision (section 12).** Should tab rows (metadata only, no plots) be pasted to
-measure eligible yield while PSC's answer is pending, or only after it?
+**Paste timing (decided at adoption).** Metadata-only imports may begin while plot
+permission is pending, but only if the existing PSC terms permit them. Section 14
+records that the public terms do not establish this, so imports wait for PSC's answer.
 
 ## 5. Units, caps and targets
 
@@ -136,8 +144,13 @@ sort orders. The tracker's eligible-unit counts show the yield after each paste.
 |---|---|---|
 | Known/New-tab row, crowd grade Known/New, ATNF match class A or B1 | **ATNF + crowd**: accepted | none |
 | Known/New-tab row, match class B2, B3 or C1 | **Owner confirms** the ATNF identity (confirmed / harmonic / sidelobe / wrong DM / not the source / uncertain) | about 15 s |
-| RFI/Noise-tab row with ≥ 2 crowd grades | **Crowd**: accepted; a hash-chosen **20% audit** is graded blind by the owner | audit only |
-| RFI/Noise-tab row with 1 grade | **Owner grades** blind (rfi / noise / pulsar-like / uncertain); the label stands only if the owner **agrees with the crowd** | about 30 s |
+| RFI/Noise-tab row with a **recorded grade breakdown showing agreement**: at least 2 graders gave the consensus grade, and they make up at least 75% of all its grades | **Crowd**: accepted; a hash-chosen **20% audit** is graded blind by the owner | audit only |
+| Any other RFI/Noise-tab row, including any row known only by the tab's "Count" | **Owner grades** blind (rfi / noise / pulsar-like / uncertain); the label stands only if the owner **agrees with the crowd** grade | about 30 s |
+
+*Changed at adoption (section 14):* the proposed "two or more recorded grades" rule
+became the agreement rule above. PSC does not document whether "Count" counts graders
+or agreeing graders, so Count is kept as a covariate only. Breakdowns are recorded with
+`agreement` (plot_id, agreeing, total), only where PSC actually shows them.
 
 **Rules applied to all routes:**
 - **Audit escalation.** If, in a survey × class, at least 10 audited rows show
@@ -165,11 +178,12 @@ RFI vs noise is the least reliable boundary.
 - The owner is not blind to the crowd grade if the PSC plot page displays it, and they
   pasted the rows themselves. This is a recorded limitation.
 
-**Expected manual time.** About 1–2 hours of grading in total:
-- about 35 pulsar confirmations;
-- about 190 RFI/noise grades if three quarters of rows have a single crowd grade;
-- the audit rows;
-- worst case about 2.2 hours if every row needs a grade.
+**Expected manual time.** About 2–2.5 hours of grading in total, split over sessions:
+- about 35 pulsar confirmations, at about 15 s each;
+- all RFI and noise rows (about 240), at about 30 s each, unless PSC shows grade
+  breakdowns, in which case agreeing rows need only the 20% audit;
+- no time on already-used candidates: they are rejected when the listing is checked,
+  before any sheet is written.
 
 Copying tab rows comes on top.
 
@@ -281,36 +295,42 @@ That is consistent with the owner's reporting rule.
   selection data for the full study, if their labels are judged good enough. They can
   never serve as confirmation data.
 
-## 12. Owner decisions before adoption
+## 12. Owner decisions (as proposed; outcomes in section 14)
 
-1. **Adopt** this amendment, keeping v1.0 as the full design.
-2. **Test order:** `hybrid_E2` first, then the preference order (section 8).
+1. **Adopt** this amendment, keeping v1.0 as the full design. *Adopted.*
+2. **Test order:** `hybrid_E2` first, then the preference order (section 8). *Adopted.*
 3. **Label thresholds:** crowd labels accepted at ≥ 2 grades; audit share 20%;
-   escalation above a 20% upper bound.
+   escalation above a 20% upper bound. *Changed: crowd acceptance needs recorded
+   agreement (section 6). Audit and escalation unchanged.*
 4. **Targets and caps:** 50 sources, 50 RFI nights and 5 noise nights per survey;
-   caps 2 / 2 / 4.
+   caps 2 / 2 / 4. *Adopted.*
 5. **Paste timing:** whether metadata-only tab pastes may begin while PSC's written
-   answer is pending, or only after it (section 4).
+   answer is pending, or only after it (section 4). *Only if the existing terms permit
+   it; they do not establish it (section 14).*
 
 **Erratum noted in v1.0, not edited there.** Section 0 of v1.0 says amendments go in
 "section 19". The amendment log is section 20.
 
 ## 13. Order of operations after adoption
 
-1. Commit the adopted amendment, recording the owner's approval and date.
-2. Send PSC the short permission question (draft below).
-3. **Measure yield.** Paste tab rows (`import`, then `status`) and watch eligible
-   units, duplicates and period bands. Stop pasting when targets are met.
-4. **Grade.** `sheet` writes the blind sheet; the owner grades with the extension off;
+Step-by-step instructions are in `experiments/exp012_pilot_instructions.md`.
+
+1. Commit the adopted amendment, recording the owner's approval and date. *Done
+   2026-12-01.*
+2. Send PSC the short permission question (draft below). It also asks what "Count"
+   means and whether grade breakdowns are visible.
+3. **Record PSC's answer** with `authorize`, and update `DATA_USE.md`.
+4. **Measure yield.** Paste tab rows (`check`, then `import`, then `status`) and
+   watch eligible units, duplicates and period bands. Use `guide` to skip pages of
+   already-used nights and pulsars. Stop pasting when targets are met.
+5. **Grade.** `sheet` writes the blind sheet; the owner grades with the extension off;
    `grades` stores the result. Repeat until `status` shows the targets met and no
    grades pending.
-5. **Authorize and list.** Record PSC's answer in `authorization.txt` and
-   `DATA_USE.md`. Then `fetch-list`.
-6. **Build the remaining tools** before going further: the rate-limited fetch helper,
-   the pilot freeze (sealed set P, G2/G3, counts, label-agreement summary) and the
-   pilot evaluation script. Each refuses to run out of order, and none scores before
-   the freeze is committed.
-7. Fetch, freeze, commit the freeze summary, score once, then report under section 9.
+6. **List and fetch** (needs fetch permission): `fetch-list`, then `fetch` until done.
+7. **Freeze:** `freeze`, then commit `outputs/exp012/pilot_freeze/summary.json`.
+8. **Evaluation script.** The pilot evaluation script (P1 fixed sequence, descriptive
+   metrics, baselines) is built and committed **before** the frozen set is scored.
+   It is the one tool not yet built. Then score once and report under section 9.
 
 **Draft note to PSC (not sent):**
 
@@ -325,8 +345,69 @@ That is consistent with the owner's reporting rule.
 > does. The plots would be stored only on my computer and never shared. Grades would not
 > be submitted. Only aggregate results (AUCs and counts) would be written up.
 >
-> Is this permitted? Are there terms, such as acknowledgement wording, retention, or
-> whether plot IDs may appear in a write-up, that I should follow?
+> Is this permitted, including copying the tab listings (plot ID, position, MJD, period,
+> DM, grade, count) into a local spreadsheet for selection? Are there terms, such as
+> acknowledgement wording, retention, or whether plot IDs may appear in a write-up, that
+> I should follow?
+>
+> Two small questions about the tables: does the "Count" column give the number of
+> graders, or the number who gave the consensus grade? And is the breakdown of individual
+> grades visible anywhere?
 >
 > Thank you,
 > [name]
+
+## 14. Adoption record (2026-12-01)
+
+**The owner's words:** *"Adopt Amendment 1 as proposed, including testing hybrid_E2
+first, the collection targets and the both-surveys standard. Ensure that accepting crowd
+labels requires agreement between graders, not simply two recorded grades. … Allow
+metadata-only listing imports while permission is pending only if permitted under the
+existing PSC terms. Do not fetch or store additional plot arrays until the required
+authorization is established."*
+
+**Adopted as proposed:**
+- the pilot design;
+- the targets and caps;
+- the fixed test sequence with `hybrid_E2` first;
+- the both-surveys standard and the reporting rule (section 9);
+- the audit share and escalation rule.
+
+**Changes made at adoption, before any data:**
+
+1. **Crowd agreement.** A crowd RFI/noise label is accepted only with a recorded
+   grade breakdown showing that at least 2 graders gave the consensus grade, and that
+   they make up at least 75% of its grades. A grade count alone never qualifies.
+   Without a breakdown, the owner grades the row, and it stands only if the owner and
+   the crowd grade agree.
+2. **Listing imports wait for written permission.** PSC's public pages were read on
+   2026-12-01 (home, PSRsearch, Terms of Use, policies, getting started). They contain
+   no data-use terms for candidate listings:
+   - the PSRsearch page says the data is "reserved for PSC students";
+   - the Terms of Use page is an unedited template limiting the site to
+     "non-commercial educational and research activities".
+
+   The existing terms therefore do not establish that copying listings is permitted.
+   The tracker refuses `check`, `import` and `agreement` until `authorization.json`
+   records a written answer granting listing imports. Fetching needs a separate grant.
+   The meaning of the tab "Count" column is not documented publicly either.
+3. **Tooling built at adoption** (`scripts/exp012_pilot_tracker.py`):
+   - `guide`, listing used nights and pulsars so those listing pages are skipped;
+   - `authorize`;
+   - `check` (preview a listing without storing it);
+   - `agreement`;
+   - `config` (clickable links on grading sheets);
+   - `sheet --limit` with partial sheets, so grading can be split into sessions;
+   - the rate-limited `fetch` and the pilot `freeze` (sealed set P, G2/G3, the
+     matched subsample if needed, per-survey confirmatory or descriptive role, and a
+     summary with no plot IDs);
+   - `SplitGuard` stage P, which releases the set only after the freeze summary is
+     committed.
+
+   The pilot evaluation script remains to be built before scoring.
+
+**Unchanged:**
+- protocol v1.0 (sha256 `11946e3a…78dd`);
+- the four frozen models;
+- the deployed extension;
+- Milestone 4, on hold.

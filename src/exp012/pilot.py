@@ -11,8 +11,11 @@ listings into a reproducible, score-blind collection ledger:
   import, eligible units are taken in ``sha256`` order until the survey's targets are met, so a
   later import fills only what is left and never displaces a unit chosen earlier.
 - **Fewest manual grades.** Known pulsars need no grade when the crowd grade and a strong ATNF
-  match agree. Crowd RFI/noise labels with two or more grades are accepted, with a blind audit
-  of 20%. Everything else gets one blind grade from the owner, which must agree with the crowd.
+  match agree. A crowd RFI/noise label is accepted only with a recorded **agreement between
+  graders** (at least 2 graders gave the consensus grade, and at least 75% of all grades), with a
+  blind audit of 20%. The tab's "Count" column alone is never enough: PSC does not document
+  whether it counts graders or agreeing graders. Everything else gets one blind grade from the
+  owner, which must agree with the crowd grade.
 - **Blind to model scores.** Nothing here computes or reads a score. Grading sheets show no tab,
   crowd grade or count.
 
@@ -38,7 +41,8 @@ CAPS = {"known_pulsar": 2, "rfi": 2, "noise": 4}
 MAX_ROWS = sum(TARGETS[s]["sources"] * CAPS["known_pulsar"] + TARGETS[s]["rfi_nights"] * CAPS["rfi"] + TARGETS[s]["noise_nights"] * CAPS["noise"] for s in C.SURVEYS)
 
 STRONG_MATCH = ("A", "B1")  # crowd "Known" + one of these: no manual confirmation
-CROWD_MIN_COUNT = 2  # crowd RFI/noise labels with at least this many grades are accepted (audited)
+CROWD_MIN_AGREEING = 2  # adopted 2026-12-01: graders must agree, not merely be counted
+CROWD_MIN_AGREEMENT = 0.75  # agreeing grades / all grades
 AUDIT_SHARE = 0.20
 AUDIT_MIN = 10  # escalation is judged only once this many audit grades exist in a cell
 AUDIT_MAX_UPPER = 0.20  # upper 95% Wilson bound of audit disagreement above this: grade the whole cell
@@ -115,11 +119,18 @@ def screen_rows(rows: list[dict], excl: dict, matches: list[dict]) -> list[dict]
 # ----------------------------------------------------------------------------- labels
 
 
-def route(row: dict) -> str:
+def crowd_agrees(record: dict | None) -> bool:
+    """A recorded grade breakdown shows real agreement among PSC graders."""
+    if not record:
+        return False
+    return record["agreeing"] >= CROWD_MIN_AGREEING and record["agreeing"] / record["total"] >= CROWD_MIN_AGREEMENT
+
+
+def route(row: dict, agreement: dict | None = None) -> str:
     """How a selected row gets its label (before audit escalation)."""
     if row["tab_class"] == "known_pulsar":
         return "atnf_and_crowd" if row["match_class"] in STRONG_MATCH else "owner_confirms"
-    if row["psc_count"] >= CROWD_MIN_COUNT:
+    if crowd_agrees(agreement):
         audit = int(C.stable_rank(row["plot_id"], salt=AUDIT_SALT), 16) / 16**64 < AUDIT_SHARE
         return "crowd_audited" if audit else "crowd"
     return "owner_grades"
@@ -154,7 +165,7 @@ def final_label(row: dict, grade: dict | None) -> tuple[str, str]:
 # ----------------------------------------------------------------------------- selection and status
 
 
-def select(screened: list[dict], grades: dict[str, dict]) -> list[dict]:
+def select(screened: list[dict], grades: dict[str, dict], agreement: dict[str, dict] | None = None) -> list[dict]:
     """Stable, score-blind selection with audit escalation.
 
     Imports in order; within an import, eligible rows in stable-hash order of their unit, then
@@ -162,8 +173,9 @@ def select(screened: list[dict], grades: dict[str, dict]) -> list[dict]:
     excluded, in which case later rows refill the slot.
     """
     rows = sorted((r for r in screened if r["eligible"]), key=lambda r: (r["import_index"], C.stable_rank(*unit_of(r), salt=SALT), C.stable_rank(r["plot_id"], salt=SALT)))
+    agreement = agreement or {}
     for r in rows:
-        r["route"] = route(r)
+        r["route"] = route(r, agreement.get(r["plot_id"]))
     # audit escalation per survey x class, judged on audited rows that have a grade
     escalate = set()
     for cell in {(r["survey"], r["tab_class"]) for r in rows}:
@@ -244,26 +256,74 @@ def status_summary(screened: list[dict], selected: list[dict], dup: dict) -> dic
     }
 
 
-def grading_sheet(selected: list[dict], already: Iterable[str]) -> list[dict]:
-    """Blind sheet for pending rows: no tab, crowd grade, count or score; hash order mixes classes."""
+def grading_sheet(selected: list[dict], already: Iterable[str], url_template: str = "", limit: int | None = None) -> list[dict]:
+    """Blind sheet for pending rows: no tab, crowd grade, count or score; hash order mixes classes.
+
+    ``url_template`` (for example the address of a PSC candidate page with ``{plot_id}`` in it) adds
+    a clickable link per row. ``limit`` caps the sheet for one grading session.
+    """
     done = set(already)
     rows = [r for r in selected if r["selected"] and r["status"] == "pending" and r["plot_id"] not in done]
     sheet = []
-    for r in sorted(rows, key=lambda r: C.stable_rank("sheet", r["plot_id"], salt=SALT)):
+    for r in sorted(rows, key=lambda r: C.stable_rank("sheet", r["plot_id"], salt=SALT))[:limit]:
         kind = "confirm" if r["route"] == "owner_confirms" else "pool"
         sheet.append({"task_id": C.stable_rank(kind, r["plot_id"], salt=SALT)[:12], "plot_id": r["plot_id"], "survey": r["survey"], "kind": kind,
+                      "url": url_template.format(plot_id=r["plot_id"]) if url_template else "",
                       "atnf_name": r["jname"] if kind == "confirm" else "", "label": "", "seen_before": "", "notes": ""})
     return sheet
 
 
 def validate_grades(rows: list[dict]) -> dict[str, dict]:
+    """Graded rows of a sheet. Rows left completely blank are skipped, so a sheet can be done in sessions."""
     out = {}
     for r in rows:
         kind, lab, seen = r["kind"], r["label"].strip().lower(), r["seen_before"].strip().lower()
+        if not lab and not seen:
+            continue
         allowed = C.CONFIRM_LABELS if kind == "confirm" else POOL_LABELS
         if lab not in allowed:
             raise ValueError(f"plot {r['plot_id']}: label {lab!r} not in {allowed}")
         if seen not in SEEN_VALUES:
             raise ValueError(f"plot {r['plot_id']}: seen_before {seen!r} not in {SEEN_VALUES}")
         out[r["plot_id"]] = {"label": lab, "seen_before": seen, "kind": kind}
+    return out
+
+
+def validate_agreement(rows: list[dict]) -> dict[str, dict]:
+    """Recorded PSC grade breakdowns: plot_id, agreeing (graders giving the consensus grade), total."""
+    out = {}
+    for r in rows:
+        try:
+            agreeing, total = int(r["agreeing"]), int(r["total"])
+        except (KeyError, ValueError) as exc:
+            raise ValueError(f"plot {r.get('plot_id')}: agreeing and total must be whole numbers") from exc
+        if not 0 <= agreeing <= total or total == 0:
+            raise ValueError(f"plot {r['plot_id']}: need 0 <= agreeing <= total and total > 0")
+        out[str(r["plot_id"]).strip()] = {"agreeing": agreeing, "total": total, "source": r.get("source", "")}
+    return out
+
+
+AUTH_SCOPES = ("listing_imports", "plot_fetch")
+
+
+def authorization_allows(record: dict | None, scope: str) -> bool:
+    """True only if a recorded written answer grants ``scope``."""
+    if scope not in AUTH_SCOPES:
+        raise ValueError(scope)
+    return bool(record and record.get(scope) is True and record.get("evidence", "").strip() and record.get("date", "").strip())
+
+
+def avoid_guide(excl: dict) -> dict:
+    """Human-readable guide to what is already used, so listings dominated by it are not copied."""
+    out = {"used_pulsars": excl["used_pulsars"], "excluded_nights": {}}
+    for s in C.SURVEYS:
+        nights = sorted(n for sv, n in excl["nights"] if sv == s)
+        runs, start = [], None
+        for i, n in enumerate(nights):
+            if start is None:
+                start = n
+            if i == len(nights) - 1 or nights[i + 1] != n + 1:
+                runs.append([start, n])
+                start = None
+        out["excluded_nights"][s] = runs
     return out

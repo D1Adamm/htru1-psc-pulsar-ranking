@@ -626,9 +626,10 @@ class SplitGuard:
     - ``A``: once the data-manifest summary is committed.
     - ``B``: only after a committed stage-A selection record that names this data manifest.
     - ``N``: only after a committed stage-B confirmatory record that names this data manifest.
+    - ``P`` (EXP-012P pilot, Amendment 1): once the pilot freeze summary is committed.
     """
 
-    REQUIRED = {"A": "summary", "B": "selection", "N": "confirmation"}
+    REQUIRED = {"A": "summary", "B": "selection", "N": "confirmation", "P": "summary"}
 
     def __init__(self, manifest_path: Path, summary_path: Path, selection_path: Path, confirmation_path: Path, committed: Callable[[Path], bool] = _git_committed):
         self.manifest_path = Path(manifest_path)

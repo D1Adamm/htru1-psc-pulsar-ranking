@@ -1,0 +1,75 @@
+{
+  "tool": "live test in Chrome 158 (throwaway profile, unpacked extension, owner signed in), driven over a local DevTools port",
+  "date": "2026-12-07",
+  "note": "Aggregates only: no plot IDs or per-candidate values (DATA_USE.md).",
+  "sample": {
+    "design": "2 known pulsars, 2 RFI, 2 noise per survey (AO327, GBNCC), seed 20261207, from data/psc/psc_eval_multisurvey.csv; none in data/exp012/ pilot rows or pastes; RFI/noise also absent from the feasibility listings; known pulsars limited to EXP-009 matched sources outside data/exp012/feasibility/sources.md",
+    "training_overlap": "all 12 rows were in the frozen models' training/selection data: an implementation check, not a performance estimate"
+  },
+  "deployed_hybrid_area_rownorm_v1": {
+    "candidates": 12,
+    "score_max_abs_diff_vs_python": 5.36e-07,
+    "ms": {
+      "psc_fetch": {
+        "median": 535.3,
+        "max": 1498.2
+      },
+      "prepare": {
+        "median": 2.2,
+        "max": 5.2
+      },
+      "score": {
+        "median": 2.8,
+        "max": 12.5
+      },
+      "cnn_input": {
+        "median": 2.2,
+        "max": 3.3
+      },
+      "inference": {
+        "median": 0.5,
+        "max": 9
+      },
+      "total": {
+        "median": 544.4,
+        "max": 1503.5
+      }
+    },
+    "rank_displacement_vs_python": 0,
+    "model_load_ms": [
+      175.6,
+      90.8
+    ]
+  },
+  "rollback_hybrid_E2": {
+    "candidates": 4,
+    "score_max_abs_diff_vs_python": 5.96e-07,
+    "ms": {
+      "psc_fetch": {
+        "median": 518.0,
+        "max": 564.3
+      },
+      "prepare": {
+        "median": 3.0,
+        "max": 6.5
+      },
+      "score": {
+        "median": 1.1,
+        "max": 2.9
+      },
+      "cnn_input": {
+        "median": 0.6,
+        "max": 1.3
+      },
+      "inference": {
+        "median": 0.5,
+        "max": 1.4
+      },
+      "total": {
+        "median": 524.3,
+        "max": 568.9
+      }
+    },
+    "model_load_ms": 106.1
+  }
+}

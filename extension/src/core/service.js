@@ -72,7 +72,7 @@ export function createAnalysisService({ reference, scoreReference, fetchPlot, ge
     timing.modelWaitMs = now() - waitStarted; // a model still loading; excluded from totalMs
     if (!scorer) {
       cacheInfo.score = "none";
-      return { available: false, reason: `No model score: ${scorerUnavailableReason()}.` };
+      return { available: false, reason: `No model score: ${String(scorerUnavailableReason()).replace(/\.+$/, "")}.` }; // one final period
     }
     if (isWithheld(prepared, computeWithheld)) {
       cacheInfo.score = "withheld";

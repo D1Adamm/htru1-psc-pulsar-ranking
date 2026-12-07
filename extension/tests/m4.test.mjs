@@ -52,7 +52,7 @@ function fakeScorer({ value = 1.5, version = "t1", fail = false, artifacts: a = 
   return scorer;
 }
 
-function serviceWith({ scorer = fakeScorer(), payloadFor = () => gbncc(), cache, diagnostics } = {}) {
+function serviceWith({ scorer = fakeScorer(), payloadFor = () => gbncc(), cache, diagnostics, unavailable } = {}) {
   const fetched = [];
   const service = createAnalysisService({
     reference,
@@ -65,6 +65,7 @@ function serviceWith({ scorer = fakeScorer(), payloadFor = () => gbncc(), cache,
     getScorer: async () => (typeof scorer === "function" ? scorer() : scorer),
     cache,
     diagnostics,
+    ...(unavailable ? { scorerUnavailableReason: unavailable } : {}),
   });
   return { service, fetched, scorer };
 }
@@ -255,6 +256,12 @@ test("service: no model -> indicators only; once the model is ready the same plo
   const again = await service.analyze("14");
   assert.equal(again.score.available, true);
   assert.deepEqual(fetched, ["14"]);
+});
+
+test("service: a load-failure reason that ends in a period is shown with exactly one (found in live testing)", async () => {
+  const { service } = serviceWith({ scorer: null, unavailable: () => "the model file is not installed in this build. Build it, then reload the extension." });
+  const r = await service.analyze("14");
+  assert.equal(r.score.reason, "No model score: the model file is not installed in this build. Build it, then reload the extension.");
 });
 
 test("service: a new model version never reuses old scores; retainModel frees them", async () => {

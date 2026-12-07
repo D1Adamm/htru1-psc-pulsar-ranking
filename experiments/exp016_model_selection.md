@@ -276,6 +276,17 @@ against a 10% limit) proves a problem in use.
   `hybrid_robust_pcnn64_v1`; signs of AO327 degradation would favour rolling back. The
   procedure is in `extension/MILESTONE5.md`.
 
+### Live check (2026-12-07)
+
+The integrated build was tested live on PSC in Chrome, with the owner signed in:
+- 12 earlier-used AO327/GBNCC candidates, kept clear of everything EXP-012 could label;
+- scored automatically, and matching Python to 5.4e-7 with the same order;
+- coverage, error handling and the rollback to `hybrid_E2` and back all worked.
+
+Record: `extension/LIVE_TESTING.md`. These rows were in training, so the check says the
+browser computes the selected model correctly. It says nothing about the selection, and nothing yet about the phase-roll margin or
+AO327 degradation named above.
+
 ## 8. Reproducing
 
 ```bash

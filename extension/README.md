@@ -31,8 +31,8 @@ analysis is still shown. See [`MILESTONE3.md`](MILESTONE3.md) and
 | Detects plot IDs on `pulsars.nanograv.org` pages (URL, links, `data-plot-id`, "Plot ID: …" labels), or takes one you type | Scrape lists or prefetch candidates |
 | Requests `https://pulsars.nanograv.org/api/psrsearch/plots/<id>/json` for the plot you choose, from the PSC tab, with your session | Contact any other server, CDN or analytics service |
 | Computes 7 image indicators plus DM-curve facts, in JavaScript identical to `src/psc_features.py` | Present the score as a probability, a class, or a reason to skip a candidate |
-| Scores supported candidates automatically with `hybrid_E2`; withholds the score outside training coverage (one click to compute anyway) | Score single-pulse or image-only plots |
-| Bundles `hybrid_E2` (ONNX CNN + stacker) and ONNX Runtime Web locally; the model runs in the browser | Load any code or model from a CDN or other server |
+| Scores supported candidates automatically with `hybrid_area_rownorm_v1` (rollback: `hybrid_E2`); withholds the score outside training coverage (one click to compute anyway) | Score single-pulse or image-only plots |
+| Bundles ONNX Runtime Web and the model (ONNX CNN + stacker) locally, checking their sha256 before use; the model runs in the browser | Load any code or model from a CDN or other server |
 | Warns when a candidate is unlike the training data (telescope, band, array shape, period) | Store candidate data: results live in memory until the panel closes |
 
 The test suite enforces these guarantees (`tests/security.test.mjs`):
@@ -258,11 +258,12 @@ tests/                        node --test suites and synthetic fixtures
   [`MILESTONE3.md`](MILESTONE3.md).
 - **Milestone 4:** bounded caches, request de-duplication, cancellation, timeouts and
   retries, model versioning and recovery, local diagnostics, PSC-style plots. Measured
-  before and after; see [`MILESTONE4.md`](MILESTONE4.md). Not yet re-tested live on PSC.
+  before and after; see [`MILESTONE4.md`](MILESTONE4.md). Caches, cancellation, model
+  recovery, diagnostics and the plots were exercised live during the Milestone 5 test.
 - **Milestone 5:** `hybrid_area_rownorm_v1` deployed after the exploratory EXP-016
   selection; `hybrid_E2` kept as rollback; sha256-checked model loading; parity on all
-  2,746 local payloads; see [`MILESTONE5.md`](MILESTONE5.md). Not yet checked live in a
-  browser.
+  2,746 local payloads; see [`MILESTONE5.md`](MILESTONE5.md). Tested live in Chrome on
+  2026-12-07, rollback included; see [`LIVE_TESTING.md`](LIVE_TESTING.md).
 - **Not done:**
   - live checks in Edge and Brave;
   - a test on new, independent PSC data, which is the only scientific validation of

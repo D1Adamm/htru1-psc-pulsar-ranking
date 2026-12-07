@@ -158,8 +158,8 @@ Update that test in the same commit.
 
 | Suite | Result |
 |---|---|
-| Extension (`npm test`) with the local build | 145 pass, 0 fail, 0 skipped |
-| Extension without the local build (a fresh clone) | 141 pass, 4 skipped with the reason (deployed-file checks, stacker parity, full-path parity, service path) |
+| Extension (`npm test`) with the local build | 146 pass, 0 fail, 0 skipped (145 at `d32af8f`; one test added after live testing) |
+| Extension without the local build (a fresh clone) | 142 pass, 4 skipped with the reason (deployed-file checks, stacker parity, full-path parity, service path) |
 | Python (`python -m unittest discover -s tests`) | 417 tests, OK (2026-12-07); includes `tests/test_extension_models.py` and the JS suite via `tests/test_extension.py` |
 
 **New in `tests/m5.test.mjs`:**
@@ -175,8 +175,31 @@ Update that test in the same commit.
 
 ## 9. Not done, and why
 
-- **Not checked in a live browser on PSC.** Every check above runs in Node, on the wasm
-  backend the panel uses. A manual load of the unpacked extension with the local build is
-  still worth doing before relying on it.
+- **Live browser check: done on 2026-12-07** (section 10).
 - **New model files not committed:** DATA_USE.md (section 3).
 - **No claim about accuracy on new data:** EXP-016 is exploratory.
+
+## 10. Live testing on PSC (2026-12-07)
+
+Tested in Chrome 158 with the owner signed in and the unpacked extension loaded. The
+full record is in [`LIVE_TESTING.md`](LIVE_TESTING.md#milestone-5-live-testing-2026-12-07-hybrid_area_rownorm_v1-and-the-hybrid_e2-rollback);
+aggregates are in [`perf/m5_live.json`](perf/m5_live.json).
+
+The sample was 12 earlier-used AO327/GBNCC candidates, kept clear of everything EXP-012
+could label. Those rows were in training, so this is an implementation check only.
+
+| Check | Result |
+|---|---|
+| Automatic scoring on candidate pages | 12/12 by `hybrid_area_rownorm_v1` |
+| Live parity with Python | score max \|diff\| 5.4e-7; same ranking order |
+| Plots, held-out comparison, minor coverage warnings | all shown as designed |
+| GBT 820 MHz | score withheld; "Compute anyway" struck through, no new request |
+| Errors: image-only plot, HTTP 404, missing model file, tampered stacker, rapid switching | clear messages, no stale results, hash refusal, recovery after restore |
+| Rollback to `hybrid_E2` and back | both directions work; rollback matched its Python scores to 6.0e-7 on 4 candidates |
+| Time after the PSC fetch | about 5 ms median per candidate; the fetch (535 ms median) dominates |
+| Network | side panel and service worker: 0 requests; the extension made one plot-JSON GET per analysis from the PSC tab |
+
+**Fix made after live testing.** When the model failed to load, its reason ended in a
+doubled period. `src/core/service.js` now ends it with exactly one period; there is a
+test in `tests/m4.test.mjs`.
+

@@ -80,6 +80,17 @@ Owner's additions:
 - the evidence contradicts the PSC classification;
 - the case is ambiguous.
 
+## Demonstration (2026-12-07)
+
+10 AO327 candidates (7 RFI-tab, 3 Noise-tab), chosen by the tracker's blind sheet, were
+graded by the AI under these criteria and shown to the owner with labels and reasoning. The
+owner agreed with all 10 (**10/10 non-blind agreement**; see Amendment 2, dated change).
+This is separate from the formal blind audit, and those 10 plots are excluded from it.
+
 ## Changes
 
-None yet.
+None to the criteria. Collection-procedure notes (not grading criteria):
+- 2026-12-07: PSC sometimes lists one candidate twice under different plot IDs (identical
+  RA, Dec, MJD, period and DM). From now on, saved listing pages keep the first copy only.
+- 2026-12-07: listing pages may be saved pre-filtered to rows on nights that are not already
+  used (the tracker would reject the rest). The same adjacent-day rule as the tracker is used.

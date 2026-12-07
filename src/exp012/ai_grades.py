@@ -88,11 +88,15 @@ def audit_quota(n: int) -> int:
     return max(GATE_MIN, math.ceil(AUDIT_SHARE * n))
 
 
-def gate(screened: list[dict], owner_grades: dict, agreement: dict, ai_grades: dict) -> dict:
-    """Per cell: audited rows, disagreements, upper bound, quota, and whether AI grades may be adopted."""
+def gate(screened: list[dict], owner_grades: dict, agreement: dict, ai_grades: dict, unblinded: frozenset = frozenset()) -> dict:
+    """Per cell: audited rows, disagreements, upper bound, quota, and whether AI grades may be adopted.
+
+    ``unblinded``: plots whose AI label the owner has already seen (e.g. the demonstration).
+    An owner grade of such a plot is not blind, so it never counts toward the gate."""
     out = {}
     for (survey, cls), rows in sorted(_candidates(screened, agreement, ai_grades).items()):
-        audited = [r for r in rows if r["plot_id"] in owner_grades and owner_grades[r["plot_id"]]["seen_before"] == "no"]
+        audited = [r for r in rows if r["plot_id"] in owner_grades and owner_grades[r["plot_id"]]["seen_before"] == "no"
+                   and r["plot_id"] not in unblinded]
         k = sum(owner_grades[r["plot_id"]]["label"] != ai_grades[r["plot_id"]]["label"] for r in audited)
         upper = P.wilson_upper(k, len(audited)) if audited else None
         out[f"{survey}/{cls}"] = {"ai_rows": len(rows), "audit_quota": audit_quota(len(rows)), "audited": len(audited), "disagreements": k,
@@ -100,9 +104,10 @@ def gate(screened: list[dict], owner_grades: dict, agreement: dict, ai_grades: d
     return out
 
 
-def merge(screened: list[dict], owner_grades: dict, agreement: dict, ai_grades: dict) -> tuple[dict, dict]:
+def merge(screened: list[dict], owner_grades: dict, agreement: dict, ai_grades: dict,
+          unblinded: frozenset = frozenset()) -> tuple[dict, dict]:
     """Grades for selection: owner grades, plus adopted AI grades in passing cells (source ``ai_adopted``)."""
-    g = gate(screened, owner_grades, agreement, ai_grades)
+    g = gate(screened, owner_grades, agreement, ai_grades, unblinded)
     merged = {pid: dict(v, source="owner") for pid, v in owner_grades.items()}
     for (survey, cls), rows in _candidates(screened, agreement, ai_grades).items():
         if not g[f"{survey}/{cls}"]["passes"]:
@@ -115,7 +120,7 @@ def merge(screened: list[dict], owner_grades: dict, agreement: dict, ai_grades: 
 
 
 def audit_sheet(selected: list[dict], screened: list[dict], owner_grades: dict, agreement: dict, ai_grades: dict,
-                url_template: str = "", limit: int | None = None) -> list[dict]:
+                url_template: str = "", limit: int | None = None, unblinded: frozenset = frozenset()) -> list[dict]:
     """Blind owner sheet: AI grades needing review (with the AI's note), then audit rows up to each cell's quota (no AI label)."""
     pending = {r["plot_id"]: r for r in selected if r["selected"] and r["status"] == "pending"}
     sheet = []
@@ -133,9 +138,10 @@ def audit_sheet(selected: list[dict], screened: list[dict], owner_grades: dict, 
             add(r, "review", f"flag={ai['flag']}, confidence={ai['confidence']}: {ai['reasoning']}")
     cand = _candidates(screened, agreement, ai_grades)
     for cell, rows in sorted(cand.items()):
-        done = sum(r["plot_id"] in owner_grades for r in rows)
+        done = sum(r["plot_id"] in owner_grades and r["plot_id"] not in unblinded for r in rows)
         need = audit_quota(len(rows)) - done
-        for r in sorted((r for r in rows if r["plot_id"] in pending), key=lambda r: audit_order(r["plot_id"])):
+        # Unblinded plots (owner already saw the AI label) can never be blind audit rows.
+        for r in sorted((r for r in rows if r["plot_id"] in pending and r["plot_id"] not in unblinded), key=lambda r: audit_order(r["plot_id"])):
             if need <= 0:
                 break
             add(pending[r["plot_id"]], "audit", "")  # blind: no AI label or reasoning

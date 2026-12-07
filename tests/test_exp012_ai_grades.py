@@ -129,6 +129,25 @@ class AuditSheetTest(unittest.TestCase):
         self.assertEqual(len(A.audit_sheet(sel, screened, {}, {}, grades, limit=5)), 5)
 
 
+class UnblindedTest(unittest.TestCase):
+    """Plots whose AI label the owner already saw (the demonstration) are never blind audit rows."""
+
+    def test_unblinded_plots_skip_the_audit_and_never_count(self):
+        screened = screened_rfi(50)
+        pids = [r["plot_id"] for r in screened]
+        grades = A.validate_ai_grades([ai(p) for p in pids])
+        sel = P.select(screened, {})
+        order = sorted(pids, key=A.audit_order)
+        seen = frozenset(order[:10])  # the first ten audit candidates
+        audit = [r["plot_id"] for r in A.audit_sheet(sel, screened, {}, {}, grades, unblinded=seen) if r["why"] == "audit"]
+        self.assertEqual(len(audit), 30)
+        self.assertFalse(seen & set(audit))
+        # owner grades of unblinded plots do not count toward the gate
+        g = A.gate(screened, {p: owner("rfi") for p in order[:30]}, {}, grades, unblinded=seen)
+        self.assertEqual(g["gbncc/rfi"]["audited"], 20)
+        self.assertFalse(g["gbncc/rfi"]["passes"])
+
+
 class WordingTest(unittest.TestCase):
     def test_qualifier_changes_only_with_ai_adopted_labels(self):
         self.assertEqual(E.qualifiers({}), E.REQUIRED_QUALIFIERS)

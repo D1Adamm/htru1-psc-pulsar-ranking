@@ -19,6 +19,7 @@ authorization (written or verbal, recorded as such) is recorded. Workspace: ``da
     grades FILE                              store a (possibly partly) filled grading sheet (owner grades only)
     ai-grades FILE                           store provisional AI grades with reasoning (Amendment 2)
     ai-report                                AI grades, the owner-audit gate per cell, and rows awaiting review
+    ai-unblinded --plots ID... --reason TEXT plots whose AI label the owner has seen: never blind-audited
     fetch-list                               the final, labelled plot IDs
     fetch [--max N] [--delay S]              fetch listed plots one at a time (rate-limited)
     freeze                                   seal set P, compute gates, write the summary to commit
@@ -161,7 +162,7 @@ def compute(root: Path, catalogue: Path, extra_import: dict | None = None):
     owner = load_stored(root, "grades", P.validate_grades)
     agreement = load_stored(root, "agreement", P.validate_agreement)
     ai = load_stored(root, "ai_grades", A.validate_ai_grades)
-    grades, _ = A.merge(screened, owner, agreement, ai)  # owner grades, plus AI grades adopted under Amendment 2
+    grades, _ = A.merge(screened, owner, agreement, ai, load_unblinded(root))  # owner grades, plus AI grades adopted under Amendment 2
     selected = P.select(screened, grades, agreement)
     return screened, selected, dup, grades, excl
 
@@ -172,7 +173,15 @@ def ai_state(root: Path, catalogue: Path) -> dict:
     owner = load_stored(root, "grades", P.validate_grades)
     agreement = load_stored(root, "agreement", P.validate_agreement)
     ai = load_stored(root, "ai_grades", A.validate_ai_grades)
-    return {"screened": screened, "selected": selected, "owner": owner, "agreement": agreement, "ai": ai, "gate": A.gate(screened, owner, agreement, ai)}
+    unblinded = load_unblinded(root)
+    return {"screened": screened, "selected": selected, "owner": owner, "agreement": agreement, "ai": ai, "unblinded": unblinded,
+            "gate": A.gate(screened, owner, agreement, ai, unblinded)}
+
+
+def load_unblinded(root: Path) -> frozenset:
+    """Plots whose AI label the owner has seen (``ai-unblinded``); excluded from the blind audit."""
+    path = root / "ai_unblinded.csv"
+    return frozenset(r["plot_id"] for r in read_csv(path)) if path.exists() else frozenset()
 
 
 # ----------------------------------------------------------------------------- commands
@@ -296,7 +305,8 @@ def cmd_sheet(args):
     cfg = json.loads((args.root / "config.json").read_text()) if (args.root / "config.json").exists() else {}
     if args.ai_audit:
         st = ai_state(args.root, args.catalogue)
-        sheet = A.audit_sheet(st["selected"], st["screened"], st["owner"], st["agreement"], st["ai"], cfg.get("plot_url_template", ""), args.limit)
+        sheet = A.audit_sheet(st["selected"], st["screened"], st["owner"], st["agreement"], st["ai"], cfg.get("plot_url_template", ""), args.limit,
+                              st["unblinded"])
     else:
         _, selected, _, grades, _ = compute(args.root, args.catalogue)
         sheet = P.grading_sheet(selected, grades, cfg.get("plot_url_template", ""), args.limit)
@@ -340,6 +350,22 @@ def cmd_ai_grades(args):
         dest.unlink()
         raise
     print(f"stored {len(graded)} provisional AI grades as {dest.name} (not labels until the owner-audit gate passes; Amendment 2)")
+
+
+def cmd_ai_unblinded(args):
+    """Record plots whose AI label the owner has seen, so they never enter the blind audit."""
+    ai = load_stored(args.root, "ai_grades", A.validate_ai_grades)
+    missing = [p for p in args.plots if p not in ai]
+    if missing:
+        raise SystemExit(f"no AI grade for {missing}")
+    if len(args.reason.strip()) < 10:
+        raise SystemExit("--reason must say how the owner saw the AI labels")
+    path = args.root / "ai_unblinded.csv"
+    have = load_unblinded(args.root)
+    rows = (read_csv(path) if path.exists() else []) + [{"plot_id": p, "reason": args.reason.strip(), "recorded_on": date.today().isoformat()}
+                                                         for p in args.plots if p not in have]
+    write_csv(path, rows, ["plot_id", "reason", "recorded_on"], mode="w")
+    print(f"{len(rows)} unblinded plots recorded; they are excluded from the blind audit and never count toward the gate")
 
 
 def cmd_ai_report(args):
@@ -573,6 +599,9 @@ def main(argv=None):
     ag2 = sub.add_parser("ai-grades")
     ag2.add_argument("file", type=Path)
     sub.add_parser("ai-report")
+    au = sub.add_parser("ai-unblinded")
+    au.add_argument("--plots", nargs="+", required=True)
+    au.add_argument("--reason", required=True)
     g = sub.add_parser("grades")
     g.add_argument("file", type=Path)
     sub.add_parser("fetch-list")
@@ -590,7 +619,7 @@ def main(argv=None):
     args.root = args.root.resolve()
     args.root.mkdir(parents=True, exist_ok=True)
     {"guide": cmd_guide, "authorize": cmd_authorize, "check": cmd_check, "import": cmd_import, "agreement": cmd_agreement, "config": cmd_config, "status": cmd_status,
-     "sheet": cmd_sheet, "grades": cmd_grades, "ai-grades": cmd_ai_grades, "ai-report": cmd_ai_report, "fetch-list": cmd_fetch_list, "fetch": cmd_fetch, "freeze": cmd_freeze}[args.cmd](args)
+     "sheet": cmd_sheet, "grades": cmd_grades, "ai-grades": cmd_ai_grades, "ai-report": cmd_ai_report, "ai-unblinded": cmd_ai_unblinded, "fetch-list": cmd_fetch_list, "fetch": cmd_fetch, "freeze": cmd_freeze}[args.cmd](args)
 
 
 if __name__ == "__main__":

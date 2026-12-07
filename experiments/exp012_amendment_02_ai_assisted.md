@@ -99,3 +99,18 @@ owner, to check that Claude follows the owner's navigation and grading criteria.
   before grading starts.
 - Changes to the criteria after the demonstration are dated in that file. AI grades
   made under earlier criteria are re-graded or sent for owner review.
+
+### Dated change, 2026-12-07 (after the demonstration, before any blind audit)
+
+- **Demonstration result.** The owner reviewed the 10 demonstration AI grades (7 RFI, 3
+  noise, all AO327) together with the AI labels and reasoning, and agreed with all 10.
+  This is **10/10 non-blind agreement**. It is **not** part of the formal blind audit and
+  is not entered as owner grades.
+- **Change to section 7.** The demonstration plots cannot be audited blind, because the owner
+  has seen their AI labels. They are recorded with `ai-unblinded` (git-ignored
+  `ai_unblinded.csv`). They are never drawn into the blind audit sample, and an owner grade
+  of one never counts toward the gate. Their AI grades stay provisional, like any unaudited
+  AI grade, and can be adopted only if their cell passes the gate.
+- **Why this is not a weakening.** The gate still needs 30 blind audited rows per cell.
+  The only change is that rows the owner has already seen are kept out of the audit.
+

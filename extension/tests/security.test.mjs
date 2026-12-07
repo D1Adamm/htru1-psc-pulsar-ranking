@@ -41,6 +41,9 @@ test("every file the manifest names exists", () => {
 });
 
 test("the only network call is the content script's fetch of the PSC plot URL", () => {
+  // Milestone 5: the panel also reads its own packaged model files, by extension-local URL
+  // only (connect-src 'self'), to check their sha256 before loading them.
+  const runtimeFile = join("src", "sidepanel", "model_runtime.js");
   for (const path of sources) {
     const text = read(path);
     const name = relative(root, path);
@@ -50,6 +53,9 @@ test("the only network call is the content script's fetch of the PSC plot URL", 
       assert.equal(fetches.length, 1, "one fetch call");
       assert.match(text, /url = plotJsonUrl\(id\)/);
       assert.match(text, /fetch\(url,/);
+    } else if (name === runtimeFile) {
+      assert.equal(fetches.length, 1, "one extension-local read");
+      assert.match(text, /fetch\(chrome\.runtime\.getURL\(path\)\)/);
     } else {
       assert.equal(fetches.length, 0, `${name} must not fetch`);
     }
@@ -95,6 +101,18 @@ test("model files match the model card and stacker fixtures", () => {
   const card = JSON.parse(read(join(root, "models", "hybrid_e2", "model_card.json")));
   assert.equal(sha256(join(root, "models", "hybrid_e2", "cnn_e2.onnx")), card.cnn.onnx_sha256);
   assert.match(card.status, /not a probability/);
+});
+
+test("Milestone 5: every model card says the score is not a probability, and holds no candidate data", () => {
+  for (const dir of readdirSync(join(root, "models"))) {
+    const cardPath = join(root, "models", dir, "model_card.json");
+    if (!existsSync(cardPath)) continue;
+    const text = read(cardPath);
+    const card = JSON.parse(text);
+    assert.match(card.status, /not a probability/, dir);
+    assert.doesNotMatch(text, /plot_id|"\d{7,9}"/, `${dir}: no plot IDs`);
+    assert.doesNotMatch(text, /https?:\/\//, `${dir}: no URLs`);
+  }
 });
 
 test("Milestone 4: core modules stay pure (no browser, storage or network APIs)", () => {

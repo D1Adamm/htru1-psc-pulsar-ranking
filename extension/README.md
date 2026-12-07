@@ -1,4 +1,4 @@
-# PSC Candidate Assistant: browser extension (Milestones 1–4)
+# PSC Candidate Assistant: browser extension (Milestones 1–5)
 
 An experimental side panel for Pulsar Search Collaboratory reviewers. On a PSC
 candidate page it fetches that candidate's plot data with your own PSC sign-in,
@@ -7,10 +7,14 @@ typical values from the labelled training data.
 
 It is **decision support only**. It does not grade, hide or reject candidates.
 
-Since Milestone 3 it also shows an **experimental priority score** from the bundled
-`hybrid_E2` model, computed in the browser. Higher means look sooner. The score is
-**not a probability and not a classification**. It sits beside the physical
-indicators and is compared with the model's own held-out examples.
+Since Milestone 3 it also shows an **experimental priority score**, computed in the
+browser. Higher means look sooner. The score is **not a probability and not a
+classification**. It sits beside the physical indicators and is compared with the
+model's own held-out examples.
+
+From Milestone 5 the score comes from `hybrid_area_rownorm_v1`, chosen in EXP-016 from
+existing evidence only (exploratory, not independently validated). The previous model,
+`hybrid_E2`, is kept as a one-line rollback. See [`MILESTONE5.md`](MILESTONE5.md).
 
 For candidates far outside the training data (unknown telescope, or a different
 band such as GBT 820 MHz), the score is **withheld by default**; the physical
@@ -54,6 +58,16 @@ The test suite enforces these guarantees (`tests/security.test.mjs`):
    This installs the pinned `onnxruntime-web` and copies its two files into
    `vendor/ort/`, after checking their sha256. Without this step everything except
    the model score still works, and the panel says why there is no score.
+
+   **Milestone 5:** the deployed model's files are also built locally, from the
+   repository root, with the local PSC cache and the frozen EXP-012 artifacts:
+
+   ```bash
+   python scripts/export_extension_model.py
+   ```
+
+   Without them the panel shows no score and says how to build them. To use the
+   committed rollback model instead, see [`MILESTONE5.md`](MILESTONE5.md#7-rolling-back-to-hybrid_e2).
 1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and choose this `extension/` folder.
@@ -133,13 +147,22 @@ date, then runs the JavaScript suite:
 python -m unittest tests.test_extension
 ```
 
-The JavaScript suite includes the `hybrid_E2` parity tests. Those that need ONNX
-Runtime Web are skipped, with a message, until `npm ci` has run.
+The JavaScript suite includes the parity tests for both models. Those that need ONNX
+Runtime Web are skipped, with a message, until `npm ci` has run. Those that need the
+deployed model's locally built files are skipped, with a message, until
+`python scripts/export_extension_model.py` has run (from the repository root; the files
+are fitted on PSC data and not committed, see [`MILESTONE5.md`](MILESTONE5.md#3-data-use-what-is-committed-and-what-is-built-locally)).
+
+Python-to-browser parity on every local PSC payload (local only; prints aggregates):
+
+```bash
+node tools/parity_real.mjs
+```
 
 Python checks for the model artifacts need `pip install -r requirements-extension.txt`:
 
 ```bash
-python -m unittest tests.test_hybrid_e2
+python -m unittest tests.test_hybrid_e2 tests.test_extension_models
 ```
 
 Performance, before and after a change (synthetic payloads, Node, ONNX Runtime Web):
@@ -148,8 +171,10 @@ Performance, before and after a change (synthetic payloads, Node, ONNX Runtime W
 node --expose-gc tools/bench.mjs --out perf/<name>.json
 ```
 
-`--driver legacy` replays the Milestone 3 controller for comparison; results are in
-`perf/` and [`MILESTONE4.md`](MILESTONE4.md#4-performance-before-and-after).
+`--driver legacy` replays the Milestone 3 controller for comparison. `--model
+deployed|rollback|m4` picks the model (default: deployed). Results are in `perf/`,
+[`MILESTONE4.md`](MILESTONE4.md#4-performance-before-and-after) and
+[`MILESTONE5.md`](MILESTONE5.md#5-inference-performance).
 
 When `src/psc_features.py` or the EXP-010/011 reports change, regenerate:
 
@@ -161,10 +186,15 @@ python scripts/make_extension_fixtures.py
 python scripts/make_extension_reference.py
 ```
 
-When the model artifacts change (`scripts/export_hybrid_e2.py`), regenerate:
+When the model artifacts change (`scripts/export_hybrid_e2.py`,
+`scripts/export_extension_model.py`), regenerate:
 
 ```bash
 python scripts/make_hybrid_e2_fixtures.py
+```
+
+```bash
+python scripts/make_extension_model_fixtures.py
 ```
 
 The fixtures are seeded synthetic arrays (no PSC data), with the features Python
@@ -186,27 +216,34 @@ src/core/                     pure modules, no browser APIs (tested in Node)
   coverage.js                 training-coverage warnings
   indicators.js               plain-language indicators with training typical values
   scorers.js                  scorer interface and registry
-  scorers/hybrid_e2.js        hybrid_E2 scorer (runtime injected; session reuse and recovery)
-  model_config.js             the deployed model: files, artifact hashes, cache key
+  scorers/hybrid_cnn.js       shared hybrid scorer (runtime injected; session reuse and recovery)
+  scorers/hybrid_area_rownorm.js  deployed hybrid_area_rownorm_v1 (Milestone 5)
+  scorers/hybrid_e2.js        hybrid_E2 (rollback from Milestone 5)
+  model_config.js             MODELS, DEPLOYED_MODEL, ROLLBACK_MODEL: files, sha256, cache key
+  model_loader.js             reads model files, checks sha256, creates the scorer
+  integrity.js                sha256 via Web Crypto
   model_manager.js            load once, retry after failures, replace
   service.js                  plot ID -> analysis with bounded LRU caches
   requests.js                 de-duplicated, cancellable requests; timeouts; bounded retries
   lru.js                      bounded in-memory LRU cache
   diagnostics.js              local timing summaries (no plot IDs)
   display.js                  FvP/TvP display grids (PSC orientation, two cycles, masks)
-  preprocess.js               CNN input: PyTorch float32 bilinear resize + min-max
+  preprocess.js               hybrid_E2 CNN input: PyTorch float32 bilinear resize + min-max
+  preprocess_area_rownorm.js  hybrid_area_rownorm_v1 CNN input: robust row norm + area resize
   hybrid.js                   CNN log-odds, survey indicator, stacker arithmetic
   analysis.js                 payload -> facts, features, warnings, indicators, score (two stages)
   reference_v1.json           aggregate training reference (generated)
 src/content/detector.js       content script: detection and the PSC fetch
 src/background/service_worker.js   toolbar button opens the panel; badge count
 src/sidepanel/                panel UI (controller, rendering, canvas plots, model_runtime.js loader)
-models/hybrid_e2/             cnn_e2.onnx, stacker.json, model_card.json (generated, committed)
+models/hybrid_area_rownorm_v1/  model_card.json committed; ONNX, stacker, score reference built locally (git-ignored)
+models/hybrid_e2/             cnn_e2.onnx, stacker.json, model_card.json (generated, committed; rollback)
 vendor/ort/                   ONNX Runtime Web files (generated by npm run vendor; not committed)
 tools/vendor-ort.mjs          copies and hash-checks the runtime files
 tools/bench.mjs               performance benchmark (synthetic data)
+tools/parity_real.mjs         Python-to-browser parity and timing on the local PSC rows (aggregates only)
 tools/preview-server.mjs      localhost preview of the panel without loading the extension
-perf/                         benchmark results (Milestone 3 baseline, Milestone 4)
+perf/                         benchmark results (Milestone 3 baseline, Milestones 4 and 5)
 tests/                        node --test suites and synthetic fixtures
 ```
 
@@ -222,6 +259,10 @@ tests/                        node --test suites and synthetic fixtures
 - **Milestone 4:** bounded caches, request de-duplication, cancellation, timeouts and
   retries, model versioning and recovery, local diagnostics, PSC-style plots. Measured
   before and after; see [`MILESTONE4.md`](MILESTONE4.md). Not yet re-tested live on PSC.
+- **Milestone 5:** `hybrid_area_rownorm_v1` deployed after the exploratory EXP-016
+  selection; `hybrid_E2` kept as rollback; sha256-checked model loading; parity on all
+  2,746 local payloads; see [`MILESTONE5.md`](MILESTONE5.md). Not yet checked live in a
+  browser.
 - **Not done:**
   - live checks in Edge and Brave;
   - a test on new, independent PSC data, which is the only scientific validation of

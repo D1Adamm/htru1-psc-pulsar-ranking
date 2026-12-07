@@ -9,7 +9,6 @@
 // This file wires them to the DOM and to the browser tab.
 
 import reference from "../core/reference_v1.json" with { type: "json" };
-import scoreReference from "../core/score_reference_v1.json" with { type: "json" };
 import { PSC_ORIGIN, isPlotId } from "../core/detect.js";
 import { createDiagnostics } from "../core/diagnostics.js";
 import { createModelManager } from "../core/model_manager.js";
@@ -54,7 +53,8 @@ async function transport(id, { signal }) {
 const requester = createRequester({ transport, retries: RETRIES, onEvent: (e) => diagnostics.record(e) });
 
 function makeService(fetchPlot, { getScorer = () => models.get(), unavailable = () => models.status().error ?? "the model is not loaded" } = {}) {
-  return createAnalysisService({ reference, scoreReference, fetchPlot, getScorer, scorerUnavailableReason: unavailable, diagnostics });
+  // The held-out score reference comes with the loaded model (core/model_loader.js).
+  return createAnalysisService({ reference, scoreReference: null, fetchPlot, getScorer, scorerUnavailableReason: unavailable, diagnostics });
 }
 let service = makeService((id, { signal }) => requester.request(id, { signal }));
 

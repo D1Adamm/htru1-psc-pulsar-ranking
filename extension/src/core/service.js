@@ -33,7 +33,7 @@ export function estimateBytes(prepared) {
 /**
  * @param {object} options
  * @param {object} options.reference          training reference (reference_v1.json)
- * @param {object} [options.scoreReference]   held-out score reference
+ * @param {object} [options.scoreReference]   held-out score reference, used when the scorer carries none
  * @param {(id: string, ctx: {signal?: AbortSignal}) => Promise<object>} options.fetchPlot  raw payload or throws
  * @param {() => Promise<object|null>} options.getScorer  the ready scorer, or null (score unavailable)
  * @param {() => string} [options.scorerUnavailableReason]
@@ -90,7 +90,8 @@ export function createAnalysisService({ reference, scoreReference, fetchPlot, ge
       if (!output.failed) scores.set(key, output);
       else record({ kind: "error", stage: "score", message: output.reason });
     }
-    return presentScore(output, prepared, { scorer, scoreReference });
+    // The scorer carries the held-out reference made with its own artifacts (Milestone 5).
+    return presentScore(output, prepared, { scorer, scoreReference: scorer.scoreReference ?? scoreReference });
   }
 
   return {

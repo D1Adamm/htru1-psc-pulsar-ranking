@@ -121,7 +121,7 @@ test("analysis returns facts, indicators and an honest 'no score' in Milestone 1
   assert.equal(result.indicators.length, 5);
   for (const item of result.indicators) assert.ok(item.typical.length >= 1 && item.help);
   assert.equal(result.score.available, false);
-  assert.match(result.score.reason, /Milestone 3/);
+  assert.match(result.score.reason, /no model scorer is loaded/);
   assert.ok(result.indicators.find((i) => i.id === "dm-curve").caution);
 });
 

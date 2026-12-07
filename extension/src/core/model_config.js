@@ -1,24 +1,68 @@
-// The deployed model, in one place. Replacing the model after scientific validation
-// means: add its scorer module and artifacts, register a factory for it in
-// sidepanel/model_runtime.js, update DEPLOYED_MODEL (tests check the hashes against
-// the files, the model card and the score reference), and regenerate the score
-// reference for the new model. Cache keys include modelKey(), so results computed by
-// a previous model are never shown under a new one.
+// The extension's models, in one place (Milestone 5).
+//
+// DEPLOYED_MODEL is what the panel loads. ROLLBACK_MODEL is the previous deployed model,
+// kept byte-identical and tested on every run, so going back is a one-line change:
+//
+//     export const DEPLOYED_MODEL = ROLLBACK_MODEL;
+//
+// (see MILESTONE5.md, "Rolling back"). Before loading, the panel checks the sha256 of each
+// file below against `artifacts`, so only the exact, parity-tested files can run.
+// Cache keys include modelKey(), so results computed by one model are never shown under
+// another.
+//
+// Replacing the deployed model after a new scientific decision: add its scorer module,
+// export its artifacts with a model card, add an entry here and a factory in
+// sidepanel/model_runtime.js, and point DEPLOYED_MODEL at it (tests check the hashes
+// against the files, the model card and the score reference).
 
-export const DEPLOYED_MODEL = Object.freeze({
-  scorer: "hybrid_E2",
-  sourceRun: "E2_a0_f0_s42",
-  featureVersion: "exp011-v1",
-  files: Object.freeze({
-    onnx: "models/hybrid_e2/cnn_e2.onnx",
-    stacker: "models/hybrid_e2/stacker.json",
-    card: "models/hybrid_e2/model_card.json",
+const freeze = (entry) => Object.freeze({ ...entry, files: Object.freeze(entry.files), artifacts: Object.freeze(entry.artifacts) });
+
+export const MODELS = Object.freeze({
+  // Selected in EXP-016 (experiments/exp016_model_selection.md): exploratory, from existing
+  // evidence only. Fitted on PSC data, so its files are built locally by
+  // scripts/export_extension_model.py and are not committed (DATA_USE.md).
+  hybrid_area_rownorm_v1: freeze({
+    scorer: "hybrid_area_rownorm_v1",
+    sourceRun: "area_rownorm_a0_f0",
+    featureVersion: "exp011-v1",
+    committed: false,
+    build: "python scripts/export_extension_model.py",
+    files: {
+      onnx: "models/hybrid_area_rownorm_v1/cnn_area_rownorm.onnx",
+      stacker: "models/hybrid_area_rownorm_v1/stacker.json",
+      scoreReference: "models/hybrid_area_rownorm_v1/score_reference.json",
+      card: "models/hybrid_area_rownorm_v1/model_card.json",
+    },
+    artifacts: {
+      onnx_sha256: "397f7b5f2645f13c7d1b013e8091eb45d3c8e3c5b8bebd3261d3a9c1746475a4",
+      stacker_sha256: "ad1a2a29ea5a67d71d1f6df46bcc321368ccff30fb9b483060fc32ff9ca41c25",
+      score_reference_sha256: "26d14fed2c6d4aaed1cf935ce7fc6d113d67db7c5f05c6992dcd1dfb290f9de6",
+    },
   }),
-  artifacts: Object.freeze({
-    onnx_sha256: "78b88d0f84d42e2865b6124e37a825d4404e1419764dd686b0acc53de53b7aef",
-    stacker_sha256: "2b8b811066f2cfb6ccc7df8fe7fcb979a967d29e033e3dfdb86c46914377507c",
+  // Deployed in Milestones 3 and 4 (EXP-011 v0 rule). Rollback model from Milestone 5;
+  // committed in Milestone 2, unchanged.
+  hybrid_E2: freeze({
+    scorer: "hybrid_E2",
+    sourceRun: "E2_a0_f0_s42",
+    featureVersion: "exp011-v1",
+    committed: true,
+    build: null,
+    files: {
+      onnx: "models/hybrid_e2/cnn_e2.onnx",
+      stacker: "models/hybrid_e2/stacker.json",
+      scoreReference: "src/core/score_reference_v1.json",
+      card: "models/hybrid_e2/model_card.json",
+    },
+    artifacts: {
+      onnx_sha256: "78b88d0f84d42e2865b6124e37a825d4404e1419764dd686b0acc53de53b7aef",
+      stacker_sha256: "2b8b811066f2cfb6ccc7df8fe7fcb979a967d29e033e3dfdb86c46914377507c",
+      score_reference_sha256: "4fa5277707e968ac330fbb1a68864477d625d2f10cb61d5a8ab1c3d5ee707ce4",
+    },
   }),
 });
+
+export const ROLLBACK_MODEL = MODELS.hybrid_E2;
+export const DEPLOYED_MODEL = MODELS.hybrid_area_rownorm_v1;
 
 /** A cache key that changes whenever the scorer, its version or its artifacts change. */
 export function modelKey(scorer) {

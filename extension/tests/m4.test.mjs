@@ -14,7 +14,8 @@ import { analyzePayload, prepareCandidate } from "../src/core/analysis.js";
 import { createDiagnostics } from "../src/core/diagnostics.js";
 import { heatmapGrid, maskedRows, repeatCycles, sparseAreaWeights } from "../src/core/display.js";
 import { createLru } from "../src/core/lru.js";
-import { DEPLOYED_MODEL, modelKey, referenceMatches } from "../src/core/model_config.js";
+// From Milestone 5, hybrid_E2 is the rollback model; these tests keep pinning its files.
+import { ROLLBACK_MODEL as E2_MODEL, modelKey, referenceMatches } from "../src/core/model_config.js";
 import { createModelManager } from "../src/core/model_manager.js";
 import { LIMITS, validatePayload } from "../src/core/payload.js";
 import { RequestError, classifyReply, createRequester, isAbort } from "../src/core/requests.js";
@@ -33,9 +34,9 @@ const gbt820 = () => {
   p.meta.highfreq = 920;
   return p;
 };
-const artifacts = { ...DEPLOYED_MODEL.artifacts };
+const artifacts = { ...E2_MODEL.artifacts };
 
-/** A stand-in scorer with the deployed identity; counts calls. */
+/** A stand-in scorer with hybrid_E2's identity; counts calls. */
 function fakeScorer({ value = 1.5, version = "t1", fail = false, artifacts: a = artifacts } = {}) {
   const scorer = {
     id: "hybrid_E2",
@@ -478,17 +479,17 @@ test("display: the plots do not touch the analysis arrays or the features", asyn
 
 // --- model versioning -----------------------------------------------------------------------
 
-test("deployed model config matches the files, the model card, the stacker and the score reference", () => {
-  assert.equal(sha256(`../${DEPLOYED_MODEL.files.onnx}`), DEPLOYED_MODEL.artifacts.onnx_sha256);
-  assert.equal(sha256(`../${DEPLOYED_MODEL.files.stacker}`), DEPLOYED_MODEL.artifacts.stacker_sha256);
-  assert.equal(modelCard.cnn.onnx_sha256, DEPLOYED_MODEL.artifacts.onnx_sha256);
-  assert.equal(modelCard.scorer, DEPLOYED_MODEL.scorer);
-  assert.equal(stacker.source_run, DEPLOYED_MODEL.sourceRun);
-  assert.equal(stacker.feature_version, DEPLOYED_MODEL.featureVersion);
-  assert.ok(referenceMatches(scoreReference, { id: DEPLOYED_MODEL.scorer, artifacts: DEPLOYED_MODEL.artifacts }));
-  assert.ok(!referenceMatches(scoreReference, { id: "other", artifacts: DEPLOYED_MODEL.artifacts }));
-  assert.ok(!referenceMatches(scoreReference, { id: DEPLOYED_MODEL.scorer, artifacts: null }));
-  assert.ok(Object.isFrozen(DEPLOYED_MODEL) && Object.isFrozen(DEPLOYED_MODEL.artifacts));
+test("hybrid_E2 (rollback) config matches the files, the model card, the stacker and the score reference", () => {
+  assert.equal(sha256(`../${E2_MODEL.files.onnx}`), E2_MODEL.artifacts.onnx_sha256);
+  assert.equal(sha256(`../${E2_MODEL.files.stacker}`), E2_MODEL.artifacts.stacker_sha256);
+  assert.equal(modelCard.cnn.onnx_sha256, E2_MODEL.artifacts.onnx_sha256);
+  assert.equal(modelCard.scorer, E2_MODEL.scorer);
+  assert.equal(stacker.source_run, E2_MODEL.sourceRun);
+  assert.equal(stacker.feature_version, E2_MODEL.featureVersion);
+  assert.ok(referenceMatches(scoreReference, { id: E2_MODEL.scorer, artifacts: E2_MODEL.artifacts }));
+  assert.ok(!referenceMatches(scoreReference, { id: "other", artifacts: E2_MODEL.artifacts }));
+  assert.ok(!referenceMatches(scoreReference, { id: E2_MODEL.scorer, artifacts: null }));
+  assert.ok(Object.isFrozen(E2_MODEL) && Object.isFrozen(E2_MODEL.artifacts));
 });
 
 // --- security ---------------------------------------------------------------------------------
@@ -644,10 +645,10 @@ try {
   // Not installed: run `npm ci` in extension/. Reported as skipped below.
 }
 
-test("deployed hybrid_E2 through the service matches the Python reference scores", { skip: !ort && "onnxruntime-web not installed (npm ci)" }, async () => {
+test("hybrid_E2 (rollback) through the service matches the Python reference scores", { skip: !ort && "onnxruntime-web not installed (npm ci)" }, async () => {
   ort.env.wasm.numThreads = 1;
   const fixtures = JSON.parse(read("./fixtures/hybrid_e2_v1.json"));
-  const scorer = createHybridE2Scorer({ ort, model: new Uint8Array(read(`../${DEPLOYED_MODEL.files.onnx}`)), stacker, artifacts });
+  const scorer = createHybridE2Scorer({ ort, model: new Uint8Array(read(`../${E2_MODEL.files.onnx}`)), stacker, artifacts });
   for (const c of fixtures.cases.filter((x) => x.available && payloads[x.name])) {
     // computeWithheld: the fixtures include out-of-band synthetic cases; parity is about the number.
     const { service } = serviceWith({ scorer, payloadFor: () => structuredClone(payloads[c.name]) });

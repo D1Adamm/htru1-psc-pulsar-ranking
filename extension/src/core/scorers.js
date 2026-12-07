@@ -7,8 +7,9 @@
 //       { available: false, reason: string }
 //     | { available: true, value: number, kind: "priority-score", label: string, notes: string[], details?: object }
 //
-// hybrid_E2 (scorers/hybrid_e2.js) is created by sidepanel/model_runtime.js (from core/model_config.js) and
-// used automatically from Milestone 3, under the coverage policy in analysis.js.
+// The deployed hybrid (core/model_config.js: hybrid_area_rownorm_v1 from Milestone 5, with
+// hybrid_E2 as the rollback) is created by core/model_loader.js and used automatically,
+// under the coverage policy in analysis.js.
 // `indicatorsOnly` remains the fallback when no model is loaded. Scores must stay
 // labelled as experimental priority scores, never probabilities.
 
@@ -20,7 +21,7 @@ export const indicatorsOnly = {
   async score() {
     return {
       available: false,
-      reason: "No model score is shown yet. The hybrid_E2 scorer (CNN + physical features, chosen in EXP-011) is bundled and tested; showing its score to reviewers comes in Milestone 3.",
+      reason: "No model score: no model scorer is loaded.",
     };
   },
 };

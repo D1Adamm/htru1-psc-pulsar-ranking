@@ -1,0 +1,71 @@
+{
+  "tool": "extension/tools/parity_real.mjs",
+  "runtime": {
+    "node": "v26.4.0",
+    "onnxruntime_web": "1.31.1",
+    "threads": 1,
+    "backend": "wasm"
+  },
+  "model": "hybrid_area_rownorm_v1",
+  "rollback": "hybrid_E2",
+  "rows": 2746,
+  "parity_vs_python": {
+    "score_max_abs": 0.000002361293268471343,
+    "cnn_logit_max_abs": 0.0001220703125,
+    "cnn_logit_max_relative": 0.000007450580596923828,
+    "max_rank_displacement": 0
+  },
+  "session_load_ms": {
+    "deployed": 194.092375,
+    "rollback": 2.3388339999999914
+  },
+  "ms_per_candidate": {
+    "features": {
+      "median": 0.5654589999999189,
+      "p95": 2.0504999999993743,
+      "max": 6.433375000000524,
+      "n": 2746
+    },
+    "deployed": {
+      "preprocess": {
+        "median": 1.4439170000005106,
+        "p95": 8.024250000000393,
+        "max": 29.2132500000007,
+        "n": 2746
+      },
+      "inference": {
+        "median": 0.1877919999999449,
+        "p95": 0.35695799999984956,
+        "max": 14.560124999999971,
+        "n": 2746
+      },
+      "total": {
+        "median": 1.6492920000000595,
+        "p95": 8.324416999999812,
+        "max": 33.484582999999475,
+        "n": 2746
+      }
+    },
+    "rollback": {
+      "preprocess": {
+        "median": 0.2948340000002645,
+        "p95": 1.3314169999994192,
+        "max": 10.488666000001103,
+        "n": 2746
+      },
+      "inference": {
+        "median": 0.18166700000028868,
+        "p95": 0.28833400000075926,
+        "max": 4.509459000000788,
+        "n": 2746
+      },
+      "total": {
+        "median": 0.48641700000007404,
+        "p95": 1.582999999999629,
+        "max": 11.923166999999012,
+        "n": 2746
+      }
+    }
+  },
+  "machine_note": "Node on the development machine; the browser side panel runs the same wasm backend. Indicative only."
+}

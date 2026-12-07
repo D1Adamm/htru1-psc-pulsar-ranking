@@ -121,7 +121,7 @@ function technicalDetails(result) {
   const ms = (v) => (Number.isFinite(v) ? `${v.toFixed(1)} ms` : "—");
   const cache = result.cache ?? {};
   const rows = [
-    ["Model", d?.version ?? "—"],
+    ["Model", d?.version ? `${d.model ?? ""} ${d.version}`.trim() : "—"],
     ["Model load (once per panel)", ms(result.model?.loadMs ?? t.sessionLoadMs)],
     ["Plot data", cache.candidate === "hit" ? "reused from this panel's memory" : `fetched in ${ms(result.timing?.fetchMs)}`],
     ["Features and indicators", cache.candidate === "hit" ? "reused" : ms(result.timing?.prepareMs)],

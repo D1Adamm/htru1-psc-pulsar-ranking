@@ -1,8 +1,9 @@
-// Put a hybrid_E2 score next to the deployed model's own held-out examples.
+// Put a model score next to that model's own held-out examples.
 //
-// The reference (score_reference_v1.json, made by scripts/make_score_reference.py)
-// holds one value per held-out source, RFI night or noise observation from the fold
-// this exact model pair never saw. Sentences are given only where a class has
+// The reference (hybrid_E2: src/core/score_reference_v1.json, made by
+// scripts/make_score_reference.py; hybrid_area_rownorm_v1: its local score_reference.json,
+// made by scripts/export_extension_model.py) holds one value per held-out source, RFI night
+// or noise observation from the fold this exact model pair never saw. Sentences are given only where a class has
 // enough units; there are no percentiles and no probabilities.
 
 const CLASS_LABELS = { known_pulsar: "known-pulsar sources", rfi: "RFI nights", noise: "noise observations" };

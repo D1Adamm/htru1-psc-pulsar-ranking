@@ -1,11 +1,14 @@
 // Local performance benchmark for the panel's analysis path (Node, synthetic data only).
 //
-//   node --expose-gc tools/bench.mjs [--out perf/<name>.json] [--driver legacy|service]
+//   node --expose-gc tools/bench.mjs [--out perf/<name>.json] [--driver legacy|service] [--model deployed|rollback|m4]
 //
 // Drivers:
 //   legacy   replicates the Milestone 3 side-panel controller (sidepanel.js at 3521351):
 //            unbounded Maps of raw payloads and analyses, analyzePayload per new key.
 //   service  the Milestone 4 analysis service (src/core/service.js), when present.
+// Models (Milestone 5): `deployed` (default) and `rollback` load DEPLOYED_MODEL / ROLLBACK_MODEL
+// through the hash-checking loader, as the panel does; `m4` reproduces the Milestone 4 setup
+// (hybrid_E2 created directly from its files).
 // Payloads are seeded synthetic arrays in PSC's shapes. No PSC data, no network.
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -110,9 +113,18 @@ async function serviceDriver(transport, scorer) {
 // --- run ------------------------------------------------------------------------------
 const ort = await import("onnxruntime-web");
 ort.env.wasm.numThreads = 1;
-const onnx = readFileSync(join(root, "models/hybrid_e2/cnn_e2.onnx"));
+const modelChoice = args.model ?? "deployed";
 const t0 = now();
-const scorer = createHybridE2Scorer({ ort, model: onnx, stacker });
+let scorer;
+if (modelChoice === "m4") {
+  scorer = createHybridE2Scorer({ ort, model: readFileSync(join(root, "models/hybrid_e2/cnn_e2.onnx")), stacker });
+} else {
+  const { DEPLOYED_MODEL, ROLLBACK_MODEL } = await import(join(root, "src/core/model_config.js"));
+  const { loadModel } = await import(join(root, "src/core/model_loader.js"));
+  const config = { deployed: DEPLOYED_MODEL, rollback: ROLLBACK_MODEL }[modelChoice];
+  if (!config) throw new Error(`--model must be deployed, rollback or m4, not ${modelChoice}`);
+  scorer = await loadModel(config, { ort, readFile: async (p) => new Uint8Array(readFileSync(join(root, p))) });
+}
 await scorer.warmup();
 const modelLoadMs = now() - t0;
 registerScorer(scorer);
@@ -124,9 +136,9 @@ const transport = async (id) => {
   // A fresh object each call, as message passing delivers a structured clone.
   return syntheticPayload(shape, Number(seed));
 };
-const makeDriver = () => (driverName === "legacy" ? legacyDriver(transport, HYBRID_E2_ID) : serviceDriver(transport, scorer));
+const makeDriver = () => (driverName === "legacy" ? legacyDriver(transport, scorer.id) : serviceDriver(transport, scorer));
 
-const results = { driver: driverName, node: process.version, date: new Date().toISOString().slice(0, 10), model_load_ms: +modelLoadMs.toFixed(1), shapes: {} };
+const results = { driver: driverName, model: scorer.id, model_option: modelChoice, node: process.version, date: new Date().toISOString().slice(0, 10), model_load_ms: +modelLoadMs.toFixed(1), shapes: {} };
 
 // Warm the JIT so the first shape is not penalized.
 {

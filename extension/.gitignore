@@ -4,3 +4,9 @@ vendor/
 
 # The shipped model is committed (the repository-wide .gitignore excludes *.onnx).
 !models/hybrid_e2/cnn_e2.onnx
+
+# Milestone 5: the deployed hybrid_area_rownorm_v1 is fitted on PSC data, so its files
+# are built locally by scripts/export_extension_model.py and not committed (DATA_USE.md).
+# Only its model card (provenance, hashes, aggregate parity) is committed.
+models/hybrid_area_rownorm_v1/*
+!models/hybrid_area_rownorm_v1/model_card.json

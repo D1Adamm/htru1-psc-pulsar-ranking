@@ -1,0 +1,84 @@
+{
+  "scorer": "hybrid_area_rownorm_v1",
+  "status": "Experimental decision support. Score is an uncalibrated priority score (pulsar log-odds), not a probability.",
+  "selection": "EXP-016 (experiments/exp016_model_selection.md): exploratory selection among the four frozen EXP-012 candidates from existing EXP-013 to EXP-015 evidence only. Not independently validated: EXP-012 could not collect new data. Replaces hybrid_E2, which is kept as the rollback model.",
+  "frozen_candidate": {
+    "name": "hybrid_area_rownorm_v1",
+    "instance": "a0_f0",
+    "manifest_sha256": "506dae572d2e0159faf6102fccce1ec2cefb453265f9fd8dfcf7b80a462519f4",
+    "files_sha256": {
+      "cnn.pt": "0cacaf248d3cbf36e531657a6edca2c24d5d1008a70b855a13cbacdf3b99b761",
+      "config.json": "d1542736c76271fa6cf339ca2d5f1e0649604c72e5c681cb01760d3e03f38dc8",
+      "stacker.json": "41b57fa46de4b7ac2627f109c8b681841c87d2d08b3cafc4361c501a8f59c108"
+    }
+  },
+  "cnn": {
+    "architecture": "baseline (src/exp015/models.py), EXP-015 config area_rownorm, no augmentation",
+    "source_checkpoint": "outputs/exp015/runs/area_rownorm_a0_f0/best.pt",
+    "source_checkpoint_sha256": "0cacaf248d3cbf36e531657a6edca2c24d5d1008a70b855a13cbacdf3b99b761",
+    "training": {
+      "best_epoch": 35,
+      "best_val_accuracy": 0.935606062412262,
+      "commit": "2a1e5aca023845d1624f6d5c4aab74382b709a42",
+      "parameters": 267603,
+      "seed": 42,
+      "threads": 4,
+      "torch": "2.13.0"
+    },
+    "parameters": 267603,
+    "input": "per array (FvP, TvP): robust per-row normalization (x - median) / (1.4826 MAD), std fallback, blank rows set to z = 0, clipped to [-4, 12] and mapped to [0, 1]; then exact area resampling to 32x32; no min-max; float32, shape (1, 2, 32, 32), channel 0 = FvP (src/exp015/preprocess.py, spec area32_rownorm)",
+    "output": "logits over [known_pulsar, rfi, noise]",
+    "onnx_file": "cnn_area_rownorm.onnx",
+    "onnx_opset": 17,
+    "onnx_sha256": "397f7b5f2645f13c7d1b013e8091eb45d3c8e3c5b8bebd3261d3a9c1746475a4",
+    "onnx_bytes": 1072513
+  },
+  "stacker": {
+    "file": "stacker.json",
+    "sha256": "ad1a2a29ea5a67d71d1f6df46bcc321368ccff30fb9b483060fc32ff9ca41c25",
+    "fit_on": "validation fold 1 of assignment 0, label-uncertain rows excluded, unit-balanced class weights",
+    "fit_rows": 528,
+    "features": [
+      "cnn_pulsar_log_odds",
+      "duty_native",
+      "duty_area32",
+      "profile_snr",
+      "fvp_coherence",
+      "fvp_coverage",
+      "tvp_coherence",
+      "tvp_persistence",
+      "survey_gbncc"
+    ]
+  },
+  "score_reference": {
+    "file": "score_reference.json",
+    "sha256": "26d14fed2c6d4aaed1cf935ce7fc6d113d67db7c5f05c6992dcd1dfb290f9de6",
+    "held_out_rows": 521
+  },
+  "held_out_boundaries": "Folds 2-4 trained the CNN; fold 1 chose its epoch and fit the stacker; fold 0 is the pair's untouched test fold (assignment 0 of data/psc/folds/folds_v1.json), the same fold as hybrid_E2's.",
+  "local_only": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data and are not committed (DATA_USE.md). Rebuild them with scripts/export_extension_model.py; the extension checks their sha256 before loading.",
+  "data_sha256": {
+    "manifest": "273379bd6d3cc02bd4feb7cb8256dab965201eae0c30b6ca5be4d7b4fc0ad93f",
+    "identity": "e225cc6459762c9dd18460b95a2be05c8dbadc5a4389cab565b28efe4363bc1d",
+    "folds": "ef4681d2ae99c51cf3b17bfab4a7d794d9bc248fe41753f00b789ed1ee045890"
+  },
+  "parity": {
+    "P1_stacker_copy_and_json_math_vs_frozen_max_abs": 7.105427357601002e-15,
+    "P2_onnx_vs_pytorch_logits_max_abs": 9.1552734375e-05,
+    "P2_onnx_vs_pytorch_logits_max_relative": 1.4692544937133789e-05,
+    "P2_max_abs_logit": 322.5066223144531,
+    "P2_rows": 2746,
+    "P3_exported_path_vs_frozen_score_max_abs": 1.0144076180162998e-05,
+    "P3_rows": 2746,
+    "P4_held_out_vs_exp015_test_scores_max_abs": 1.0131012068370637e-05,
+    "P4_rows": 521
+  },
+  "versions": {
+    "python": "3.13.14",
+    "torch": "2.13.0",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.31.1",
+    "sklearn": "1.9.0",
+    "numpy": "2.5.1"
+  }
+}

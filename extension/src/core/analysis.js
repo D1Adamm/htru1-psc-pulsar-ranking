@@ -87,5 +87,5 @@ export async function analyzePayload(raw, reference, { scorerId, scoreReference,
     output = { available: false, reason: `The model could not score this candidate: ${error.message}` };
   }
   output ??= await runScorer(scorer, prepared);
-  return { ...prepared, score: presentScore(output, prepared, { scorer, scoreReference }) };
+  return { ...prepared, score: presentScore(output, prepared, { scorer, scoreReference: scorer?.scoreReference ?? scoreReference }) };
 }

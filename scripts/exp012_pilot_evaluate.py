@@ -232,7 +232,7 @@ def evaluate(records, items, summary, scorer, n_boot=E.N_BOOT, seed=E.SEED) -> t
 
 def render(report: dict) -> str:
     L = [f"# EXP-012P pilot evaluation: {report['p1']['overall']}", "",
-         "Pilot scale; " + "; ".join(E.REQUIRED_QUALIFIERS) + ". Scores are uncalibrated priority scores, not probabilities.",
+         "Pilot scale; " + "; ".join(report.get("qualifiers") or E.REQUIRED_QUALIFIERS) + ". Scores are uncalibrated priority scores, not probabilities.",
          "Every result other than P1 is **preliminary**.", "", "## Counts", "", "| Survey | Role | Sources | RFI nights | Noise nights | Rows | Uncertain rows |", "|---|---|---|---|---|---|---|"]
     for s in E.SURVEYS:
         c = report["counts"][s]
@@ -240,6 +240,8 @@ def render(report: dict) -> str:
     la = report.get("label_agreement") or {}
     L += ["", "**Label agreement (from the freeze summary):** owner-graded outcomes " + json.dumps(la.get("owner_graded_outcomes") or {}, sort_keys=True)
           + "; audit " + json.dumps(la.get("audit") or {}, sort_keys=True) + "."]
+    if la.get("label_sources"):
+        L += ["", "**Label sources (Amendment 2):** " + json.dumps(la["label_sources"], sort_keys=True) + "; AI owner-audit gate " + json.dumps(la.get("ai_gate") or {}, sort_keys=True) + "."]
     L += ["", "## P1: usefulness (T > 0.85, pulsar vs RFI, one-sided α = 0.025, both surveys, fixed sequence)", "", "| Model | Tested | AO327 T (lower 97.5%) | GBNCC T (lower 97.5%) | Passes both |", "|---|---|---|---|---|"]
     for e in report["p1"]["sequence"]:
         cell = lambda s: f"{e['surveys'][s]['T']:.3f} ({e['surveys'][s]['lower_97_5']:.3f})" if e["tested"] and "T" in e["surveys"][s] else "—"  # noqa: E731
@@ -308,9 +310,9 @@ def main(argv=None, scorer=None, committed=None):
         "experiment": "EXP-012P (Amendment 1)", "evaluated_on": date.today().isoformat(), "code": state,
         "data_manifest_sha256": sha256(args.root.resolve() / "sealed" / "manifest.json"), "freeze_summary_sha256": sha256(args.summary),
         "authorization": summary.get("authorization"), "matched_subsample_primary": summary.get("matched_subsample_primary"),
-        "counts": E.report_counts(records), "label_agreement": {k: summary.get(k) for k in ("label_routes", "owner_graded_outcomes", "audit")}, "n_boot": args.n_boot, "seed": E.SEED, "instance": getattr(scorer, "instance", "injected"),
+        "counts": E.report_counts(records), "label_agreement": {k: summary.get(k) for k in ("label_routes", "owner_graded_outcomes", "audit", "label_sources", "ai_gate")}, "n_boot": args.n_boot, "seed": E.SEED, "instance": getattr(scorer, "instance", "injected"),
         "prespecified": args.n_boot == E.N_BOOT and not state["uncommitted"],
-        "score_note": "Uncalibrated priority scores; not probabilities.", "qualifiers": list(E.REQUIRED_QUALIFIERS),
+        "score_note": "Uncalibrated priority scores; not probabilities.", "qualifiers": list(E.qualifiers(summary)),
     })
     report = strict_json(report)
     text = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"

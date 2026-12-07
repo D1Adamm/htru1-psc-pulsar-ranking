@@ -49,6 +49,14 @@ WORDING = {
     "none": "Preliminary: T = {ao327} in AO327 and {gbncc} in GBNCC; cross-survey usefulness was not established.",
 }
 REQUIRED_QUALIFIERS = ("crowd plus single-reviewer labels", "not the full EXP-012 protocol")
+AI_QUALIFIER = "crowd plus AI-assisted, owner-audited labels"  # Amendment 2, section 6
+
+
+def qualifiers(summary: dict | None) -> tuple[str, ...]:
+    """Required qualifiers; Amendment 2 replaces the label qualifier when any final label was AI-adopted."""
+    if (summary or {}).get("label_sources", {}).get("ai_adopted", 0) > 0:
+        return (AI_QUALIFIER,) + REQUIRED_QUALIFIERS[1:]
+    return REQUIRED_QUALIFIERS
 
 
 # ----------------------------------------------------------------------------- populations

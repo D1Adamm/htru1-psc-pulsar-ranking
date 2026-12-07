@@ -15,8 +15,10 @@ authorization (written or verbal, recorded as such) is recorded. Workspace: ``da
     agreement FILE                           store recorded PSC grade breakdowns (plot_id, agreeing, total)
     config --plot-url-template URL           e.g. a PSC candidate page address containing {plot_id}
     status [--rows]                          eligibility, selection, class counts, duplicates, progress
-    sheet [--limit N]                        blind grading sheet for selected rows that need a grade
-    grades FILE                              store a (possibly partly) filled grading sheet
+    sheet [--limit N] [--ai-audit]           blind grading sheet; --ai-audit: AI grades to review, then the blind audit sample
+    grades FILE                              store a (possibly partly) filled grading sheet (owner grades only)
+    ai-grades FILE                           store provisional AI grades with reasoning (Amendment 2)
+    ai-report                                AI grades, the owner-audit gate per cell, and rows awaiting review
     fetch-list                               the final, labelled plot IDs
     fetch [--max N] [--delay S]              fetch listed plots one at a time (rate-limited)
     freeze                                   seal set P, compute gates, write the summary to commit
@@ -44,6 +46,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from src.exp012 import ai_grades as A  # noqa: E402
 from src.exp012 import collection as C  # noqa: E402
 from src.exp012 import pilot as P  # noqa: E402
 
@@ -52,6 +55,7 @@ IDENTITY = REPO_ROOT / "data" / "psc" / "identity" / "source_identity_v1.csv"
 CATALOGUE = REPO_ROOT / "data" / "raw" / "atnf" / "psrcat_v2.9.0.db"
 CATALOGUE_SHA256 = "bac32471fef3e60cfd734f1db85503a9bd0a565018cb98edff54475f87eb642f"
 AMENDMENT = REPO_ROOT / "experiments" / "exp012_amendment_01_pilot.md"
+AMENDMENT_2 = REPO_ROOT / "experiments" / "exp012_amendment_02_ai_assisted.md"
 SUMMARY_DIR = REPO_ROOT / "outputs" / "exp012" / "pilot_freeze"
 CONFIRMATORY_MIN = {"sources": 30, "rfi_nights": 30}  # Amendment 1, section 5
 FETCH_DELAY_S, FETCH_MAX = 3.0, 50
@@ -154,10 +158,21 @@ def compute(root: Path, catalogue: Path, extra_import: dict | None = None):
     rows, dup = P.replay(imports)
     excl = exclusions()
     screened = P.screen_rows(rows, excl, matches([P.to_candidate(r) for r in rows], catalogue)) if rows else []
-    grades = load_stored(root, "grades", P.validate_grades)
+    owner = load_stored(root, "grades", P.validate_grades)
     agreement = load_stored(root, "agreement", P.validate_agreement)
+    ai = load_stored(root, "ai_grades", A.validate_ai_grades)
+    grades, _ = A.merge(screened, owner, agreement, ai)  # owner grades, plus AI grades adopted under Amendment 2
     selected = P.select(screened, grades, agreement)
     return screened, selected, dup, grades, excl
+
+
+def ai_state(root: Path, catalogue: Path) -> dict:
+    """Owner grades, AI grades and the Amendment 2 gate, for status, sheets and reports."""
+    screened, selected, _, _, _ = compute(root, catalogue)
+    owner = load_stored(root, "grades", P.validate_grades)
+    agreement = load_stored(root, "agreement", P.validate_agreement)
+    ai = load_stored(root, "ai_grades", A.validate_ai_grades)
+    return {"screened": screened, "selected": selected, "owner": owner, "agreement": agreement, "ai": ai, "gate": A.gate(screened, owner, agreement, ai)}
 
 
 # ----------------------------------------------------------------------------- commands
@@ -247,6 +262,10 @@ def cmd_status(args):
     s["exclusions_sha256"] = C.exclusions_sha256(excl)
     s["authorization"] = {k: P.authorization_allows(authorization(args.root), k) for k in P.AUTH_SCOPES}
     s["authorization_kind"] = (authorization(args.root) or {}).get("kind", "none")
+    st = ai_state(args.root, args.catalogue)
+    s["ai_gate"] = st["gate"]
+    s["ai_grades"] = len(st["ai"])
+    s["label_sources"] = dict(collections.Counter(r["label_source"] for r in selected if r["selected"] and r["status"] == "final"))
     (args.root / "status.json").write_text(json.dumps(s, indent=2, sort_keys=True) + "\n")
     if args.rows:
         fields = ["plot_id", "survey", "tab", "import_index", "night", "period_ms", "dm", "psc_count", "match_class", "jname", "eligible", "reason", "selected", "route", "status"]
@@ -264,15 +283,23 @@ def render(s: dict) -> str:
         L.append(f"{k:22} {v['imported_rows']:>8} {v['eligible_rows']:>8} {v['eligible_units']:>8} {v['selected_units']:>8} {v['final_units']:>6} {v['target_units']:>6} {v['pending_grades']:>8}")
     L += ["", "Audit of accepted crowd labels: " + "; ".join(f"{k} {v['disagreements_or_uncertain']}/{v['graded']}" for k, v in s["audit"].items())]
     L.append(f"To grade: {s['pending_grades']} rows (about {s['pending_minutes']} min). Final rows: {s['final_rows']} of at most {s['max_rows']}. Targets met: {'yes' if s['targets_met'] else 'no'}.")
+    if s.get("ai_grades"):
+        L.append(f"AI grades: {s['ai_grades']}. Owner-audit gate: " + ("; ".join(f"{k} {v['audited']}/{v['audit_quota']} audited, {v['disagreements']} disagree, {'passes' if v['passes'] else 'not yet'}" for k, v in s["ai_gate"].items()) or "no cell has gradeable AI rows yet"))
+    if s.get("label_sources"):
+        L.append("Final label sources: " + ", ".join(f"{k} {v}" for k, v in sorted(s["label_sources"].items())))
     if "authorization" in s:
         L.append(f"Authorization recorded ({s.get('authorization_kind', 'none')}): " + ", ".join(f"{k} {'yes' if v else 'no'}" for k, v in s["authorization"].items()))
     return "\n".join(L)
 
 
 def cmd_sheet(args):
-    _, selected, _, grades, _ = compute(args.root, args.catalogue)
     cfg = json.loads((args.root / "config.json").read_text()) if (args.root / "config.json").exists() else {}
-    sheet = P.grading_sheet(selected, grades, cfg.get("plot_url_template", ""), args.limit)
+    if args.ai_audit:
+        st = ai_state(args.root, args.catalogue)
+        sheet = A.audit_sheet(st["selected"], st["screened"], st["owner"], st["agreement"], st["ai"], cfg.get("plot_url_template", ""), args.limit)
+    else:
+        _, selected, _, grades, _ = compute(args.root, args.catalogue)
+        sheet = P.grading_sheet(selected, grades, cfg.get("plot_url_template", ""), args.limit)
     if not sheet:
         print("nothing to grade")
         return
@@ -297,6 +324,40 @@ def cmd_grades(args):
         dest.unlink()
         raise
     print(f"stored {len(graded)} grades as {dest.name}")
+
+
+def cmd_ai_grades(args):
+    graded = A.validate_ai_grades(read_csv(args.file))
+    if not graded:
+        raise SystemExit("no AI grades in the file")
+    n = len(list((args.root / "ai_grades").glob("*.csv"))) + 1 if (args.root / "ai_grades").exists() else 1
+    dest = args.root / "ai_grades" / f"ai_grades_{n:03d}.csv"
+    store_immutable(args.file, dest)
+    try:
+        load_stored(args.root, "ai_grades", A.validate_ai_grades)
+    except (SystemExit, ValueError):
+        dest.chmod(0o644)
+        dest.unlink()
+        raise
+    print(f"stored {len(graded)} provisional AI grades as {dest.name} (not labels until the owner-audit gate passes; Amendment 2)")
+
+
+def cmd_ai_report(args):
+    st = ai_state(args.root, args.catalogue)
+    by_id = {r["plot_id"]: r for r in st["selected"]}
+    print(f"AI grades: {len(st['ai'])}  " + ", ".join(f"{k} {v}" for k, v in sorted(collections.Counter(g['label'] for g in st['ai'].values()).items())))
+    for cell, g in st["gate"].items():
+        print(f"  gate {cell}: {g['audited']}/{g['audit_quota']} audited of {g['ai_rows']}, {g['disagreements']} disagree, upper95 {g['upper95'] if g['upper95'] is None else round(g['upper95'], 3)}, {'PASSES' if g['passes'] else 'not adopted yet'}")
+    review = [(pid, g) for pid, g in st["ai"].items() if pid in by_id and A.needs_review(by_id[pid], g) and pid not in st["owner"]]
+    print(f"Awaiting owner review: {len(review)}")
+    for pid, g in sorted(review):
+        r = by_id[pid]
+        print(f"  {pid} {r['survey']} tab={r['tab_class']} ai={g['label']} ({g['confidence']}, flag {g['flag']}): {g['reasoning']}")
+    disagree = [(pid, g) for pid, g in st["ai"].items() if pid in st["owner"] and st["owner"][pid]["label"] != g["label"]]
+    if disagree:
+        print(f"Owner disagreed with the AI on {len(disagree)}:")
+        for pid, g in sorted(disagree):
+            print(f"  {pid}: ai={g['label']} owner={st['owner'][pid]['label']} | {g['reasoning']}")
 
 
 def final_rows(root: Path, catalogue: Path) -> tuple[list[dict], dict]:
@@ -405,8 +466,8 @@ def pilot_gates(recs: list[dict], desc: dict) -> dict:
 
 def cmd_freeze(args):
     require(args.root, "plot_fetch")
-    if not args.skip_commit_check and not _git_clean([args.amendment, Path(P.__file__), Path(C.__file__), Path(__file__)]):
-        raise SystemExit("Amendment 1 or the pilot code is not committed")
+    if not args.skip_commit_check and not _git_clean([args.amendment, AMENDMENT_2, Path(P.__file__), Path(A.__file__), Path(C.__file__), Path(__file__)]):
+        raise SystemExit("Amendment 1, Amendment 2 or the pilot code is not committed")
     sealed = args.root / "sealed"
     if sealed.exists():
         raise SystemExit(f"refusing to overwrite {sealed}")
@@ -429,7 +490,7 @@ def cmd_freeze(args):
         recs.append({"plot_id": r["plot_id"], "survey": r["survey"], "category": r["label"], "source_id": r["jname"] if r["label"] == "known_pulsar" else None,
                      "night": int(r["night"]), "obs": f"{r['survey']}:{int(r['night'])}", "label_uncertain": bool(r["label_uncertain"]), "route": r["route"],
                      "stratum": list(C.stratum_of(desc[r["plot_id"]])), "period_ms": r["period_ms"], "dm": r["dm"], "chi2": r.get("chi2", ""),
-                     "psc_count": r["psc_count"], "match_class": r["match_class"]})
+                     "psc_count": r["psc_count"], "match_class": r["match_class"], "label_source": r.get("label_source", "")})
     certain = [r for r in recs if not r["label_uncertain"]]
     gates = pilot_gates(certain, desc)
     matched = not all(g["computable"] and g["G2"]["passes"] and g["G3"] for g in gates.values())
@@ -471,6 +532,8 @@ def cmd_freeze(args):
                "counts": counts, "survey_roles": roles, "gates": gates, "matched_subsample_primary": matched,
                "label_routes": {f"{a}/{b}": v for (a, b), v in sorted(selected_status.items())},
                "owner_graded_outcomes": {f"{a}/{b}": v for (a, b), v in sorted(owner.items())}, "audit": status["audit"],
+               "label_sources": dict(collections.Counter(r["label_source"] for r in recs if not r["label_uncertain"])),
+               "ai_gate": ai_state(args.root, args.catalogue)["gate"], "amendment_2_sha256": sha256(AMENDMENT_2),
                "reporting_rule": "validated (pilot) only if P1 passes in both surveys; otherwise preliminary (Amendment 1, section 9)",
                "authorization": {k: auth.get(k) for k in ("kind", "date", "recorded_on", "listing_imports", "plot_fetch")}}
     args.summary_dir.mkdir(parents=True, exist_ok=True)
@@ -506,6 +569,10 @@ def main(argv=None):
     st.add_argument("--rows", action="store_true", help="also write rows.csv with every row's status")
     sh = sub.add_parser("sheet")
     sh.add_argument("--limit", type=int, default=None)
+    sh.add_argument("--ai-audit", action="store_true", help="AI grades needing review, then the blind audit sample (Amendment 2)")
+    ag2 = sub.add_parser("ai-grades")
+    ag2.add_argument("file", type=Path)
+    sub.add_parser("ai-report")
     g = sub.add_parser("grades")
     g.add_argument("file", type=Path)
     sub.add_parser("fetch-list")
@@ -523,7 +590,7 @@ def main(argv=None):
     args.root = args.root.resolve()
     args.root.mkdir(parents=True, exist_ok=True)
     {"guide": cmd_guide, "authorize": cmd_authorize, "check": cmd_check, "import": cmd_import, "agreement": cmd_agreement, "config": cmd_config, "status": cmd_status,
-     "sheet": cmd_sheet, "grades": cmd_grades, "fetch-list": cmd_fetch_list, "fetch": cmd_fetch, "freeze": cmd_freeze}[args.cmd](args)
+     "sheet": cmd_sheet, "grades": cmd_grades, "ai-grades": cmd_ai_grades, "ai-report": cmd_ai_report, "fetch-list": cmd_fetch_list, "fetch": cmd_fetch, "freeze": cmd_freeze}[args.cmd](args)
 
 
 if __name__ == "__main__":

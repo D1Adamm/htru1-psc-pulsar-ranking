@@ -1,8 +1,13 @@
 # EXP-012P pilot: how to collect, check and grade candidates
 
-> **On hold since 2026-12-02.** The owner paused collection before any candidate was
-> collected. These steps, the tracker, the recorded verbal authorization and the evaluation
-> script are kept unchanged; resume by starting at "Before you start".
+> **Resumed 2026-12-07 with AI-assisted review (Amendment 2,
+> `experiments/exp012_amendment_02_ai_assisted.md`).** Claude navigates PSC in the owner's
+> signed-in browser, imports listings with this tracker, and records **provisional** AI
+> grades with `ai-grades`. The owner grades only what `sheet --ai-audit` lists: AI grades
+> flagged for review (with Claude's note) and a blind audit sample. AI grades count only in
+> a survey × class cell whose audit passes the gate; `ai-report` shows where things stand.
+> Grading criteria: `experiments/exp012_grading_criteria.md`. The manual steps below
+> still work unchanged.
 
 These steps follow Amendment 1 (`experiments/exp012_amendment_01_pilot.md`, including the
 access record in section 15).

@@ -205,7 +205,10 @@ def select(screened: list[dict], grades: dict[str, dict], agreement: dict[str, d
         unit_rows[u].append(status)
         if status in ("final", "pending"):
             counted_units[key].add(u)
-        out.append(r | {"selected": True, "label": label, "status": status})
+        # Where the final label came from (Amendment 2): the route for crowd/ATNF labels,
+        # otherwise the grade's source (owner, or ai_adopted in a cell that passed the AI gate).
+        source = "" if status != "final" else r["route"] if r["route"] in ("atnf_and_crowd", "crowd") else grades.get(r["plot_id"], {}).get("source", "owner")
+        out.append(r | {"selected": True, "label": label, "status": status, "label_source": source})
     return out
 
 

@@ -1,8 +1,9 @@
 # Data use and redistribution
 
-**Status, 2026-12-02:**
+**Status, 2026-12-07:**
 - **Research use of PSC data: verbal permission** from the person who runs PSC (see
   "Verbal authorization" below).
+- **AI-assisted browser review:** the owner's confirmation, recorded 2026-12-07 (below).
 - **Redistributing PSC-derived data:** no written or verbal permission is documented.
   Do not add more PSC-derived material to the repository, apart from the aggregate
   EXP-012P summaries described below.
@@ -91,6 +92,27 @@ but it is not required before collection.
 
 **Use so far:** none. EXP-012P collection was put on hold on 2026-12-02, before any
 candidate was collected under this authorization.
+
+### AI-assisted browser review (owner's confirmation, recorded 2026-12-07)
+
+| | |
+|---|---|
+| What the owner confirmed | The owner is comfortable proceeding with AI-assisted browser review of PSC candidates, and understands that Claude's browser tool processes page content (screenshots, page text, listings) through Anthropic's services |
+| Basis | The verbal permission above ("use of PSC data for this research"). No additional permission from PSC was described |
+| What PSC was told about this use | Not stated. This record does not claim PSC was asked specifically about AI processing or agent-driven navigation |
+| Recorded by | The owner's statement on 2026-12-07 |
+
+**How it is applied (EXP-012 Amendment 2):**
+- the owner signs in to PSC in the browser; Claude never enters credentials;
+- Claude navigates PSC's own pages one at a time at reading pace: no bulk download,
+  crawling or scripted paging of the API;
+- nothing is submitted to PSC, and no grade is entered on PSC;
+- what is stored stays local in `data/exp012/pilot/` (git-ignored), as before;
+- the extension and the four frozen models are not used during review;
+- published results stay aggregate, as above.
+
+The earlier line "not taken to cover ... automated paging" still describes scripted
+paging; agent-driven browsing at reading pace is the owner's decision recorded here.
 
 The collection tracker records this as `kind: verbal` in
 `data/exp012/pilot/authorization.json`. The pilot freeze summary records the kind and

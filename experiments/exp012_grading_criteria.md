@@ -94,3 +94,9 @@ None to the criteria. Collection-procedure notes (not grading criteria):
   RA, Dec, MJD, period and DM). From now on, saved listing pages keep the first copy only.
 - 2026-12-07: listing pages may be saved pre-filtered to rows on nights that are not already
   used (the tracker would reject the rest). The same adjacent-day rule as the tracker is used.
+- 2026-12-07: AO327 RFI listing rows were taken from DM-sorted pages spread across the whole
+  DM range (DM 0 to about 1,260), not only from the start. Only rows on nights neither excluded
+  nor already selected were kept.
+- 2026-12-07: data issues found while grading are flagged for the owner rather than resolved by
+  the AI: one re-upload pair imported before de-duplication existed, and one near-duplicate
+  (same MJD and pointing, period and DM differing in the 4th digit).

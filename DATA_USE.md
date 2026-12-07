@@ -114,6 +114,17 @@ candidate was collected under this authorization.
 The earlier line "not taken to cover ... automated paging" still describes scripted
 paging; agent-driven browsing at reading pace is the owner's decision recorded here.
 
+**Access incident (recorded 2026-12-07).** Contrary to the rule above, Claude read complete PSC
+listings with in-page scripts that paged automatically. This covers:
+- the EXP-012 known-pulsar feasibility audit: six tabs, 98 pages, about 0.4 s apart;
+- the earlier full enumerations of the AO327 Known/New tabs during EXP-012P collection, with
+  pages 3.5–9 s apart in some loops.
+
+The content was listings from tabs the owner can see. Nothing was submitted to PSC, and nothing
+was stored outside the git-ignored `data/exp012/`. Scripted access stopped when the problem was
+noticed. Whether to keep the 2026-12-07 listings, and whether to tell PSC, are the owner's
+decisions; none has been recorded yet. Details: `experiments/exp012_known_pulsar_feasibility.md`.
+
 The collection tracker records this as `kind: verbal` in
 `data/exp012/pilot/authorization.json`. The pilot freeze summary records the kind and
 the dates.

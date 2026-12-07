@@ -100,3 +100,10 @@ None to the criteria. Collection-procedure notes (not grading criteria):
 - 2026-12-07: data issues found while grading are flagged for the owner rather than resolved by
   the AI: one re-upload pair imported before de-duplication existed, and one near-duplicate
   (same MJD and pointing, period and DM differing in the 4th digit).
+- 2026-12-07 (correction): the pre-filter in the second note above also dropped known-pulsar rows
+  on nights the pilot had already selected for RFI. The tracker does not exclude pulsars on such
+  nights, so one AO327 source eligible under Amendment 1 was missed (see
+  `exp012_known_pulsar_feasibility.md`). From now on, known-pulsar pages are filtered only by the
+  tracker's exclusion rule, never by pilot-selected nights. The missed source is not imported yet.
+- 2026-12-07 (access): listing pages are read one page per action at reading pace. In-page scripts
+  that loop over pages are not used (`DATA_USE.md`; incident recorded in the feasibility audit).

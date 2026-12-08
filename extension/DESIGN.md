@@ -18,10 +18,13 @@ The review, what was taken from each, and why none is installed as a skill are i
 The panel sits next to a PSC candidate page. It helps a trained reviewer decide **where
 to look first**. It never decides for them. Everything below follows from that.
 
-1. **Evidence before verdict.** Coverage warnings come before the score. The score never
+1. **Evidence before verdict.** *(Amended 2026-12-07, §13: the panel now leads with a
+   plain-language assessment, still after any major coverage notice.)* Coverage warnings come before the score. The score never
    appears without the comparison that gives it meaning. The plots and indicators are
    the evidence. The score summarizes them; it does not replace them.
-2. **Every number carries its ruler.** A value is shown next to what it is compared with:
+2. **Every number carries its ruler.** *(Amended 2026-12-07, §13: on the Overview, the
+   review priority and each key measurement carry a ruler; the raw score and its numeric
+   ruler moved to Details.)* A value is shown next to what it is compared with:
    typical values from training, the held-out examples, or the searched range. A bare
    number is unfinished. This is the product's signature (section 2).
 3. **Uncertainty is visible, not hidden.** Withheld scores, out-of-coverage results,
@@ -334,8 +337,9 @@ Chrome's side panel is resizable. It is narrow by default and can be widened by 
 
 **Requirements:**
 - **No horizontal scrolling at any width**, including at 200% zoom.
-- **First screen at 360 × 640:** candidate identity, any major coverage notice, and the
-  score with its ruler, without scrolling.
+- **First screen at 360 × 640:** candidate identity, any major coverage notice, the
+  assessment headline and the review-priority band with its ruler, without scrolling
+  (amended 2026-12-07, §13; was "the score with its ruler").
 - **Canvases re-render on resize** at device-pixel resolution. No blurry upscaling, and
   no layout shift as plots appear (reserve their aspect ratio).
 - **Long IDs and messages wrap.** Nothing truncates silently.
@@ -439,3 +443,80 @@ Milestone 6 starts here.
 - 2026-12-07: three synthetic Milestone 6 prototypes (`design/prototypes/`) built and
   critiqued (`design/reviews/2026-12-07-m6-*.md`); one panel gap they exposed added to
   §12. No rule changed.
+- 2026-12-07: **consolidated Milestone 6 direction** (`design/prototypes/assistant/`),
+  after the owner reviewed the three prototypes. The owner asked for information
+  relevance over density, plain-language assessments, fewer disclaimers and less reading,
+  and allowed this file to bend where it blocked usability. Review:
+  `design/reviews/2026-12-07-m6-assistant.md`. Decisions:
+  1. **Three workspaces** on a bottom tab bar (`role="tablist"`, arrow keys):
+     - **Overview** answers "what is this, and should I look now?";
+     - **Signals** holds the interactive evidence;
+     - **Details** holds everything else, in disclosures.
+
+     Nothing was deleted; it moved. The raw score, logits, full reference, metadata,
+     coverage, model information, diagnostics, rollback and cache controls live in
+     Details or Settings.
+  2. **Assessment first** (§1.1 amended). The Overview leads with one of five headlines,
+     from the EXP-017 rule (`experiments/exp017_results.md`):
+     - Pulsar-like signal;
+     - Interference-like signal;
+     - Noise-like: no clear periodic signal;
+     - Inconclusive;
+     - Not assessed, or No assessment.
+
+     Each headline comes with the model's "most similar to" class sentence and an exact
+     two-term "why". **"Pulsar-like" describes the model's similarity, which EXP-017 A1
+     allows. It is not the banned "likely pulsar" verdict (§9.12), which stays banned.**
+     Inconclusive and unsupported states use neutral ink and a neutral glyph; class
+     glyphs keep their class colours.
+  3. **Review priority replaces the raw score on the Overview.**
+     - Bands are Higher, Unclear or Lower, defined only by the survey's held-out
+       reference.
+     - The ruler shows one row of marks per class, the candidate tick, and the three
+       zones the rule implies.
+     - The band label is ink, never colour-coded, so §9.12 holds.
+     - The number, with its numeric ruler and comparison sentences, is in Details.
+  4. **Key measurements** on the Overview are four rows: name, a compact 88–180 px ruler
+     of training medians, and the value. The rows carry no comparative words, because
+     "less consistent" overstated 0.94 against 0.95. The ruler's text alternative
+     carries the medians.
+  5. **Limitations said once.**
+     - A quiet "Research preview" text button in the header opens Model information,
+       which states the limits once (§9.16).
+     - Candidate-specific cautions stay prominent.
+     - Counter-physical explanation terms appear inside the assessment, beside the
+       reason they qualify.
+     - The intermittent and narrowband cautions (EXP-013, EXP-016 A2) appear only when
+       they could mislead that candidate, that is, when the band is not already Lower.
+  6. **Navigation.**
+     - A candidate bar: previous and next, plot ID, survey, and an "n of N" button that
+       opens the page's queue. It replaces the plot-ID chips, so the only pills are gone.
+     - Plot-ID search becomes an icon action.
+     - Settings is a native `dialog`: theme override, model (deployed or rollback), retry
+       loading the model, clear cache.
+  7. **Signals.**
+     - One shared phase axis for the profile, FvP and TvP, with a synchronized cursor and
+       readout, drag-to-zoom, presets (2 cycles, 1 cycle, pulse) and keyboard stepping
+       while a plot has focus. No global shortcuts (§8 holds).
+     - Heatmaps are drawn from the display grid at native resolution with smoothing off
+       (§7.2, §9.14).
+     - The profile shades the bins at or above half the peak: the measurement drawn
+       where it is taken.
+     - The DM curve has a best-DM marker and a hover readout.
+     - Every measurement, including frequency and time coverage and the unvalidated DM
+       peak, has a disclosure with its ruler, how it is measured, and help text.
+  8. **Tokens.**
+     - Added: `--surface` (`#f6f7f8` / `#23272c`) for the assessment block, states and
+       the search strip; `--caution-rule` and `--out-rule` for notice borders
+       (decorative, like `--rule`); `--halfpeak` for profile shading.
+     - Changed in dark: `--ink-3` is now `#959ca6` (5.4:1 on `--surface`), and
+       `--caution-bg` is now `#2c230e`.
+     - The panel ground is `--sheet`, which reads as one calm plane beside PSC's white
+       page.
+     - Contrast of every new pair is in the review record.
+  9. **Type.** Two new roles:
+     - assessment headline, 18 / 1.25 / 600;
+     - vitals (period, DM), 16 / 1.3 / 600.
+
+     The 22 px readout is now used only in Details.
+

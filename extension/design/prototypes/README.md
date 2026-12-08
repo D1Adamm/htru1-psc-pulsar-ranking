@@ -1,8 +1,41 @@
 # Milestone 6 design prototypes (synthetic, 2026-12-07)
 
-Three ways the side panel could work. They are for **comparison before a direction is chosen**.
-None of them is the extension: `src/` is untouched, and nothing here is loaded by
-`manifest.json`.
+**Chosen direction:** [`assistant/`](assistant/), the consolidated Pulsar Assistant. It
+has three workspaces (Overview, Signals, Details), a plain-language assessment from the
+EXP-017 rule, and a review-priority band from the held-out reference. Open it with:
+
+```bash
+node tools/preview-server.mjs
+```
+
+Then go to `http://127.0.0.1:8765/design/prototypes/assistant/preview.html`.
+
+The preview page puts the panel in a frame. Pick the case, the panel width
+(320 / 360 / 420 / 560) and the theme (light, dark or both side by side) from the strip
+above it. The strip is not part of the panel. To open the panel alone, use
+`assistant/index.html`. It reads the hash contract below, plus:
+- `view=signals|details`;
+- `theme=light|dark`;
+- `scorer=deployed`;
+- `range=one|pulse`;
+- `sec=<details section>`;
+- `open=settings|search`.
+
+**Model.** The assistant uses the rollback model `hybrid_E2` by default, because its
+stacker is committed. That makes the three-class output and the exact "why" reproducible
+from the repository. The deployed model's stacker is local only. With it (Settings, or
+`scorer=deployed`), the prototype shows the assessment without the per-input
+explanation.
+
+**Pieces:**
+- `shared/assess.js` implements the assessment rule. It is pure: no thresholds,
+  probabilities or confidences.
+- The decisions are in `../../DESIGN.md` §13, and the review is in
+  `../reviews/2026-12-07-m6-assistant.md`.
+
+The three earlier directions below were for **comparison before a direction was chosen**.
+They are kept as the record. None of these prototypes is the extension: `src/` is
+untouched, and nothing here is loaded by `manifest.json`.
 
 | Folder | Direction | Organizing idea |
 |---|---|---|
@@ -48,9 +81,14 @@ URL hash, for screenshots and for linking a state:
 - caches;
 - the display grids for the heatmaps.
 
-**Scores:** the deployed `hybrid_area_rownorm_v1` model's committed outputs for these
-synthetic payloads (`tests/fixtures/hybrid_area_rownorm_v1.json`), replayed by a stand-in
-scorer. No model file is loaded.
+**Scores:** a model's committed outputs for these synthetic payloads, replayed by a
+stand-in scorer:
+- the three earlier prototypes use the deployed model, `hybrid_area_rownorm_v1`
+  (`tests/fixtures/hybrid_area_rownorm_v1.json`);
+- the assistant uses `hybrid_E2` by default (`tests/fixtures/hybrid_e2_v1.json`, with
+  its committed `models/hybrid_e2/stacker.json`).
+
+No ONNX file is loaded.
 
 **Synthetic:**
 - the payloads (`tests/fixtures/features_v1.json`);

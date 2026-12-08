@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pulsar Assistant prototype preview (synthetic data)</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #16191d;
+        --ink-2: #474e59;
+        --rule: #dcdfe4;
+        --rule-strong: #868d97;
+        --ground: #eceef1;
+        --sheet: #ffffff;
+        font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 20px;
+        padding: 10px 16px;
+        background: var(--sheet);
+        border-bottom: 1px solid var(--rule);
+      }
+      h1 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .note {
+        color: var(--ink-2);
+        font-size: 12px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+        margin-left: auto;
+      }
+      label,
+      fieldset {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+      legend {
+        float: left;
+        margin-right: 6px;
+        padding: 0;
+      }
+      select {
+        font: inherit;
+        color: var(--ink);
+        min-height: 28px;
+        padding: 2px 6px;
+        border: 1px solid var(--rule-strong);
+        border-radius: 4px;
+        background: var(--sheet);
+        max-width: 22em;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--rule-strong);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .seg input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .seg span {
+        display: inline-block;
+        min-height: 26px;
+        padding: 4px 9px;
+        border-left: 1px solid var(--rule);
+        color: var(--ink);
+        cursor: pointer;
+        background: var(--sheet);
+      }
+      .seg label:first-of-type span {
+        border-left: 0;
+      }
+      .seg input:checked + span {
+        background: var(--ink);
+        color: var(--sheet);
+        font-weight: 600;
+      }
+      .seg input:focus-visible + span {
+        outline: 2px solid var(--ink);
+        outline-offset: -3px;
+      }
+      button {
+        font: inherit;
+        min-height: 28px;
+        padding: 2px 10px;
+        border: 1px solid var(--rule-strong);
+        border-radius: 4px;
+        background: var(--sheet);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 24px;
+        padding: 20px 16px;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        margin-bottom: 6px;
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+      iframe {
+        display: block;
+        height: calc(100vh - 140px);
+        min-height: 560px;
+        border: 1px solid var(--rule-strong);
+        border-radius: 6px;
+        background: var(--sheet);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Pulsar Assistant: consolidated prototype</h1>
+        <p class="note" style="margin: 0">Synthetic candidates only. The controls on this strip are not part of the panel.</p>
+      </div>
+      <div class="controls">
+        <label>Case
+          <select id="case">
+            <optgroup label="Assessed">
+              <option value="c=SYN-1041">SYN-1041 narrow pulse, AO327</option>
+              <option value="c=SYN-1044">SYN-1044 bursty in time</option>
+              <option value="c=SYN-1045">SYN-1045 flat arrays</option>
+              <option value="c=SYN-1046">SYN-1046 minor coverage warning</option>
+            </optgroup>
+            <optgroup label="Inconclusive">
+              <option value="c=SYN-1042">SYN-1042 GBNCC, masked channels</option>
+              <option value="c=SYN-1043">SYN-1043 narrowband signal</option>
+              <option value="c=SYN-1047&amp;force=1">SYN-1047 computed outside coverage</option>
+            </optgroup>
+            <optgroup label="Not assessed">
+              <option value="c=SYN-1047">SYN-1047 band outside training (withheld)</option>
+              <option value="c=SYN-1041&amp;model=off">SYN-1041 with no model installed</option>
+            </optgroup>
+            <optgroup label="Errors and empty states">
+              <option value="c=SYN-1048">SYN-1048 image-only plot</option>
+              <option value="c=SYN-1049">SYN-1049 single-pulse plot</option>
+              <option value="c=SYN-1050">SYN-1050 plot not found</option>
+              <option value="c=SYN-1051">SYN-1051 not signed in</option>
+              <option value="c=SYN-1041&amp;delay=600000">Loading (held)</option>
+              <option value="state=empty">No candidate on the page</option>
+            </optgroup>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Width</legend>
+          <div class="seg" id="width">
+            <label><input type="radio" name="w" value="320" /><span>320</span></label>
+            <label><input type="radio" name="w" value="360" checked /><span>360</span></label>
+            <label><input type="radio" name="w" value="420" /><span>420</span></label>
+            <label><input type="radio" name="w" value="560" /><span>560</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Theme</legend>
+          <div class="seg" id="theme">
+            <label><input type="radio" name="t" value="light" checked /><span>Light</span></label>
+            <label><input type="radio" name="t" value="dark" /><span>Dark</span></label>
+            <label><input type="radio" name="t" value="both" /><span>Both</span></label>
+          </div>
+        </fieldset>
+        <button type="button" id="next">Next case</button>
+      </div>
+    </header>
+    <main id="frames"></main>
+    <script type="module">
+      const $ = (s) => document.querySelector(s);
+      const caseSel = $("#case");
+      const frames = $("#frames");
+      const params = new URLSearchParams(location.search);
+      if (params.get("case")) caseSel.value = params.get("case");
+      for (const [name, key] of [["w", "width"], ["t", "theme"]]) {
+        const v = params.get(key);
+        if (v) for (const i of document.querySelectorAll(`input[name="${name}"]`)) i.checked = i.value === v;
+      }
+      const value = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+
+      function build() {
+        const width = Number(value("w"));
+        const theme = value("t");
+        const themes = theme === "both" ? ["light", "dark"] : [theme];
+        frames.replaceChildren(
+          ...themes.map((t) => {
+            const fig = document.createElement("figure");
+            const cap = document.createElement("figcaption");
+            cap.textContent = `Side panel, ${width} px, ${t}`;
+            const frame = document.createElement("iframe");
+            frame.title = `Pulsar Assistant panel, ${t} theme`;
+            frame.style.width = `${width + 2}px`;
+            frame.dataset.theme = t;
+            frame.src = `index.html#${caseSel.value}&theme=${t}`;
+            fig.append(cap, frame);
+            return fig;
+          }),
+        );
+        const q = new URLSearchParams({ case: caseSel.value, width, theme });
+        history.replaceState(null, "", `?${q}`);
+      }
+
+      caseSel.addEventListener("change", build);
+      document.addEventListener("change", (e) => e.target.name && build());
+      $("#next").addEventListener("click", () => {
+        const opts = [...caseSel.options];
+        caseSel.selectedIndex = (caseSel.selectedIndex + 1) % opts.length;
+        build();
+      });
+      // Keep the case list in step when the reviewer moves between candidates inside the panel.
+      addEventListener("message", (e) => {
+        if (e.origin !== location.origin || e.data?.type !== "assistant-hash") return;
+        const p = new URLSearchParams(e.data.hash.slice(1));
+        const key = p.get("state") === "empty" ? "state=empty" : `c=${p.get("c")}${p.get("force") ? "&force=1" : ""}${p.get("model") === "off" ? "&model=off" : ""}`;
+        if ([...caseSel.options].some((o) => o.value === key)) caseSel.value = key;
+      });
+      build();
+    </script>
+  </body>
+</html>

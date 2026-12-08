@@ -1,0 +1,414 @@
+{
+  "experiment": "EXP-017 interpretation audit (exploratory)",
+  "protocol": "experiments/exp017_interpretation_audit_protocol.md",
+  "model": "hybrid_area_rownorm_v1",
+  "model_files_sha256": {
+    "onnx": "397f7b5f2645f13c7d1b013e8091eb45d3c8e3c5b8bebd3261d3a9c1746475a4",
+    "stacker": "ad1a2a29ea5a67d71d1f6df46bcc321368ccff30fb9b483060fc32ff9ca41c25"
+  },
+  "held_out": "assignment 0, fold 0, label-uncertain rows excluded",
+  "rows": 521,
+  "caveat": "Reused EXP-009 rows; noise from one night per survey; RFI partly selected by low DM. Exploratory only.",
+  "by_survey": {
+    "ao327": {
+      "rows": 297,
+      "units": {
+        "known_pulsar": 7,
+        "rfi": 23,
+        "noise": 1
+      },
+      "A1_rows": {
+        "matrix_true_by_pred": {
+          "known_pulsar": {
+            "known_pulsar": 87,
+            "rfi": 3,
+            "noise": 1
+          },
+          "rfi": {
+            "known_pulsar": 0,
+            "rfi": 87,
+            "noise": 22
+          },
+          "noise": {
+            "known_pulsar": 0,
+            "rfi": 6,
+            "noise": 91
+          }
+        },
+        "recall": {
+          "known_pulsar": 0.9560439560439561,
+          "rfi": 0.7981651376146789,
+          "noise": 0.9381443298969072
+        },
+        "n": 297
+      },
+      "A1_units": {
+        "matrix_true_by_pred": {
+          "known_pulsar": {
+            "known_pulsar": 7,
+            "rfi": 0,
+            "noise": 0
+          },
+          "rfi": {
+            "known_pulsar": 0,
+            "rfi": 22,
+            "noise": 1
+          },
+          "noise": {
+            "known_pulsar": 0,
+            "rfi": 0,
+            "noise": 1
+          }
+        },
+        "recall": {
+          "known_pulsar": 1.0,
+          "rfi": 0.9565217391304348,
+          "noise": 1.0
+        },
+        "n": 31
+      },
+      "A2_rows": {
+        "auc_rfi_minus_noise_logit": 0.8805447838834768,
+        "two_class_agreement": 0.8640776699029126,
+        "n_rfi": 109,
+        "n_noise": 97
+      },
+      "A2_units": {
+        "auc_rfi_minus_noise_logit": 1.0,
+        "two_class_agreement": 0.9583333333333334,
+        "n_rfi": 23,
+        "n_noise": 1
+      },
+      "A3_per_indicator": {
+        "duty_area32": {
+          "matches_label": 0.6734006734006734,
+          "points_elsewhere": 0.3265993265993266,
+          "tie": 0.0
+        },
+        "profile_snr": {
+          "matches_label": 0.6666666666666666,
+          "points_elsewhere": 0.3333333333333333,
+          "tie": 0.0
+        },
+        "fvp_coherence": {
+          "matches_label": 0.6296296296296297,
+          "points_elsewhere": 0.37037037037037035,
+          "tie": 0.0
+        },
+        "tvp_coherence": {
+          "matches_label": 0.5252525252525253,
+          "points_elsewhere": 0.47474747474747475,
+          "tie": 0.0
+        }
+      },
+      "A3_majority_of_four": {
+        "match": 0.6026936026936027,
+        "agrees_with_argmax": 0.6363636363636364,
+        "elsewhere": 0.23905723905723905,
+        "mixed": 0.15824915824915825,
+        "disagrees_with_argmax": 0.2053872053872054
+      },
+      "A4_mean_abs_contribution": {
+        "cnn_pulsar_log_odds": 2.329646130879685,
+        "duty_native": 3.0779814814756596,
+        "duty_area32": 1.331275838103293,
+        "profile_snr": 0.7267315328348758,
+        "fvp_coherence": 1.081275819579172,
+        "fvp_coverage": 1.1027102040535595,
+        "tvp_coherence": 1.7574591735502265,
+        "tvp_persistence": 0.48126301056648246,
+        "survey_gbncc": 0.3320584511784339
+      },
+      "A4_share": {
+        "cnn_pulsar_log_odds": 0.19063580715962533,
+        "duty_native": 0.2518723665220019,
+        "duty_area32": 0.10893879571877128,
+        "profile_snr": 0.05946871094023819,
+        "fvp_coherence": 0.08848120145604486,
+        "fvp_coverage": 0.09023518508947403,
+        "tvp_coherence": 0.14381353616711087,
+        "tvp_persistence": 0.0393819306972467,
+        "survey_gbncc": 0.027172466249486816
+      },
+      "A4_largest_term_fraction": {
+        "duty_native": 0.47474747474747475,
+        "cnn_pulsar_log_odds": 0.265993265993266,
+        "tvp_coherence": 0.20875420875420875,
+        "tvp_persistence": 0.003367003367003367,
+        "fvp_coherence": 0.02356902356902357,
+        "fvp_coverage": 0.02356902356902357
+      },
+      "A5": {
+        "unit_score_range": {
+          "known_pulsar": [
+            3.67,
+            6.2
+          ],
+          "rfi": [
+            -11.93,
+            -4.36
+          ],
+          "noise": [
+            -7.32,
+            -7.32
+          ]
+        },
+        "pulsar_units_above_every_rfi_unit": 7,
+        "pulsar_units_above_every_noise_unit": 7,
+        "rfi_units_above_lowest_pulsar_unit": 0,
+        "noise_units_above_lowest_pulsar_unit": 0
+      }
+    },
+    "gbncc": {
+      "rows": 224,
+      "units": {
+        "known_pulsar": 12,
+        "rfi": 12,
+        "noise": 3
+      },
+      "A1_rows": {
+        "matrix_true_by_pred": {
+          "known_pulsar": {
+            "known_pulsar": 46,
+            "rfi": 12,
+            "noise": 2
+          },
+          "rfi": {
+            "known_pulsar": 12,
+            "rfi": 60,
+            "noise": 7
+          },
+          "noise": {
+            "known_pulsar": 3,
+            "rfi": 2,
+            "noise": 80
+          }
+        },
+        "recall": {
+          "known_pulsar": 0.7666666666666667,
+          "rfi": 0.759493670886076,
+          "noise": 0.9411764705882353
+        },
+        "n": 224
+      },
+      "A1_units": {
+        "matrix_true_by_pred": {
+          "known_pulsar": {
+            "known_pulsar": 12,
+            "rfi": 0,
+            "noise": 0
+          },
+          "rfi": {
+            "known_pulsar": 1,
+            "rfi": 11,
+            "noise": 0
+          },
+          "noise": {
+            "known_pulsar": 0,
+            "rfi": 0,
+            "noise": 3
+          }
+        },
+        "recall": {
+          "known_pulsar": 1.0,
+          "rfi": 0.9166666666666666,
+          "noise": 1.0
+        },
+        "n": 27
+      },
+      "A2_rows": {
+        "auc_rfi_minus_noise_logit": 0.9734921816827997,
+        "two_class_agreement": 0.926829268292683,
+        "n_rfi": 79,
+        "n_noise": 85
+      },
+      "A2_units": {
+        "auc_rfi_minus_noise_logit": 1.0,
+        "two_class_agreement": 1.0,
+        "n_rfi": 12,
+        "n_noise": 3
+      },
+      "A3_per_indicator": {
+        "duty_area32": {
+          "matches_label": 0.4732142857142857,
+          "points_elsewhere": 0.38392857142857145,
+          "tie": 0.14285714285714285
+        },
+        "profile_snr": {
+          "matches_label": 0.47767857142857145,
+          "points_elsewhere": 0.5223214285714286,
+          "tie": 0.0
+        },
+        "fvp_coherence": {
+          "matches_label": 0.6830357142857143,
+          "points_elsewhere": 0.3169642857142857,
+          "tie": 0.0
+        },
+        "tvp_coherence": {
+          "matches_label": 0.5848214285714286,
+          "points_elsewhere": 0.41517857142857145,
+          "tie": 0.0
+        }
+      },
+      "A3_majority_of_four": {
+        "match": 0.5892857142857143,
+        "agrees_with_argmax": 0.5982142857142857,
+        "elsewhere": 0.21428571428571427,
+        "disagrees_with_argmax": 0.20535714285714285,
+        "mixed": 0.19642857142857142
+      },
+      "A4_mean_abs_contribution": {
+        "cnn_pulsar_log_odds": 1.2376790573453067,
+        "duty_native": 2.2797025153678083,
+        "duty_area32": 0.9552933778608924,
+        "profile_snr": 0.6098117325574295,
+        "fvp_coherence": 1.0652197875373588,
+        "fvp_coverage": 1.4267703623706414,
+        "tvp_coherence": 1.4286609758981317,
+        "tvp_persistence": 0.42559358586728463,
+        "survey_gbncc": 0.43673041805923435
+      },
+      "A4_share": {
+        "cnn_pulsar_log_odds": 0.12545576485141657,
+        "duty_native": 0.2310791485093162,
+        "duty_area32": 0.09683209929566965,
+        "profile_snr": 0.06181279134467525,
+        "fvp_coherence": 0.10797465012214263,
+        "fvp_coverage": 0.1446227646951308,
+        "tvp_coherence": 0.1448144043328237,
+        "tvp_persistence": 0.043139753002979654,
+        "survey_gbncc": 0.04426862384584561
+      },
+      "A4_largest_term_fraction": {
+        "duty_native": 0.5089285714285714,
+        "tvp_coherence": 0.15178571428571427,
+        "tvp_persistence": 0.022321428571428572,
+        "duty_area32": 0.004464285714285714,
+        "cnn_pulsar_log_odds": 0.17857142857142858,
+        "fvp_coherence": 0.008928571428571428,
+        "fvp_coverage": 0.125
+      },
+      "A5": {
+        "unit_score_range": {
+          "known_pulsar": [
+            0.5,
+            7.27
+          ],
+          "rfi": [
+            -6.56,
+            2.89
+          ],
+          "noise": [
+            -7.61,
+            -6.67
+          ]
+        },
+        "pulsar_units_above_every_rfi_unit": 10,
+        "pulsar_units_above_every_noise_unit": 12,
+        "rfi_units_above_lowest_pulsar_unit": 1,
+        "noise_units_above_lowest_pulsar_unit": 0
+      }
+    },
+    "both": {
+      "rows": 521,
+      "units": {
+        "known_pulsar": 18,
+        "rfi": 35,
+        "noise": 4
+      },
+      "A1_rows": {
+        "matrix_true_by_pred": {
+          "known_pulsar": {
+            "known_pulsar": 133,
+            "rfi": 15,
+            "noise": 3
+          },
+          "rfi": {
+            "known_pulsar": 12,
+            "rfi": 147,
+            "noise": 29
+          },
+          "noise": {
+            "known_pulsar": 3,
+            "rfi": 8,
+            "noise": 171
+          }
+        },
+        "recall": {
+          "known_pulsar": 0.8807947019867549,
+          "rfi": 0.7819148936170213,
+          "noise": 0.9395604395604396
+        },
+        "n": 521
+      },
+      "A1_units": {
+        "matrix_true_by_pred": {
+          "known_pulsar": {
+            "known_pulsar": 18,
+            "rfi": 0,
+            "noise": 0
+          },
+          "rfi": {
+            "known_pulsar": 1,
+            "rfi": 33,
+            "noise": 1
+          },
+          "noise": {
+            "known_pulsar": 0,
+            "rfi": 0,
+            "noise": 4
+          }
+        },
+        "recall": {
+          "known_pulsar": 1.0,
+          "rfi": 0.9428571428571428,
+          "noise": 1.0
+        },
+        "n": 57
+      },
+      "A2_rows": {
+        "auc_rfi_minus_noise_logit": 0.9264379237783493,
+        "two_class_agreement": 0.8918918918918919,
+        "n_rfi": 188,
+        "n_noise": 182
+      },
+      "A2_units": {
+        "auc_rfi_minus_noise_logit": 1.0,
+        "two_class_agreement": 0.9743589743589743,
+        "n_rfi": 35,
+        "n_noise": 4
+      },
+      "A4_mean_abs_contribution": {
+        "cnn_pulsar_log_odds": 1.86016316644264,
+        "duty_native": 2.7347674922085616,
+        "duty_area32": 1.16962502986088,
+        "profile_snr": 0.6764627511416936,
+        "fvp_coherence": 1.0743726503327877,
+        "fvp_coverage": 1.242037412235952,
+        "tvp_coherence": 1.6160948812775402,
+        "tvp_persistence": 0.4573283634789185,
+        "survey_gbncc": 0.3770613697605862
+      },
+      "A4_share": {
+        "cnn_pulsar_log_odds": 0.16596873539859944,
+        "duty_native": 0.24400327373380992,
+        "duty_area32": 0.10435707501283074,
+        "profile_snr": 0.06035581683189209,
+        "fvp_coherence": 0.09585840282149942,
+        "fvp_coverage": 0.11081790153966391,
+        "tvp_coherence": 0.14419230988361467,
+        "tvp_persistence": 0.04080406037372617,
+        "survey_gbncc": 0.03364242440436363
+      },
+      "A4_largest_term_fraction": {
+        "duty_native": 0.4894433781190019,
+        "cnn_pulsar_log_odds": 0.22840690978886757,
+        "tvp_coherence": 0.18426103646833014,
+        "tvp_persistence": 0.011516314779270634,
+        "fvp_coherence": 0.01727447216890595,
+        "fvp_coverage": 0.0671785028790787,
+        "duty_area32": 0.0019193857965451055
+      }
+    }
+  }
+}

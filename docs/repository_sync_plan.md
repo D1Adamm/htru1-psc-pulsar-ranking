@@ -8,6 +8,20 @@ commit and the Milestone 6 design prototypes. The prototypes are synthetic only:
 data, no plot IDs, and the same content scans pass. That adds 2 commits to the 47 counted
 below; the fast-forward strategy is unchanged.
 
+Update (2026-12-08): one more local commit adds the following, so the counts in section 7
+are now short by its files:
+- EXP-017, the interpretation audit:
+  - protocol, results and script;
+  - one aggregate `outputs/exp017/audit/report.json` (counts and AUCs only; no plot IDs
+    and no per-candidate values).
+- The consolidated Milestone 6 prototype (`extension/design/prototypes/assistant/`), with
+  its review and quantized synthetic shots.
+- The DESIGN.md §13 amendment.
+
+The groups and statuses in section 7 are unchanged. The new files fall under "Include".
+The aggregate EXP-017 report follows the EXP-013 to EXP-016 practice; whether aggregate
+reports belong in the repository at all is still the owner's call.
+
 All findings below come from:
 - local git;
 - the GitHub API (read-only, through `gh`, which is signed in);
@@ -17,7 +31,7 @@ All findings below come from:
 
 | | |
 |---|---|
-| Remote | `git@github.com:D1Adamm/htru1-psc-pulsar-ranking.git`, **public**, default branch `main` |
+| Remote | `git@github.com:D1Adamm/htru1-psc-pulsar-ranking.git`, **private since 2026-12-07** (owner's decision; it had no stars, forks or Pages, so nothing was lost), default branch `main` |
 | Public `main` | `54fb3d3`, merge of PR #4 (README for EXP-005 to EXP-009), last push 2026-11-10 |
 | Remote branches | `main`, `exp009-cnn-pilot`, `docs/readme-exp009`, `add-poster-assets`, `track-experiment-outputs`; all four non-main branches are already merged into `main` (PRs #1 to #4) |
 | Remote tag | `exp009-final` → `933b8d3`; the local annotated tag points at the same commit |
@@ -79,7 +93,8 @@ their history.
 
 ### Needs your decision before any push
 
-1. **The repository is public and already holds PSC-derived material.**
+1. **Decided 2026-12-07: the repository is now private.** It was public and already held
+   PSC-derived material:
    - Public `main` contains `data/psc/*.csv` (candidate lists with plot IDs, labels,
      coordinates, periods and DMs), per-candidate scores (`outputs/predictions/`,
      `outputs/exp009/`), `poster_assets/` with native-resolution PSC plot figures, and
@@ -87,12 +102,10 @@ their history.
    - `DATA_USE.md` records that **no permission to redistribute PSC data is
      documented**.
    - This exposure predates the push and is not created by it.
-   - Remedies:
-     - Making the repository private stops further exposure. It is a GitHub setting,
-       and only you can change it.
-     - Removing the material from public history needs a history rewrite plus GitHub
-       Support, because forks and PR refs keep copies.
-2. **`hybrid_E2` weights.**
+   - Making it private stopped further exposure. Anything copied while it was public
+     (clones, caches) is out of reach; there were no forks. A history rewrite is no
+     longer needed for privacy.
+2. **`hybrid_E2` weights** (much less pressing now that the repository is private).
    - The 47 commits include `extension/models/hybrid_e2/cnn_e2.onnx` and `stacker.json`,
      fitted on PSC labels (Milestone 2, committed before the 2026-12-02 data-use rule).
    - Pushing to a public repository redistributes a PSC-derived model.
@@ -230,3 +243,29 @@ re-recorded in the same commit:
 >   PSC 2026-12-07. See `experiments/exp016_model_selection.md`,
 >   `extension/MILESTONE5.md`, `extension/LIVE_TESTING.md`. Design system for Milestone
 >   6: `extension/DESIGN.md`.
+
+## 7. Push inclusion review (2026-12-07, for review before any push)
+
+A fast-forward of `main` to this branch adds **271 files** and deletes or modifies none
+of the files on GitHub (`git diff --name-status origin/main..HEAD`: all `A`). Grouped:
+
+| Group | Files | Size | What it is | Status |
+|---|---|---|---|---|
+| `extension/src`, `extension/tools`, `extension/perf`, top-level `extension/*` | 57 | 0.3 MB | Extension code, docs (README, MILESTONE1–5, LIVE_TESTING, DESIGN), aggregate performance records | Include |
+| `extension/tests` | 10 | 2.1 MB | Unit tests and **synthetic** fixtures (no plot IDs; 3 public IDs in a URL-parsing test) | Include |
+| `extension/design` | 79 | 6.1 MB | Design system, pinned references (with licences), Milestone 6 synthetic prototypes, reviews, quantized synthetic screenshots | Include |
+| `extension/models/hybrid_e2/` | 3 | 1.08 MB | Rollback model: ONNX CNN and stacker **fitted on PSC labels**, plus model card | **Decide** (item 2); fine for a private repository |
+| `extension/models/hybrid_area_rownorm_v1/model_card.json` | 1 | <0.01 MB | Model card only; the deployed weights stay git-ignored | Include |
+| `experiments/` | 22 | 0.26 MB | EXP-010 to EXP-016 protocols and results; EXP-012 protocol, amendments 1–2, proposed amendment 3, pilot instructions, grading criteria | Include; contains governance text (item 3) |
+| `outputs/exp010`–`exp016` | 39 | 1.2 MB | Aggregate reports (`report.json/md`, `metadata.json`), EXP-011 v0 scorer, EXP-012 frozen-candidate manifest and verification | Include; scanned: no per-candidate arrays over 60 entries, no plot IDs |
+| `scripts/`, `src/`, `tests/` | 56 | 0.6 MB | Experiment code and tests | Include |
+| `DATA_USE.md`, `data/exp012/.gitignore`, `requirements-extension.txt`, this file | 4 | 0.02 MB | Governance, ignore rule (the EXP-012 data itself stays local), dependency pin | Include |
+
+**Never included** (git-ignored, verified with `git check-ignore`): `data/exp012/`
+contents, `data/psc/raw/`, the deployed `hybrid_area_rownorm_v1` weights, stacker and
+score reference, `extension/node_modules/`, `extension/vendor/`.
+
+**Before pushing**, the remaining decisions are: item 2 (keep `hybrid_E2` in history:
+recommended now that the repository is private), item 3 (governance text: fine in a
+private repository), the push method (section 3, step 4–5), and whether README.md gets
+the section 6 update in the same push. Nothing has been pushed.

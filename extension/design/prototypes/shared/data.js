@@ -11,8 +11,9 @@
 // No PSC data, no network beyond this local server, no model weights loaded.
 
 import { createAnalysisService } from "/src/core/service.js";
-import { DEPLOYED_MODEL } from "/src/core/model_config.js";
+import { DEPLOYED_MODEL, ROLLBACK_MODEL } from "/src/core/model_config.js";
 import { HYBRID_AREA_ROWNORM_LABEL, HYBRID_AREA_ROWNORM_NOTES } from "/src/core/scorers/hybrid_area_rownorm.js";
+import { HYBRID_E2_LABEL, HYBRID_E2_NOTES } from "/src/core/scorers/hybrid_e2.js";
 import { heatmapGrid, maskedRows, repeatCycles } from "/src/core/display.js";
 
 export { heatmapGrid, maskedRows, repeatCycles };
@@ -24,7 +25,7 @@ const json = async (path) => {
 };
 
 /** Deterministic synthetic stand-in for the held-out score reference (real schema). */
-function syntheticScoreReference() {
+function syntheticScoreReference(model = DEPLOYED_MODEL, ranges = null) {
   let s = 20261207;
   const rand = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
   const spread = (n, lo, hi) =>
@@ -35,12 +36,12 @@ function syntheticScoreReference() {
     noise: { units: nn, values: spread(nn, nlo, nhi) },
   });
   return {
-    scorer: DEPLOYED_MODEL.scorer,
+    scorer: model.scorer,
     reference_version: "prototype-synthetic",
     min_units_for_text: 10,
     unit: "one value per source, RFI night or noise observation",
     caveat: "Prototype: synthetic stand-in comparison values in the real format. The real held-out reference is local only.",
-    surveys: {
+    surveys: ranges ?? {
       ao327: block(11, 24, 3, [2.5, 9], [-13, -4.5], [-9, -6]),
       gbncc: block(12, 12, 4, [0.5, 8], [-9, 3.5], [-8, -5.5]),
     },
@@ -70,15 +71,23 @@ export const LIST = CATALOGUE.map(({ id, error, note }) => ({ id, kind: error ? 
  * result object (summary, features, warnings, policy, indicators, score, timing, cache,
  * payload) or rejects with an Error whose message is the panel's text.
  */
-export async function loadPrototypeData() {
-  const [fixtures, scored, reference] = await Promise.all([
+/**
+ * options.model: "deployed" (default; hybrid_area_rownorm_v1 committed fixture outputs) or
+ * "rollback" (hybrid_E2: its committed fixture outputs AND its committed stacker, so the
+ * three class logits and the exact per-input explanation can be computed in the browser).
+ */
+export async function loadPrototypeData({ model = "deployed" } = {}) {
+  const rollback = model === "rollback";
+  const MODEL = rollback ? ROLLBACK_MODEL : DEPLOYED_MODEL;
+  const [fixtures, scored, stacker, reference] = await Promise.all([
     json("/tests/fixtures/features_v1.json"),
-    json("/tests/fixtures/hybrid_area_rownorm_v1.json"),
+    json(rollback ? "/tests/fixtures/hybrid_e2_v1.json" : "/tests/fixtures/hybrid_area_rownorm_v1.json"),
+    rollback ? json("/models/hybrid_e2/stacker.json") : null,
     json("/src/core/reference_v1.json"),
   ]);
   const payloads = Object.fromEntries(fixtures.cases.map((c) => [c.name, c.payload]));
   const scores = Object.fromEntries(scored.cases.map((c) => [c.name, c]));
-  const scoreReference = syntheticScoreReference();
+  const scoreReference = syntheticScoreReference(MODEL);
 
   const payloadFor = (entry) => {
     if (entry.error === "image-only") return { meta: { telescope: "Arecibo", bestdm: 30 }, FvP: [], TvP: [], image: "plot.png" };
@@ -90,16 +99,16 @@ export async function loadPrototypeData() {
 
   // A stand-in scorer with the deployed scorer's interface. It replays the deployed model's
   // committed outputs for these synthetic payloads; no model file is loaded.
-  const artifacts = { onnx_sha256: DEPLOYED_MODEL.artifacts.onnx_sha256, stacker_sha256: DEPLOYED_MODEL.artifacts.stacker_sha256 };
+  const artifacts = { onnx_sha256: MODEL.artifacts.onnx_sha256, stacker_sha256: MODEL.artifacts.stacker_sha256 };
   Object.assign(scoreReference, artifacts);
   const fakeScorer = {
-    id: DEPLOYED_MODEL.scorer,
-    version: `${DEPLOYED_MODEL.sourceRun}/${DEPLOYED_MODEL.featureVersion}`,
+    id: MODEL.scorer,
+    version: `${MODEL.sourceRun}/${MODEL.featureVersion}`,
     artifacts,
     scoreReference,
     async score({ payload, summary }) {
       if (summary.telescope !== "Arecibo" && summary.telescope !== "GBT") {
-        return { available: false, reason: `${DEPLOYED_MODEL.scorer} gives no score for telescope "${summary.telescope ?? "unknown"}": it was trained only on Arecibo (AO327) and GBT (GBNCC) data.` };
+        return { available: false, reason: `${MODEL.scorer} gives no score for telescope "${summary.telescope ?? "unknown"}": it was trained only on Arecibo (AO327) and GBT (GBNCC) data.` };
       }
       const ref = scores[payload.meta.syn_case];
       if (!ref?.available) throw new Error("no committed output for this synthetic case");
@@ -107,9 +116,9 @@ export async function loadPrototypeData() {
         available: true,
         value: ref.score,
         kind: "priority-score",
-        label: HYBRID_AREA_ROWNORM_LABEL,
-        notes: [...HYBRID_AREA_ROWNORM_NOTES],
-        details: { model: DEPLOYED_MODEL.scorer, version: fakeScorer.version, cnnLogits: ref.cnn_logits, cnnLogOdds: ref.cnn_pulsar_log_odds, stackerInput: ref.stacker_input, timing: { sessionLoadMs: 0, preprocessMs: 2.1, inferenceMs: 0.6, stackerMs: 0.1 } },
+        label: rollback ? HYBRID_E2_LABEL : HYBRID_AREA_ROWNORM_LABEL,
+        notes: [...(rollback ? HYBRID_E2_NOTES : HYBRID_AREA_ROWNORM_NOTES)],
+        details: { model: MODEL.scorer, version: fakeScorer.version, cnnLogits: ref.cnn_logits, cnnLogOdds: ref.cnn_pulsar_log_odds, stackerInput: ref.stacker_input, stackerLogits: ref.stacker_logits, timing: { sessionLoadMs: 0, preprocessMs: 2.1, inferenceMs: 0.6, stackerMs: 0.1 } },
       };
     },
   };
@@ -144,7 +153,11 @@ export async function loadPrototypeData() {
   return {
     isSynthetic: true,
     list: LIST,
-    model: { id: DEPLOYED_MODEL.scorer, version: fakeScorer.version, rollback: "hybrid_E2" },
+    model: { id: MODEL.scorer, version: fakeScorer.version, rollback: rollback ? null : "hybrid_E2", deployed: DEPLOYED_MODEL.scorer, isRollback: rollback },
+    /** The committed stacker (rollback mode only), for the exact explanation. */
+    stacker,
+    scoreReference,
+    reference,
     scoreReferenceCaveat: scoreReference.caveat,
     /** Training medians per class for a feature (the comparison-ruler marks). */
     medians: (survey, feature) => {

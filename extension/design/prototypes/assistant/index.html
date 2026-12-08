@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pulsar Assistant (consolidated prototype, synthetic data)</title>
+    <link rel="stylesheet" href="assistant.css" />
+    <script type="module" src="assistant.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 16 16"><path d="M2 4h7M13 4h1M2 8h2M8 8h6M2 12h8M14 12h0" /><circle cx="11" cy="4" r="1.6" /><circle cx="6" cy="8" r="1.6" /><circle cx="12" cy="12" r="1.6" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8 10 12.5" /></symbol>
+      <symbol id="i-next" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></symbol>
+      <symbol id="i-caution" viewBox="0 0 16 16"><path d="M8 2.2 14.5 13.5h-13Z" /><path d="M8 6.5v3.2M8 11.6v.2" /></symbol>
+      <symbol id="i-out" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 4.8V8.6M8 10.9v.2" /></symbol>
+      <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 7.2v4M8 4.9v.2" /></symbol>
+      <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
+      <symbol id="i-overview" viewBox="0 0 16 16"><path d="M2.5 3h11M2.5 6.5h11M2.5 10h6M2.5 13.5h8" /></symbol>
+      <symbol id="i-signals" viewBox="0 0 16 16"><path d="M1.5 11h3l1.5-7 2 9.5L9.6 7l1 4h3.9" /></symbol>
+      <symbol id="i-details" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1" /><path d="M5 6h6M5 8.5h6M5 11h3.5" /></symbol>
+    </svg>
+
+    <div class="app">
+      <header class="bar">
+        <div class="brand">
+          <h1>Pulsar Assistant</h1>
+          <button type="button" class="preview-mark" id="preview-mark" aria-describedby="preview-mark-desc">Research preview</button>
+          <span id="preview-mark-desc" class="sr-only">Opens Model information in Details</span>
+        </div>
+        <div class="bar-actions">
+          <button type="button" class="icon-btn" id="search-toggle" aria-expanded="false" aria-controls="search" aria-label="Find a plot ID">
+            <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+          </button>
+          <button type="button" class="icon-btn" id="settings-open" aria-haspopup="dialog" aria-label="Settings">
+            <svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <form class="search" id="search" hidden>
+        <label for="search-input">Plot ID</label>
+        <input id="search-input" name="plot" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. SYN-1041" />
+        <button type="submit" class="btn">Analyze</button>
+      </form>
+
+      <nav class="cand" id="cand" aria-label="Candidates on this page"></nav>
+      <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+
+      <main id="main">
+        <section id="view-overview" class="view" role="tabpanel" aria-labelledby="tab-overview" tabindex="-1"></section>
+        <section id="view-signals" class="view" role="tabpanel" aria-labelledby="tab-signals" tabindex="-1" hidden></section>
+        <section id="view-details" class="view" role="tabpanel" aria-labelledby="tab-details" tabindex="-1" hidden></section>
+      </main>
+
+      <nav class="tabs" aria-label="Workspaces"><div class="tablist" role="tablist" aria-label="Workspaces">
+        <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true" data-view="overview"><svg class="icon" aria-hidden="true"><use href="#i-overview" /></svg>Overview</button>
+        <button type="button" role="tab" id="tab-signals" aria-controls="view-signals" aria-selected="false" tabindex="-1" data-view="signals"><svg class="icon" aria-hidden="true"><use href="#i-signals" /></svg>Signals</button>
+        <button type="button" role="tab" id="tab-details" aria-controls="view-details" aria-selected="false" tabindex="-1" data-view="details"><svg class="icon" aria-hidden="true"><use href="#i-details" /></svg>Details</button>
+      </div></nav>
+    </div>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form method="dialog" class="settings">
+        <div class="settings-head">
+          <h2 id="settings-title">Settings</h2>
+          <button type="submit" class="icon-btn" aria-label="Close settings"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <fieldset>
+          <legend>Theme</legend>
+          <label><input type="radio" name="theme" value="system" checked /> Match the browser</label>
+          <label><input type="radio" name="theme" value="light" /> Light</label>
+          <label><input type="radio" name="theme" value="dark" /> Dark</label>
+        </fieldset>
+        <fieldset>
+          <legend>Model</legend>
+          <label><input type="radio" name="scorer" value="rollback" checked /> <span><span class="mono">hybrid_E2</span><span class="hint block">Rollback model. Its stacker is committed, so this prototype can show the full explanation.</span></span></label>
+          <label><input type="radio" name="scorer" value="deployed" /> <span><span class="mono">hybrid_area_rownorm_v1</span><span class="hint block">Deployed model. Its stacker is local only, so this prototype shows its assessment without the per-input explanation.</span></span></label>
+        </fieldset>
+        <div class="settings-actions">
+          <button type="button" class="btn" id="model-retry">Retry loading the model</button>
+          <button type="button" class="btn" id="cache-clear">Clear cached results</button>
+        </div>
+        <p class="hint" id="settings-note" role="status"></p>
+      </form>
+    </dialog>
+  </body>
+</html>

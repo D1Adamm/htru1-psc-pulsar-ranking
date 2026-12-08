@@ -3,6 +3,11 @@
 Status: **for the owner's review. Nothing has been pushed, deleted, force-pushed or
 rewritten.**
 
+Update (2026-12-07, later): `milestone5-model-selection` has since gained this plan's own
+commit and the Milestone 6 design prototypes. The prototypes are synthetic only: no PSC
+data, no plot IDs, and the same content scans pass. That adds 2 commits to the 47 counted
+below; the fast-forward strategy is unchanged.
+
 All findings below come from:
 - local git;
 - the GitHub API (read-only, through `gh`, which is signed in);

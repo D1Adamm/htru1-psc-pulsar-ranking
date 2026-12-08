@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>PSC Candidate Assistant (prototype: Research Workspace)</title>
+    <link rel="stylesheet" href="workspace.css" />
+    <script type="module" src="workspace.js"></script>
+  </head>
+  <body>
+    <aside class="proto" aria-labelledby="proto-title">
+      <p id="proto-title" class="proto-title">Prototype controls (not part of the panel)</p>
+      <div class="proto-row">
+        <label class="proto-field"
+          >Case
+          <select id="p-case">
+            <option value="" disabled>Pick a case</option>
+          </select>
+        </label>
+        <label class="proto-check"><input id="p-slow" type="checkbox" /> Slow load</label>
+        <label class="proto-check"><input id="p-model" type="checkbox" checked /> Model installed</label>
+        <a class="proto-link" href="#state=empty">Empty page</a>
+      </div>
+    </aside>
+
+    <main id="panel">
+      <header class="masthead">
+        <h1>PSC Candidate Assistant</h1>
+        <p id="status" class="status" role="status" aria-live="polite">Looking for plot IDs on this page…</p>
+      </header>
+
+      <nav id="queue" class="queue" aria-labelledby="queue-heading">
+        <details id="queue-disclosure" open>
+          <summary class="q-bar">
+            <span class="sr-only">Candidate queue: </span>
+            <span id="q-current" class="mono q-current" translate="no"></span>
+            <span id="q-pos" class="q-pos"></span>
+            <span id="q-current-status" class="q-bar-status"></span>
+            <svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.2 3.5 3.6 3.5-3.6" /></svg>
+          </summary>
+          <h2 id="queue-heading" class="q-heading"><span id="queue-heading-text">Found on this page</span> <span id="queue-count" class="q-count"></span></h2>
+          <ul id="queue-list" class="q-list"></ul>
+          <form id="plot-form" class="plot-form" novalidate>
+            <label for="plot-id">Plot ID</label>
+            <div class="plot-form-row">
+              <input id="plot-id" name="plot-id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="e.g. SYN-1041" aria-describedby="plot-id-error" />
+              <button type="submit" class="btn btn-primary">Analyze</button>
+            </div>
+            <p id="plot-id-error" class="field-error" hidden>Enter a plot ID.</p>
+          </form>
+        </details>
+        <div class="q-step">
+          <button id="q-prev" type="button" class="icon-btn" aria-label="Previous candidate">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m9.8 4.2-3.8 3.8 3.8 3.8" /></svg>
+          </button>
+          <button id="q-next" type="button" class="icon-btn" aria-label="Next candidate">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6.2 4.2 3.8 3.8-3.8 3.8" /></svg>
+          </button>
+        </div>
+      </nav>
+
+      <section id="candidate" class="candidate" aria-labelledby="cand-heading"></section>
+    </main>
+  </body>
+</html>

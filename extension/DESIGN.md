@@ -429,9 +429,13 @@ Milestone 6 starts here.
 | The reused-data caveat appears in both the score block and the footer | §9.16 |
 | axe-core (synthetic preview, 320 and 420 px): `aria-label` on a plain `div` (`#detected`, serious); the indicator caution text fails contrast in light mode (serious); no `main` landmark (moderate) | §8 |
 | Not yet checked at 320 px, at 200% zoom, or under `forced-colors` | §10 |
+| The withheld hint (`render.js`) says the indicators "still apply" even when the band warning says their typical values may not (found in the Milestone 6 prototype review) | §1.3, §1.4 |
 
 ## 13. Amendments
 
 - 2026-12-07: adopted. Same day: pinned references added (`design/reference/`), axe-core
   4.14.1 pinned as a dev dependency, and `tools/design-check.mjs` written; the first
   baseline axe findings were added to §12.
+- 2026-12-07: three synthetic Milestone 6 prototypes (`design/prototypes/`) built and
+  critiqued (`design/reviews/2026-12-07-m6-*.md`); one panel gap they exposed added to
+  §12. No rule changed.

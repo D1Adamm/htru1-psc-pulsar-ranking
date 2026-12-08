@@ -1,0 +1,1248 @@
+/* Research Workspace prototype. Tokens are DESIGN.md §5, exactly. */
+
+:root {
+  color-scheme: light dark;
+  --ground: #f6f7f8;
+  --sheet: #ffffff;
+  --ink: #16191d;
+  --ink-2: #474e59;
+  --ink-3: #68707c;
+  --rule: #dcdfe4;
+  --rule-strong: #868d97;
+  --class-pulsar: #0072b2;
+  --class-rfi: #c4520a;
+  --class-noise: #7d838c;
+  --caution-ink: #8a5a00;
+  --caution-bg: #fff5dc;
+  --out-ink: #b42318;
+  --out-bg: #fdeceb;
+  --plot-ink: #16191d;
+  --masked: #e8d9b0;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #141619;
+    --sheet: #1b1e22;
+    --ink: #e7e9ec;
+    --ink-2: #b4bac3;
+    --ink-3: #8f96a0;
+    --rule: #2e3237;
+    --rule-strong: #6b717a;
+    --class-pulsar: #56b4e9;
+    --class-rfi: #e69f00;
+    --class-noise: #9aa1ab;
+    --caution-ink: #e6b450;
+    --caution-bg: #33280f;
+    --out-ink: #f08b80;
+    --out-bg: #3a1b19;
+    --plot-ink: #e7e9ec;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 13px/1.45 var(--font);
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+dl,
+figure {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------ prototype controls */
+
+.proto {
+  margin: 0;
+  padding: 6px 12px 8px;
+  border-bottom: 1px dashed var(--rule-strong);
+  background-color: var(--sheet);
+  font-size: 12px;
+}
+
+.proto-title {
+  color: var(--ink-2);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.proto-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.proto-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.proto-field select {
+  min-height: 24px;
+  max-width: 220px;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background-color: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+}
+
+.proto-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+}
+
+.proto-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.proto-link {
+  color: var(--ink);
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ------------------------------------------------------------ panel */
+
+main {
+  max-width: 560px;
+  padding: 10px 12px 32px;
+}
+
+.masthead {
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.status {
+  color: var(--ink-2);
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 19px;
+}
+
+.status.error {
+  color: var(--out-ink);
+}
+
+.status .icon {
+  margin-top: 1px;
+}
+
+/* ------------------------------------------------------------ queue */
+
+.queue {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.q-bar {
+  display: none;
+}
+
+.q-step {
+  display: none;
+}
+
+.q-heading {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.q-count {
+  color: var(--ink-2);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-list {
+  list-style: none;
+  padding: 2px;
+  margin: 0 -2px;
+  max-height: calc(5.5 * 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.q-list li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.q-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.q-row:hover {
+  border-color: var(--rule-strong);
+}
+
+.q-row[aria-current="true"] {
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.q-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.q-note {
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.q-status {
+  flex: none;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.q-num {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+.q-row[aria-current="true"] .q-num {
+  font-weight: 600;
+}
+
+.q-struck {
+  color: var(--ink-3);
+}
+
+.q-muted {
+  color: var(--ink-3);
+}
+
+.q-error {
+  color: var(--out-ink);
+}
+
+.plot-form {
+  margin-top: 8px;
+}
+
+.plot-form label {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 2px;
+}
+
+.plot-form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.plot-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  padding: 2px 8px;
+  font: 12px var(--mono);
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+}
+
+.plot-form input::placeholder {
+  color: var(--ink-3);
+}
+
+.plot-form input[aria-invalid="true"] {
+  border-color: var(--out-ink);
+}
+
+.field-error {
+  color: var(--out-ink);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* Below 420 px the queue collapses into a disclosure showing the current candidate. */
+@media (max-width: 419px) {
+  .q-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 8px;
+    margin-right: 68px; /* room for previous / next */
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    background: var(--sheet);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .q-bar::-webkit-details-marker {
+    display: none;
+  }
+
+  .q-current {
+    font-weight: 600;
+    min-width: 0;
+  }
+
+  .q-pos {
+    color: var(--ink-2);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .q-bar-status {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .chevron {
+    transition: transform 120ms ease-out;
+  }
+
+  details[open] > .q-bar .chevron {
+    transform: rotate(180deg);
+  }
+
+  details[open] > .q-heading {
+    margin-top: 8px;
+  }
+
+  .q-step {
+    display: flex;
+    gap: 4px;
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .queue.is-empty .q-bar,
+  .queue.is-empty .q-step {
+    display: none;
+  }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-btn:disabled {
+  color: var(--ink-3);
+  border-color: var(--rule);
+  cursor: default;
+}
+
+/* ------------------------------------------------------------ buttons */
+
+.btn {
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--ground);
+  border: 1px solid var(--ink);
+}
+
+.btn-secondary {
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+}
+
+.btn-secondary:hover {
+  border-color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ------------------------------------------------------------ candidate */
+
+.candidate {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+
+.identity {
+  margin-bottom: 8px;
+}
+
+.identity h2 {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.identity h2 .mono {
+  font-size: 14px;
+}
+
+.ident-line {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.loading {
+  color: var(--ink-2);
+}
+
+.empty h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.empty p {
+  color: var(--ink-2);
+}
+
+/* Notices: tinted, full 1 px border, icon and words. No stripe. */
+.notice {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.notice > .icon {
+  margin-top: 1px;
+}
+
+.notice p + p {
+  margin-top: 4px;
+}
+
+.notice-title {
+  font-weight: 600;
+}
+
+.notice-out {
+  background: var(--out-bg);
+  border-color: var(--out-ink);
+  color: var(--ink);
+}
+
+.notice-out > .icon,
+.notice-out .notice-title {
+  color: var(--out-ink);
+}
+
+.notice-caution {
+  background: var(--caution-bg);
+  border-color: var(--caution-ink);
+  color: var(--ink);
+}
+
+.notice-caution > .icon,
+.notice-caution .notice-title {
+  color: var(--caution-ink);
+}
+
+.score-block + .notice {
+  margin-top: 8px;
+}
+
+.notice-meaning {
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------ tabs */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap; /* at 200% zoom the four tabs wrap instead of scrolling sideways (M6 critique) */
+  gap: 2px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 12px;
+}
+
+.tab {
+  min-height: 32px;
+  padding: 4px 8px;
+  margin-bottom: -1px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+
+.panel:focus-visible {
+  outline-offset: 4px;
+}
+
+.panel h3 {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ score block */
+
+.score-block {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 10px 12px 12px;
+}
+
+.score-block h3 {
+  margin-bottom: 4px;
+}
+
+.readout-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.readout {
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.score-note {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.readout-row .score-note {
+  flex: 1;
+  min-width: 0;
+}
+
+.is-struck .readout {
+  color: var(--ink-3);
+}
+
+.is-struck .readout s {
+  text-decoration-thickness: 2px;
+}
+
+.score-reason {
+  margin: 4px 0;
+}
+
+.is-withheld .score-reason {
+  font-weight: 600;
+}
+
+.strip-figure {
+  margin-top: 8px;
+}
+
+.strip-figure figcaption {
+  margin-top: 4px;
+}
+
+.ruler-slot {
+  width: 100%;
+  min-height: 33px;
+}
+
+.strip-slot {
+  min-height: 79px;
+}
+
+.ruler {
+  display: block;
+  overflow: visible;
+}
+
+.sentences {
+  list-style: none;
+  padding: 0;
+  margin-top: 6px;
+}
+
+.sentences li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sentences .glyph {
+  flex: none;
+  position: relative;
+  top: 1px;
+}
+
+.synthetic-caveat {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--caution-ink);
+}
+
+.synthetic-caveat .icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+
+.score-block > .score-note:last-child {
+  margin-top: 6px;
+}
+
+/* ruler marks and text (CSS overrides presentation attributes) */
+.r-axis {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+}
+
+.r-guide {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.r-tick {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.r-label,
+.r-end,
+.r-tick-label {
+  font: 11px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.r-label {
+  fill: var(--ink-2);
+}
+
+.r-end {
+  fill: var(--ink-3);
+}
+
+.r-tick-label {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+circle.m-known_pulsar {
+  fill: var(--class-pulsar);
+}
+
+g.m-rfi {
+  stroke: var(--class-rfi);
+}
+
+circle.m-noise {
+  stroke: var(--class-noise);
+}
+
+/* ------------------------------------------------------------ indicators */
+
+.top-indicators {
+  margin-top: 24px;
+}
+
+.top-indicators > .hint {
+  margin-top: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 6px 0 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ind {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ind:last-of-type {
+  border-bottom: 0;
+}
+
+.ind-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ind-head-long {
+  flex-direction: column;
+  gap: 0;
+}
+
+.ind-head-long .ind-value {
+  text-align: left;
+}
+
+.ind-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.panel .ind-head-long {
+  flex-direction: column;
+  gap: 0;
+}
+
+.ind-head-long .ind-value {
+  text-align: left;
+}
+
+.ind-name {
+  font-size: 13px;
+}
+
+.ind-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.caution-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--caution-ink);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.caution-mark .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.ind-detail {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  margin: 2px 0 2px;
+}
+
+.ind-typical {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ind .notice {
+  margin: 8px 0 0;
+}
+
+.disclosure {
+  margin-top: 6px;
+}
+
+.disclosure > summary {
+  min-height: 24px;
+  display: list-item;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 12px;
+  padding: 3px 0;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 2px;
+}
+
+.disclosure > p {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin: 2px 0 4px;
+}
+
+.see-all {
+  margin-top: 8px;
+}
+
+.see-all a,
+.panel a {
+  color: var(--ink);
+  text-underline-offset: 2px;
+  display: inline-block;
+  padding: 3px 0;
+  min-height: 24px;
+}
+
+/* ------------------------------------------------------------ plots */
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  width: max-content;
+  max-width: 100%;
+}
+
+.seg {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.seg + .seg {
+  border-left: 1px solid var(--rule-strong);
+}
+
+.seg[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.seg:focus-visible {
+  outline-offset: -4px;
+  outline-color: currentColor;
+}
+
+@media (max-width: 419px) {
+  .segmented {
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+  .seg + .seg {
+    border-left: 0;
+  }
+  .seg:nth-child(even) {
+    border-left: 1px solid var(--rule-strong);
+  }
+  .seg:nth-child(n + 3) {
+    border-top: 1px solid var(--rule-strong);
+  }
+}
+
+.plot-figure {
+  margin: 0;
+}
+
+.plot-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  row-gap: 6px;
+}
+
+.plot-frame {
+  position: relative;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.plot-frame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  forced-color-adjust: none;
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+/* Heatmaps stay light in both themes, so the cursor there is white with a dark outline (fixed, both themes),
+   fill, drawn only as two short ticks at the top and bottom edges: it never covers the data. */
+.cursor-heat {
+  width: 0;
+}
+
+.cursor-heat::before,
+.cursor-heat::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 14px;
+  background: #ffffff;
+  border: 1.5px solid #16191d;
+}
+
+.cursor-heat::before {
+  top: -1.5px;
+}
+
+.cursor-heat::after {
+  bottom: -1.5px;
+}
+
+.cursor-line {
+  width: 0;
+  border-left: 1px dashed var(--ink);
+}
+
+.y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+}
+
+.y-title {
+  color: var(--ink-2);
+}
+
+.x-ticks {
+  position: relative;
+  height: 14px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink-3);
+  margin-top: -2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.x-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.x-ticks span:first-child {
+  transform: none;
+}
+
+.x-ticks span:last-child {
+  transform: translateX(-100%);
+}
+
+.plot-figure figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.plot-figure figcaption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.masked-note {
+  white-space: normal;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  background: var(--masked);
+  border: 1px solid var(--rule-strong);
+  forced-color-adjust: none;
+}
+
+.cursor-control {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.cursor-control label {
+  display: block;
+  font-weight: 600;
+}
+
+.cursor-range {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  margin: 2px 0;
+  accent-color: var(--ink);
+}
+
+.cursor-readout {
+  font-variant-numeric: tabular-nums;
+  min-height: 19px;
+}
+
+/* ------------------------------------------------------------ details */
+
+.panel h3 + .facts,
+.panel h3 + p {
+  margin-top: 4px;
+}
+
+.panel .facts + h3,
+.panel .disclosure + h3,
+.panel .hint + h3 {
+  margin-top: 20px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 12px;
+}
+
+.facts dt {
+  color: var(--ink-2);
+}
+
+.facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 339px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .facts dd + dt {
+    margin-top: 4px;
+  }
+}
+
+.kv {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kv th,
+.kv td {
+  text-align: left;
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.kv thead th {
+  color: var(--ink-2);
+}
+
+.kv td {
+  text-align: right;
+}
+
+.error-view .actions {
+  margin-top: 0;
+}
+
+/* ------------------------------------------------------------ motion and forced colours */
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .r-axis,
+  .r-tick {
+    stroke: CanvasText;
+  }
+  .r-guide {
+    stroke: GrayText;
+  }
+  .r-label,
+  .r-end,
+  .r-tick-label {
+    fill: CanvasText;
+  }
+  circle.m-known_pulsar {
+    fill: CanvasText;
+  }
+  g.m-rfi,
+  circle.m-noise {
+    stroke: CanvasText;
+  }
+  .tab[aria-selected="true"] {
+    border-bottom-color: Highlight;
+  }
+  .q-row[aria-current="true"] {
+    border-color: Highlight;
+  }
+  .seg[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .notice {
+    border-color: CanvasText;
+  }
+  .icon {
+    stroke: CanvasText;
+  }
+}

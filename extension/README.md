@@ -247,6 +247,11 @@ perf/                         benchmark results (Milestone 3 baseline, Milestone
 tests/                        node --test suites and synthetic fixtures
 ```
 
+## Design
+
+Visual and interaction rules, the anti-slop list and the screenshot-critique workflow
+are in [`DESIGN.md`](DESIGN.md). Every UI change follows it.
+
 ## Status
 
 - **Milestone 1:** side panel, detection, the authorized fetch, physical indicators.

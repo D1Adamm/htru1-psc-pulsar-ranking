@@ -1,219 +1,861 @@
-// Render one analysis result into the side panel DOM. Uses textContent only, so
-// strings from PSC metadata can never inject markup.
+// Side panel views (Milestone 6): Overview, Signals and Details, ported from the
+// consolidated prototype (design/prototypes/assistant/, DESIGN.md §13).
+//
+// Overview answers "what is this, and should I look at it now?"; Signals holds the
+// interactive evidence; Details holds everything else (raw score, held-out reference,
+// model output, metadata, coverage, all features, model information, diagnostics).
+// The assessment follows the EXP-017 rule exactly (./assess.js); nothing here adds a
+// threshold, a probability or a confidence.
+//
+// Text from PSC metadata only ever reaches the DOM as text nodes (no innerHTML).
 
-import { maskedRows } from "../core/display.js";
-import { columnMean } from "../core/features.js";
-import { heatmap, linePlot } from "./plots.js";
+import { CLASS_WORDS, assess, priorityBand } from "./assess.js";
+import { dmPlot, halfPeakBins, miniProfile, minus, phaseView, priorityRuler, profileOf } from "./plots.js";
+import { CLASSES, mark, ruler } from "./rulers.js";
 
-const $ = (id) => document.getElementById(id);
+const $ = (sel, root = document) => root.querySelector(sel);
+const SVGNS = "http://www.w3.org/2000/svg";
 
-export function el(tag, props = {}, children = []) {
+/** Element builder: h("p.class#id", {attrs}, ...children). Strings become text nodes. */
+export function h(spec, attrs = {}, ...children) {
+  const [, tag = "div", rest = ""] = /^([a-z0-9]+)?(.*)$/i.exec(spec);
   const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (key === "text") node.textContent = value;
-    else if (key === "class") node.className = value;
-    else node.setAttribute(key, value);
+  for (const part of rest.match(/[.#][^.#]+/g) ?? []) part[0] === "." ? node.classList.add(part.slice(1)) : (node.id = part.slice(1));
+  if (attrs && (typeof attrs !== "object" || attrs instanceof Node || Array.isArray(attrs))) {
+    children.unshift(attrs);
+    attrs = {};
   }
-  for (const child of [].concat(children)) if (child) node.append(child);
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const c of children.flat(Infinity)) if (c !== null && c !== undefined && c !== false) node.append(c instanceof Node ? c : String(c));
   return node;
 }
 
-const fmt = (v, digits = 2, unit = "") => (v === null || v === undefined ? "—" : `${Number(v).toFixed(digits)}${unit}`);
+const icon = (name, cls = "icon") => {
+  const s = document.createElementNS(SVGNS, "svg");
+  s.setAttribute("class", cls);
+  s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS(SVGNS, "use");
+  u.setAttribute("href", `#i-${name}`);
+  s.append(u);
+  return s;
+};
 
-export function renderResult(id, result, { onComputeAnyway, onRetryModel } = {}) {
-  const s = result.summary;
-  const facts = [
-    ["Plot ID", id],
-    ["Telescope", s.telescope ?? "—"],
-    ["Candidate", s.candidate ?? "—"],
-    ["Period", fmt(s.periodMs, 3, " ms")],
-    ["Best DM", fmt(s.bestDm, 2, " pc cm⁻³")],
-    ["PRESTO sigma", fmt(s.sigma, 1)],
-    ["Band", s.frequencyMHz ? `${s.frequencyMHz[0].toFixed(0)}–${s.frequencyMHz[1].toFixed(0)} MHz` : "—"],
-    ["MJD", fmt(s.mjd, 3)],
-    ["Arrays", `${s.shape.subbands} subbands × ${s.shape.subints} subints × ${s.shape.phaseBins} bins`],
-    [
-      "Compared with",
-      (result.survey ? `${result.survey.toUpperCase()} training data` : "both training surveys") +
-        (result.warnings.some((w) => w.code === "band-unseen") ? " (different observing band)" : ""),
-    ],
-  ];
-  $("facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+/** The class glyph (● ✕ ○) as SVG, or a neutral mark for inconclusive / unsupported. */
+function glyph(kind) {
+  const s = document.createElementNS(SVGNS, "svg");
+  s.setAttribute("viewBox", "0 0 14 14");
+  s.setAttribute("class", "glyph");
+  s.setAttribute("aria-hidden", "true");
+  if (CLASS_WORDS[kind]) mark(s, kind, 7, 7, 5);
+  else {
+    const c = document.createElementNS(SVGNS, "circle");
+    for (const [k, v] of Object.entries({ cx: 7, cy: 7, r: 5, fill: "none", stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": kind === "inconclusive" ? "2.4 2" : "none" })) c.setAttribute(k, v);
+    s.append(c);
+    if (kind === "unsupported") {
+      const l = document.createElementNS(SVGNS, "line");
+      for (const [k, v] of Object.entries({ x1: 4, x2: 10, y1: 7, y2: 7, stroke: "var(--ink-2)", "stroke-width": 1.5 })) l.setAttribute(k, v);
+      s.append(l);
+    }
+  }
+  return s;
+}
 
-  $("warnings-section").hidden = result.warnings.length === 0;
-  $("warnings").replaceChildren(...result.warnings.map((w) => el("li", { class: w.level, text: w.message })));
+function legendMark(key) {
+  const s = document.createElementNS(SVGNS, "svg");
+  s.setAttribute("viewBox", "0 0 10 10");
+  s.setAttribute("class", "lg-mark");
+  s.setAttribute("aria-hidden", "true");
+  mark(s, key, 5, 5, 3.5);
+  return s;
+}
 
-  $("score").replaceChildren(...renderScore(result, onComputeAnyway, onRetryModel));
+function tickMark() {
+  const s = document.createElementNS(SVGNS, "svg");
+  s.setAttribute("viewBox", "0 0 10 10");
+  s.setAttribute("class", "lg-mark");
+  s.setAttribute("aria-hidden", "true");
+  const l = document.createElementNS(SVGNS, "line");
+  for (const [k, v] of Object.entries({ x1: 5, x2: 5, y1: 0, y2: 10, stroke: "var(--ink)", "stroke-width": 2 })) l.setAttribute(k, v);
+  s.append(l);
+  return s;
+}
 
-  $("indicators").replaceChildren(
-    ...result.indicators.map((item) =>
-      el("article", { class: "indicator" }, [
-        el("div", { class: "head" }, [el("span", { text: item.label }), el("span", { class: "value", text: item.value })]),
-        item.detail ? el("p", { class: "detail", text: item.detail }) : null,
-        el("p", { class: "typical", text: `Typical in training. ${item.typical.join(" · ")}` }),
-        item.caution ? el("p", { class: "caution", text: item.caution }) : null,
-        el("details", {}, [el("summary", { text: "What this means" }), el("p", { text: item.help })]),
-      ]),
+const SURVEY = { ao327: { name: "AO327", site: "Arecibo" }, gbncc: { name: "GBNCC", site: "Green Bank" } };
+const fmtPeriod = (ms) => (Number.isFinite(ms) ? (ms >= 1000 ? `${(ms / 1000).toFixed(3)} s` : `${ms.toFixed(ms < 10 ? 3 : ms < 100 ? 2 : 1)} ms`) : "not given");
+const fmtDm = (dm) => (Number.isFinite(dm) ? dm.toFixed(1) : "not given");
+const fmtNum = (v, d = 2) => (Number.isFinite(v) ? minus(v.toFixed(d)) : "–");
+const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Usable width inside a view (panel width capped at 560, minus 12 px padding each side). */
+const contentWidth = () => Math.min(document.documentElement.clientWidth, 560) - 24;
+const band = (s) => (s.frequencyMHz ? `${Math.round(s.frequencyMHz[0])}–${Math.round(s.frequencyMHz[1])} MHz` : "band not given");
+
+// ------------------------------------------------------------------------------- state
+
+/**
+ * S.page: what is on screen. One of
+ *   {kind: "message", title, text, error, retry}  no result (not a PSC page, no plot, failure)
+ *   {kind: "loading", id}
+ *   {kind: "result", id, result, assessment, ctx}
+ * S.candidates: plot IDs found on the PSC page, for the candidate bar.
+ */
+const S = {
+  view: "overview",
+  page: { kind: "message", title: "Looking for a PSC page…", text: "" },
+  candidates: [],
+  seen: new Map(),
+  handlers: {},
+  signalsFor: null,
+  signals: null,
+};
+
+/** Wire the static shell (tabs, search, settings) once. */
+export function initPanel(handlers) {
+  S.handlers = handlers;
+  for (const tab of document.querySelectorAll('[role="tab"]')) {
+    tab.addEventListener("click", () => showView(tab.dataset.view));
+    tab.addEventListener("keydown", (ev) => {
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const i = tabs.indexOf(tab);
+      const j = ev.key === "ArrowRight" ? (i + 1) % tabs.length : ev.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : -1;
+      if (j < 0) return;
+      ev.preventDefault();
+      tabs[j].focus();
+      showView(tabs[j].dataset.view);
+    });
+  }
+  $("#search-toggle").addEventListener("click", () => toggleSearch());
+  $("#search").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const id = $("#search-input").value.trim();
+    if (!id) return;
+    toggleSearch(false);
+    S.handlers.analyze?.(id);
+  });
+  $("#search").addEventListener("keydown", (ev) => ev.key === "Escape" && (toggleSearch(false), $("#search-toggle").focus()));
+  $("#settings-open").addEventListener("click", () => {
+    for (const i of document.querySelectorAll('#settings input[name="theme"]')) i.checked = i.value === (document.documentElement.dataset.theme ?? "system");
+    $("#settings-note").textContent = "";
+    $("#settings").showModal();
+  });
+  $("#settings").addEventListener("change", (ev) => ev.target.name === "theme" && S.handlers.theme?.(ev.target.value));
+  $("#model-retry").addEventListener("click", async () => {
+    $("#settings-note").textContent = "Loading the model…";
+    $("#settings-note").textContent = (await S.handlers.reloadModel?.()) ?? "";
+  });
+  $("#cache-clear").addEventListener("click", () => {
+    S.handlers.clearCache?.();
+    $("#settings-note").textContent = "Cached plots and scores cleared.";
+  });
+  let width = document.documentElement.clientWidth;
+  new ResizeObserver(() => {
+    const now = document.documentElement.clientWidth;
+    if (Math.abs(now - width) < 8) return;
+    width = now;
+    redraw();
+  }).observe(document.documentElement);
+}
+
+export function toggleSearch(force) {
+  const form = $("#search");
+  const open = force ?? form.hidden;
+  form.hidden = !open;
+  $("#search-toggle").setAttribute("aria-expanded", String(open));
+  if (open) $("#search-input").focus();
+}
+
+const tell = (text) => {
+  $("#status").textContent = text;
+};
+
+export function showView(view, { section = null } = {}) {
+  S.view = view;
+  for (const tab of document.querySelectorAll('[role="tab"]')) {
+    const on = tab.dataset.view === view;
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+  }
+  for (const v of ["overview", "signals", "details"]) $(`#view-${v}`).hidden = v !== view;
+  if (view === "signals") ensureSignals();
+  if (view === "details") openSection(section);
+  scrollTo(0, 0);
+}
+
+/** The plot IDs found on the PSC page ({id, own}). */
+export function setCandidates(candidates) {
+  S.candidates = candidates;
+  renderCand();
+}
+
+export function showMessage({ title, text = "", error = false, retry = null, actions = [] }) {
+  S.page = { kind: "message", title, text, error, retry, actions };
+  tell(text ? `${title} ${text}` : title);
+  renderAll();
+}
+
+export function showLoading(id, text) {
+  S.page = { kind: "loading", id, text };
+  tell(`Loading plot ${id}.`);
+  renderAll();
+}
+
+/**
+ * ctx: {stacker, scoreReference, medians(survey, feature), trainingRanges, model, artifacts,
+ *       onComputeAnyway, onRetryModel, diagnostics()}
+ */
+export function showResult(id, result, ctx) {
+  const assessment = assess(result, { stacker: ctx.stacker, medians: ctx.medians, scoreReference: ctx.scoreReference });
+  S.page = { kind: "result", id, result, assessment, ctx };
+  S.seen.set(id, assessment);
+  tell(`Showing plot ${id}: ${assessment.headline}.`);
+  renderAll();
+  return assessment;
+}
+
+/** Re-render the diagnostics section (after cache or model changes), keeping it open or shut. */
+export function refreshDiagnostics() {
+  const sec = $("#sec-diagnostics");
+  if (!sec || S.page.kind !== "result") return;
+  const open = sec.open;
+  sec.replaceWith(diagnosticsSection(S.page.result, S.page.ctx));
+  $("#sec-diagnostics").open = open;
+}
+
+function renderAll() {
+  renderCand();
+  renderOverview();
+  renderDetails();
+  $("#view-signals").replaceChildren();
+  S.signals = null;
+  S.signalsFor = null;
+  if (S.view === "signals") ensureSignals();
+}
+
+/** Redraw size- and theme-dependent pieces, keeping open disclosures. */
+export function redraw() {
+  if (S.page.kind !== "result") return;
+  renderOverview();
+  const open = [...document.querySelectorAll("#view-details details[open]")].map((d) => d.dataset.sec);
+  renderDetails(open);
+  if (S.view === "signals" && S.signals) {
+    const list = $("#view-signals .mlist");
+    if (list) {
+      const was = [...list.querySelectorAll("details")].map((d) => d.open);
+      const next = signalMeasurements(S.page.result, S.page.assessment, S.page.ctx);
+      next.querySelectorAll("details").forEach((d, i) => (d.open = was[i]));
+      list.replaceWith(next);
+    }
+    S.signals.pv.resetImages();
+    S.signals.pv.redraw();
+    S.signals.dm?.redraw();
+  }
+}
+
+// ------------------------------------------------------------------------------- candidate bar
+
+const queueNote = (a) => (a.state === "assessed" ? `${CLASS_WORDS[a.modelClass].short}, ${a.priority ? `${a.priority.label.toLowerCase()} priority` : "no band"}` : a.state === "inconclusive" ? "inconclusive" : "not assessed");
+
+function currentId() {
+  return S.page.kind === "result" || S.page.kind === "loading" ? S.page.id : null;
+}
+
+function renderCand() {
+  const nav = $("#cand");
+  const id = currentId();
+  if (!id) {
+    nav.hidden = true;
+    return nav.replaceChildren();
+  }
+  nav.hidden = false;
+  const ids = S.candidates.map((c) => c.id);
+  const i = ids.indexOf(id);
+  const r = S.page.kind === "result" ? S.page.result : null;
+  const sv = SURVEY[r?.survey];
+  const sub = r ? (sv ? `${sv.name} survey, ${sv.site}` : `${r.summary.telescope ?? "Unknown telescope"}, ${band(r.summary)}`) : "Loading…";
+  const step = (delta) => {
+    const j = i < 0 ? 0 : (i + delta + ids.length) % ids.length;
+    S.handlers.analyze?.(ids[j]);
+  };
+  const several = ids.length > 1 || (ids.length === 1 && i < 0);
+  nav.replaceChildren(
+    several ? h("button.icon-btn", { type: "button", "aria-label": "Previous plot on this page", onclick: () => step(-1) }, icon("prev")) : h("span"),
+    h("div.cand-id", h("span.cand-label", "Plot"), h("span.mono.cand-plot", id), h("span.cand-sub", sub)),
+    ids.length
+      ? h(
+          "button.cand-count",
+          { type: "button", "aria-expanded": "false", "aria-controls": "queue", "aria-label": i >= 0 ? `Plot ${i + 1} of ${ids.length} on this page. Show all` : `Show the ${ids.length} plots on this page`, onclick: (e) => toggleQueue(e.currentTarget) },
+          i >= 0 ? `${i + 1} of ${ids.length}` : `${ids.length} on page`,
+        )
+      : h("span"),
+    several ? h("button.icon-btn", { type: "button", "aria-label": "Next plot on this page", onclick: () => step(1) }, icon("next")) : h("span"),
+    h(
+      "div.queue#queue",
+      { hidden: true },
+      h(
+        "ul",
+        { "aria-label": "Plots on this page" },
+        S.candidates.map((c) => {
+          const seen = S.seen.get(c.id);
+          return h(
+            "li",
+            h(
+              "button.queue-item",
+              { type: "button", "aria-current": c.id === id ? "true" : null, onclick: () => S.handlers.analyze?.(c.id) },
+              h("span.mono", c.id),
+              h("span.queue-note", seen ? queueNote(seen) : c.own ? "this page" : ""),
+            ),
+          );
+        }),
+      ),
+    ),
+  );
+}
+
+function toggleQueue(btn) {
+  const q = $("#queue");
+  const open = q.hidden;
+  q.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  if (open) (q.querySelector("[aria-current]") ?? q.querySelector("button"))?.focus();
+}
+
+// ------------------------------------------------------------------------------- shared blocks
+
+function stateBlock() {
+  const p = S.page;
+  if (p.kind === "loading") return h("div.state.is-loading", { "aria-busy": "true" }, h("p.state-title", `Loading plot ${p.id}…`), h("p.hint", p.text ?? "Fetching its arrays from PSC, then analyzing them in this browser."));
+  if (p.kind === "message") {
+    return h(
+      `div.state${p.error ? ".is-error" : ""}`,
+      p.error ? { role: "alert" } : {},
+      h("h2.state-title", p.error ? icon("out") : null, p.title),
+      p.text ? h("p", p.text) : null,
+      h(
+        "div.actions",
+        p.retry ? h("button.btn", { type: "button", onclick: p.retry }, "Try again") : null,
+        ...(p.actions ?? []).map((a) => h("button.btn", { type: "button", onclick: a.run }, a.label)),
+        h("button.btn", { type: "button", onclick: () => toggleSearch(true) }, icon("search"), "Find a plot ID"),
+      ),
+    );
+  }
+  return null;
+}
+
+function notice(c) {
+  return h(`div.notice.${c.level === "major" ? "is-out" : "is-caution"}`, icon(c.level === "major" ? "out" : "caution"), h("p", c.text));
+}
+
+// ------------------------------------------------------------------------------- overview
+
+function renderOverview() {
+  const view = $("#view-overview");
+  const state = stateBlock();
+  if (state) return view.replaceChildren(state);
+  const { result: r, assessment: a, ctx } = S.page;
+  const majors = a.cautions.filter((c) => c.level === "major");
+  const minors = a.cautions.filter((c) => c.level !== "major" && !c.code.startsWith("counter-"));
+  view.replaceChildren(
+    ...[
+      ...majors.map(notice),
+      assessmentBlock(r, a, ctx),
+      minors.length ? h("section.cautions", { "aria-labelledby": "cautions-h" }, h("h2.sr-only#cautions-h", "Cautions for this candidate"), minors.map(notice)) : null,
+      h(
+        "dl.vitals",
+        h("div", h("dt", "Period"), h("dd", fmtPeriod(r.summary.periodMs))),
+        h("div", h("dt", "Dispersion measure"), h("dd", fmtDm(r.summary.bestDm), h("span.unit", " pc cm⁻³"))),
+      ),
+      profileBlock(r),
+      measurementsBlock(r, a),
+      h("p.footnote", "Analyzed in this browser. Only the plot request goes to PSC, with your sign-in."),
+    ].filter(Boolean),
+  );
+  const c = $("#mini-profile", view);
+  if (c) miniProfile(c, profileOf(r.payload));
+}
+
+function assessmentBlock(r, a, ctx) {
+  const kind = a.state === "assessed" ? a.modelClass : a.state;
+  const sub =
+    a.state === "assessed"
+      ? `The model's output is most similar to ${CLASS_WORDS[a.modelClass].noun} in its training data.`
+      : a.state === "inconclusive"
+        ? a.inconclusiveBecause.join(" ")
+        : a.why;
+  return h(
+    "section.assess",
+    { "aria-labelledby": "assess-h" },
+    h("h2.kicker#assess-h", "Candidate assessment"),
+    h(`p.headline.is-${kind}`, glyph(kind), h("span", a.headline)),
+    h("p.sub", sub),
+    a.state !== "unsupported" && a.why ? h("p.why", a.why) : null,
+    a.cautions.filter((c) => c.code.startsWith("counter-")).map((c) => h("p.inline-caution", icon("caution"), h("span", c.text))),
+    priorityBlock(r, a, ctx),
+  );
+}
+
+function priorityBlock(r, a, ctx) {
+  const score = r.score;
+  const head = (label, cls = "") => h("div.priority-head", h("h3", "Review priority"), h(`strong.band${cls}`, label));
+  if (!score.available) {
+    return h(
+      "div.priority",
+      head("None", ".is-none"),
+      score.withheld && ctx.onComputeAnyway
+        ? h("div.actions", h("button.btn", { type: "button", onclick: (e) => ((e.currentTarget.disabled = true), (e.currentTarget.textContent = "Computing…"), ctx.onComputeAnyway()) }, "Compute score anyway"))
+        : null,
+      !score.withheld ? h("p.band-text", score.reason) : null,
+      !score.withheld && ctx.onRetryModel ? h("div.actions", h("button.btn", { type: "button", onclick: (e) => ((e.currentTarget.disabled = true), ctx.onRetryModel()) }, "Retry loading the model")) : null,
+    );
+  }
+  // For an out-of-coverage score the band rule does not apply; the ruler is still drawn, struck.
+  const p = a.priority ?? priorityBand(score.value, ctx.scoreReference, r.survey);
+  if (!p) return h("div.priority", head("None", ".is-none"), h("p.band-text", `No held-out reference for ${r.summary.telescope ?? "this telescope"} in this build.`));
+  const sv = SURVEY[r.survey]?.name ?? r.survey;
+  return h(
+    "div.priority",
+    head(a.priority ? a.priority.label : "No band", a.priority ? `.is-${a.priority.band}` : ".is-none"),
+    priorityRuler({ value: score.value, priority: p, struck: !a.priority, width: contentWidth() - 26, label: `${a.priority ? a.priority.text : "Computed outside the training coverage, so no band."} Ruler of held-out ${sv} examples: ${p.pulsar.units} known-pulsar sources, ${p.other.units} RFI nights and noise observations.` }),
+    h(
+      "p.legend",
+      h("span.lg.lg-note", `Held-out ${sv} examples:`),
+      h("span.lg", legendMark("known_pulsar"), `known-pulsar sources (${p.pulsar.units})`),
+      h("span.lg", legendMark("rfi"), `RFI nights (${p.other.rfi.length})`),
+      h("span.lg", legendMark("noise"), `noise (${p.other.noise.length})`),
+    ),
+    h("p.band-text", a.priority ? a.priority.text : "Computed outside the training coverage on request, so no band is given and the tick is dashed."),
+  );
+}
+
+function profileBlock(r) {
+  return h(
+    "section.profile",
+    { "aria-labelledby": "profile-h" },
+    h("div.section-head", h("h2#profile-h", "Pulse profile"), h("button.link", { type: "button", onclick: () => showView("signals") }, "Inspect signals")),
+    h("canvas#mini-profile.mini", { role: "img", "aria-label": profileLabel(r) }),
+    h("p.caption", "Two cycles, summed over frequency."),
+  );
+}
+
+function profileLabel(r) {
+  const profile = profileOf(r.payload);
+  const n = profile.length;
+  const peak = profile.reduce((b, v, i) => (v > profile[b] ? i : b), 0);
+  const half = halfPeakBins(profile).filter(Boolean).length;
+  return `Pulse profile, two cycles: peak near phase ${((peak + 0.5) / n).toFixed(2)}, ${half} of ${n} bins at or above half the peak.`;
+}
+
+function measurementsBlock(r, a) {
+  const sv = SURVEY[r.survey]?.name;
+  const rw = Math.round(Math.min(200, Math.max(110, contentWidth() * 0.42)));
+  return h(
+    "section.measures",
+    { "aria-labelledby": "measures-h" },
+    h("div.section-head", h("h2#measures-h", "Key measurements"), h("button.link", { type: "button", onclick: () => (showView("signals"), $("#sig-measures")?.scrollIntoView()) }, "Compare in detail")),
+    sv
+      ? h("p.legend", h("span.lg.lg-note", `Typical ${sv} training values:`), h("span.lg", legendMark("known_pulsar"), "pulsar"), h("span.lg", legendMark("rfi"), "RFI"), h("span.lg", legendMark("noise"), "noise"), h("span.lg", tickMark(), "this candidate"))
+      : h("p.hint", "No training reference for this telescope."),
+    h(
+      "ul.mrows",
+      { style: `--rw:${rw}px` },
+      a.measurements.map((m) =>
+        h(
+          "li",
+          h("span.m-name", m.label),
+          m.medians
+            ? ruler({
+                value: m.value,
+                refs: m.medians,
+                domain: m.domain,
+                width: rw,
+                format: m.log ? (v) => String(Math.round(10 ** v - 1)) : m.fmt,
+                label: `${m.label} ${m.display}. Typical ${sv} training values: known pulsars ${m.fmt(m.medians.known_pulsar)}, RFI ${m.fmt(m.medians.rfi)}, noise ${m.fmt(m.medians.noise)}.`,
+              })
+            : h("span"),
+          h("span.m-value", m.display),
+        ),
+      ),
+    ),
+  );
+}
+
+// ------------------------------------------------------------------------------- signals
+
+function ensureSignals() {
+  const view = $("#view-signals");
+  const state = stateBlock();
+  if (state) return view.replaceChildren(state);
+  if (S.signalsFor === S.page.result) return;
+  const { result: r, assessment: a, ctx } = S.page;
+  S.signalsFor = r;
+  const s = r.summary;
+  const figs = { profile: h("canvas.plot", { role: "img" }), fvp: h("canvas.plot", { role: "img" }), tvp: h("canvas.plot", { role: "img" }) };
+  const readout = h("p.readout", { "aria-live": "off" });
+  const dmCanvas = h("canvas.plot", { role: "img" });
+  const dmReadout = h("p.readout");
+  const presetBtn = (key, text) => h("button.seg", { type: "button", "data-preset": key, "aria-pressed": key === "two" ? "true" : "false", onclick: () => applyPreset(key) }, text);
+  const sizeBtn = h("button.btn.btn-small", { type: "button", "aria-pressed": "false", onclick: (e) => setLarge(e.currentTarget) }, "Larger plots");
+  const unseen = a.cautions.some((c) => c.level === "major");
+
+  view.replaceChildren(
+    h(
+      "section.phase",
+      { "aria-labelledby": "phase-h" },
+      h("div.section-head", h("h2#phase-h", "Pulse phase")),
+      h("div.toolbar", h("div.segs", { role: "group", "aria-label": "Phase range" }, presetBtn("two", "2 cycles"), presetBtn("one", "1 cycle"), presetBtn("pulse", "Pulse")), sizeBtn),
+      readout,
+      h("figure", figs.profile, h("figcaption#cap-profile")),
+      h("figure", figs.fvp, h("figcaption#cap-fvp")),
+      h("figure", figs.tvp, h("figcaption#cap-tvp")),
+      h("p.hint.kbd", "The three plots share one phase axis. Drag across any of them to zoom; double-click to reset. With a plot focused: arrow keys move the cursor, + and − zoom."),
+    ),
+    h("section.dm", { "aria-labelledby": "dm-h" }, h("div.section-head", h("h2#dm-h", "DM curve")), dmReadout, h("figure", dmCanvas, h("figcaption#cap-dm"))),
+    h(
+      "section.sig-measures#sig-measures",
+      { "aria-labelledby": "sm-h" },
+      h("div.section-head", h("h2#sm-h", "Measurements against training")),
+      h("p.legend", h("span.lg.lg-note", `${SURVEY[r.survey]?.name ?? "No"} training medians:`), h("span.lg", legendMark("known_pulsar"), "known pulsars"), h("span.lg", legendMark("rfi"), "RFI"), h("span.lg", legendMark("noise"), "noise")),
+      unseen ? h("p.hint", "Training did not include this band, so the medians may not apply.") : null,
+      signalMeasurements(r, a, ctx),
     ),
   );
 
-  $("result").hidden = false; // before drawing, so the canvases have their laid-out size
-  linePlot($("profile-plot"), Array.from(columnMean(result.payload.FvP)), { cycles: 2 });
-  heatmap($("fvp-plot"), result.payload.FvP);
-  heatmap($("tvp-plot"), result.payload.TvP);
-  const masked = (array, noun) => {
-    const n = maskedRows(array).filter(Boolean).length;
-    return n ? ` ${n} of ${array.length} ${noun} masked or blank (tinted).` : "";
-  };
-  $("fvp-caption").textContent = `Frequency vs phase: frequency increases upward, two pulse cycles.${masked(result.payload.FvP, "channels")}`;
-  $("tvp-caption").textContent = `Time vs phase: time increases upward, two pulse cycles.${masked(result.payload.TvP, "subintegrations")}`;
-  linePlot($("dm-plot"), result.payload.DMc);
-  $("dm-caption").textContent = s.dmRange
-    ? `DM curve, trial DM ${s.dmRange[0].toFixed(1)} → ${s.dmRange[1].toFixed(1)} pc cm⁻³ (left to right)`
-    : "DM curve (trial DM increasing left to right)";
+  const pv = phaseView({ payload: r.payload, summary: s, figures: figs, readout, onChange: syncPresets });
+  S.signals = { pv, dm: null };
+  const info = pv.info();
+  const fr = s.frequencyMHz ? `${Math.round(s.frequencyMHz[0])}–${Math.round(s.frequencyMHz[1])} MHz` : "frequency";
+  figs.profile.setAttribute("aria-label", profileLabel(r));
+  figs.fvp.setAttribute("aria-label", `Frequency against phase: ${info.fvpRows} channels over ${fr}, ${info.fvpMasked} masked; consistency across frequency ${fmtNum(r.features.fvp_coherence)}.`);
+  figs.tvp.setAttribute("aria-label", `Time against phase: ${info.tvpRows} subintegrations, ${info.tvpMasked} blank; persistence over time ${fmtNum(r.features.tvp_coherence)}.`);
+  $("#cap-profile").replaceChildren(h("span.swatch.sw-half", { "aria-hidden": "true" }), `Profile summed over frequency. Shaded: ${info.halfBins} of ${info.bins} bins at or above half the peak (${((100 * info.halfBins) / info.bins).toFixed(1)}% of phase, native resolution).`);
+  $("#cap-fvp").replaceChildren(`Frequency against phase, ${fr} (lowest at the bottom), ${info.fvpRows} channels. `, info.fvpMasked ? h("span", h("span.swatch.sw-masked", { "aria-hidden": "true" }), `${info.fvpMasked} masked channels tinted.`) : "No masked channels.");
+  $("#cap-tvp").replaceChildren(`Time against phase: subintegration 1 at the bottom, ${info.tvpRows} in all. `, info.tvpMasked ? h("span", h("span.swatch.sw-masked", { "aria-hidden": "true" }), `${info.tvpMasked} blank tinted.`) : "None blank.");
+  const dm = dmPlot(dmCanvas, r.payload, s, dmReadout);
+  S.signals.dm = dm;
+  dmCanvas.setAttribute("aria-label", `DM curve over ${dm.range[0]}–${dm.range[1]} pc cm⁻³, ${dm.trials} trials; peak at DM ${dm.peakDm.toFixed(1)}; best DM ${fmtDm(s.bestDm)}.`);
+  $("#cap-dm").textContent = `Trial DM ${dm.range[0]}–${dm.range[1]} pc cm⁻³ (${dm.trials} trials). Dashed: PSC's best DM.`;
+  pv.redraw();
+
+  function applyPreset(key) {
+    pv.presets[key]();
+    for (const b of view.querySelectorAll("[data-preset]")) b.setAttribute("aria-pressed", String(b.dataset.preset === key));
+  }
+  function syncPresets(st) {
+    const full = st.lo === 0 && st.hi === 2;
+    if (!full) for (const b of view.querySelectorAll("[data-preset]")) if (b.dataset.preset === "two") b.setAttribute("aria-pressed", "false");
+  }
+  function setLarge(btn) {
+    const on = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", String(on));
+    pv.setLarge(on);
+  }
 }
 
-// --- Model score -----------------------------------------------------------------------
-
-const SVG = "http://www.w3.org/2000/svg";
-const CLASS_SHORT = { known_pulsar: "Known pulsars", rfi: "RFI", noise: "Noise" };
-
-function svg(tag, attrs = {}, children = []) {
-  const node = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  for (const child of children) node.append(child);
-  return node;
-}
-
-/** One row of dots per class (each dot is one held-out unit) with the candidate marked. */
-function referenceStrip(value, interpretation) {
-  const all = interpretation.classes.flatMap((c) => c.values).concat(value);
-  const lo = Math.min(...all);
-  const hi = Math.max(...all);
-  const pad = (hi - lo || 1) * 0.06;
-  const [x0, x1] = [lo - pad, hi + pad];
-  const width = 320;
-  const left = 92;
-  const rowH = 22;
-  const height = rowH * interpretation.classes.length + 26;
-  const x = (v) => left + ((v - x0) / (x1 - x0)) * (width - left - 8);
-  const rows = interpretation.classes.map((c, i) => {
-    const y = 14 + i * rowH;
-    return svg("g", { class: `strip-row ${c.category}` }, [
-      svg("text", { x: 0, y: y + 4, class: "strip-label" }, [document.createTextNode(`${CLASS_SHORT[c.category]} (${c.units})`)]),
-      svg("line", { x1: left, x2: width - 8, y1: y, y2: y, class: "strip-axis" }),
-      ...c.values.map((v) => svg("circle", { cx: x(v).toFixed(1), cy: y, r: 3.2, class: "strip-dot" })),
-    ]);
-  });
-  const mx = x(value).toFixed(1);
-  const marker = svg("g", { class: "strip-marker" }, [
-    svg("line", { x1: mx, x2: mx, y1: 4, y2: height - 16 }),
-    svg("text", { x: mx, y: height - 4, "text-anchor": "middle" }, [document.createTextNode("this candidate")]),
-  ]);
-  return svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", class: "strip", "aria-label": "Held-out examples by class, with this candidate marked" }, [...rows, marker]);
-}
-
-const CACHE_TEXT = { hit: "reused from this panel's memory", miss: "computed now", withheld: "not run (withheld)", none: "no model" };
-
-function technicalDetails(result) {
-  const d = result.score.details;
-  const t = d?.timing ?? {};
-  const ms = (v) => (Number.isFinite(v) ? `${v.toFixed(1)} ms` : "—");
-  const cache = result.cache ?? {};
+function signalMeasurements(r, a, ctx) {
+  const med = (f) => (r.survey ? ctx.medians(r.survey, f) : null);
+  const ind = Object.fromEntries(r.indicators.map((i) => [i.id, i]));
   const rows = [
-    ["Model", d?.version ? `${d.model ?? ""} ${d.version}`.trim() : "—"],
-    ["Model load (once per panel)", ms(result.model?.loadMs ?? t.sessionLoadMs)],
-    ["Plot data", cache.candidate === "hit" ? "reused from this panel's memory" : `fetched in ${ms(result.timing?.fetchMs)}`],
-    ["Features and indicators", cache.candidate === "hit" ? "reused" : ms(result.timing?.prepareMs)],
-    ["Model score", CACHE_TEXT[cache.score] ?? "—"],
-    ["CNN input preparation", ms(t.preprocessMs)],
-    ["CNN inference", ms(t.inferenceMs)],
-    ["Stacker", ms(t.stackerMs)],
-    ["Whole analysis", ms(result.timing?.totalMs ?? result.totalMs)],
-    ...(result.timing?.modelWaitMs > 1 ? [["Waited for the model to load", ms(result.timing.modelWaitMs)]] : []),
-    ["CNN pulsar log-odds", Number.isFinite(d?.cnnLogOdds) ? d.cnnLogOdds.toFixed(3) : "—"],
+    ...a.measurements.map((m) => ({ id: m.id, label: m.label, display: m.display, relation: m.relation, feature: m.feature, domain: m.domain, fmt: m.fmt, log: m.log, ind: ind[m.id] })),
+    { id: "frequency-coverage", label: "Frequency coverage", display: `${Math.round(r.features.fvp_coverage * 8)} of 8 bands`, feature: "fvp_coverage", domain: [0, 1], fmt: (v) => `${Math.round(v * 8)}/8`, relation: "frequency bands where the pulse lines up with the rest" },
+    { id: "time-coverage", label: "Time coverage", display: `${Math.round(r.features.tvp_persistence * 8)} of 8 blocks`, feature: "tvp_persistence", domain: [0, 1], fmt: (v) => `${Math.round(v * 8)}/8`, relation: "time blocks where the pulse lines up with the rest" },
+    { id: "dm-curve", label: "DM curve peak", display: `${Math.round(100 * r.features.dmc_peak_fraction)}%`, feature: "dmc_peak_fraction", domain: [0, 1], fmt: (v) => `${Math.round(100 * v)}%`, relation: "position of the curve's peak in the searched DM range", ind: ind["dm-curve"], unvalidated: true },
   ];
-  return el("details", { class: "tech" }, [
-    el("summary", { text: "Technical details" }),
-    el("dl", { class: "facts" }, rows.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })])),
-    el("p", { class: "hint", text: "Computed in this browser. Nothing was sent anywhere." }),
-  ]);
+  return h(
+    "div.mlist",
+    rows.map((m) => {
+      const ref = med(m.feature);
+      const value = r.features[m.feature];
+      const svg = ref
+        ? ruler({
+            value,
+            refs: ref,
+            domain: m.domain,
+            label: `${m.label} ${m.display}; training medians: known pulsars ${m.fmt(ref.known_pulsar)}, RFI ${m.fmt(ref.rfi)}, noise ${m.fmt(ref.noise)}.`,
+            format: (v) => (m.log && v > m.domain[0] ? `${m.fmt(v)} (log)` : m.fmt(v)),
+            width: contentWidth() - 18,
+          })
+        : null;
+      return h(
+        "details.mrow",
+        h("summary", h("span.m-name", m.label, m.unvalidated ? h("span.tag", " not validated") : null), h("span.m-value", m.display)),
+        h(
+          "div.mbody",
+          svg,
+          ref ? h("p.small", `Training medians: known pulsars ${m.fmt(ref.known_pulsar)}, RFI ${m.fmt(ref.rfi)}, noise ${m.fmt(ref.noise)}.`) : h("p.small", "No training reference for this telescope."),
+          h("p.small", m.ind?.detail ? (m.ind.detail.startsWith("of ") ? `${m.display} ${m.ind.detail}.` : `${capital(m.ind.detail)}.`) : `${capital(m.relation)}.`),
+          m.ind?.help ? h("p.small.ink2", m.ind.help) : null,
+          m.ind?.caution ? h("p.small.caution-text", icon("caution"), m.ind.caution) : null,
+        ),
+      );
+    }),
+  );
 }
 
-export function renderScore(result, onComputeAnyway, onRetryModel) {
-  const score = result.score;
-  if (score.withheld) {
-    const button = el("button", { type: "button", class: "secondary", text: "Compute anyway" });
-    button.addEventListener("click", () => {
-      button.disabled = true;
-      button.textContent = "Computing…";
-      onComputeAnyway?.();
-    });
-    return [
-      el("p", { class: "score-withheld", text: score.reason }),
-      el("ul", { class: "score-reasons" }, score.majors.map((w) => el("li", { text: w.message }))),
-      el("p", { class: "hint", text: "The physical indicators and plots below still apply. A score computed here would look as precise as one inside coverage while meaning something unknown." }),
-      onComputeAnyway ? button : null,
-    ];
-  }
-  if (!score.available) {
-    if (!onRetryModel) return [el("p", { class: "score-unavailable", text: score.reason })];
-    const button = el("button", { type: "button", class: "secondary", text: "Retry loading the model" });
-    button.addEventListener("click", () => {
-      button.disabled = true;
-      button.textContent = "Loading…";
-      onRetryModel();
-    });
-    return [el("p", { class: "score-unavailable", text: score.reason }), button];
-  }
+// ------------------------------------------------------------------------------- details
 
-  const parts = [
-    el("div", { class: `score-head${score.outOfCoverage ? " out" : ""}` }, [
-      el("span", { class: "score-value", text: score.value.toFixed(1) }),
-      el("span", { class: "score-caption", text: "Higher means look at it sooner. This is a ranking score from an experimental model, not a probability and not a classification." }),
-    ]),
-  ];
-  if (score.outOfCoverage) {
-    parts.push(el("p", { class: "score-out", text: "Computed outside the model's training coverage on request. Treat it as unreliable; it is not compared with held-out examples." }));
-  }
-  if (score.minorWarnings?.length) {
-    parts.push(el("p", { class: "score-minor", text: `Worth knowing: ${score.minorWarnings.map((w) => w.message).join(" ")}` }));
-  }
-  const interp = score.interpretation;
-  if (interp) {
-    parts.push(
-      el("p", { class: "hint", text: `Compared with this model's own held-out ${interp.survey.toUpperCase()} examples (data it never trained on). Each dot is one source, RFI night or noise observation.` }),
-      referenceStrip(score.value, interp),
-      el("ul", { class: "score-compare" }, interp.classes.map((c) => el("li", { text: c.text }))),
-      el("p", { class: "hint", text: interp.caveat }),
-    );
-  }
-  parts.push(technicalDetails(result));
-  return parts;
+function section(id, title, peek, ...body) {
+  return h("details.dsec", { id: `sec-${id}`, "data-sec": id }, h("summary", h("h2", title), peek ? h("span.peek", peek) : null), h("div.dbody", ...body));
 }
 
-// --- Local performance diagnostics -------------------------------------------------------
+function openSection(id) {
+  // Milestone 6 fix: Details opens on its first section, so the tab is never a blank list.
+  const target = (id && $(`#sec-${id}`)) || (!$("#view-details details[open]") && $("#view-details details"));
+  if (!target) return;
+  target.open = true;
+  if (id) target.scrollIntoView({ block: "start" });
+}
 
-const msText = (d) => (d ? `${d.median.toFixed(1)} ms median · ${d.p95.toFixed(1)} ms p95 (n=${d.n})` : "—");
+function renderDetails(keepOpen = null) {
+  const view = $("#view-details");
+  const state = stateBlock();
+  if (state) return view.replaceChildren(state, modelSection(null));
+  const { result: r, assessment: a, ctx } = S.page;
+  view.replaceChildren(...[scoreSection(r, a, ctx), outputSection(r, a), metadataSection(r, S.page.id), coverageSection(r, ctx), featureSection(r, ctx), modelSection(ctx), diagnosticsSection(r, ctx)].filter(Boolean));
+  if (keepOpen) for (const id of keepOpen) $(`#sec-${id}`) && ($(`#sec-${id}`).open = true);
+  else if (S.view === "details") openSection(null);
+}
+
+function scoreSection(r, a, ctx) {
+  const sc = r.score;
+  if (!sc.available) return section("score", "Score and held-out reference", "no score", h("p", sc.withheld ? "Withheld: the candidate is outside the training coverage. Use “Compute score anyway” on the Overview to see it, struck through." : sc.reason));
+  const p = a.priority ?? priorityBand(sc.value, ctx.scoreReference, r.survey);
+  const sv = SURVEY[r.survey]?.name ?? r.survey;
+  return section(
+    "score",
+    "Score and held-out reference",
+    `raw ${fmtNum(sc.value, 1)}`,
+    h(`p.readout-num${sc.outOfCoverage ? ".is-struck" : ""}`, fmtNum(sc.value, 1)),
+    sc.notes?.[0] ? h("p.small", sc.notes[0]) : null,
+    sc.outOfCoverage ? h("p.small.caution-text", icon("caution"), "Computed outside the training coverage on request; not comparable with the reference.") : null,
+    p
+      ? h(
+          "div.ref",
+          priorityRuler({ value: sc.value, priority: p, struck: !a.priority, numeric: true, width: contentWidth() - 18, label: `Held-out ${sv} reference with numeric axis; candidate at ${fmtNum(sc.value, 1)}.` }),
+          h("ul.small", (sc.interpretation?.classes ?? []).map((c) => h("li", c.text))),
+        )
+      : h("p.small", "No held-out reference is installed for this model and survey."),
+    h("h3", "How the priority band is set"),
+    h(
+      "ul.small",
+      h("li", h("strong", "Higher: "), "above every held-out RFI night and noise observation, and at or above the lowest held-out known pulsar."),
+      h("li", h("strong", "Lower: "), "below every held-out known pulsar, and at or below the highest RFI or noise example."),
+      h("li", h("strong", "Unclear: "), "anything between, where the held-out groups overlap or leave a gap."),
+    ),
+    h("p.small.ink2", `The bands come only from the held-out examples of the candidate's survey (one value per source, RFI night or noise observation). No cut-off was tuned. ${sc.notes?.[1] ?? ""}`),
+    sc.interpretation?.caveat ? h("p.small.ink2", sc.interpretation.caveat) : null,
+  );
+}
+
+const INPUT_NAMES = {
+  cnn_pulsar_log_odds: "Image pattern (CNN)",
+  duty_native: "Duty cycle, native",
+  duty_area32: "Duty cycle, 32 bins",
+  profile_snr: "Profile S/N",
+  fvp_coherence: "Frequency consistency",
+  fvp_coverage: "Frequency coverage",
+  tvp_coherence: "Time persistence",
+  tvp_persistence: "Time coverage",
+  survey_gbncc: "Survey (GBNCC)",
+};
+
+function outputSection(r, a) {
+  const sc = r.score;
+  if (!sc.available) return section("output", "Model output", "none", h("p.small", "No model output for this candidate."));
+  const e = a.explanation;
+  const logits = e?.logits ?? sc.details?.stackerLogits;
+  const names = ["known_pulsar", "rfi", "noise"];
+  const top = logits ? names[logits.indexOf(Math.max(...logits))] : null;
+  const rival = e ? e.rival : null;
+  return section(
+    "output",
+    "Model output and explanation",
+    top ? `most similar: ${CLASS_WORDS[top].noun}` : null,
+    logits
+      ? h(
+          "table.kv",
+          h("caption.small", "Stacker class scores (log scale; only differences matter, not probabilities)"),
+          h("tbody", names.map((c, i) => h("tr", { class: c === top ? "is-top" : null }, h("th", { scope: "row" }, legendMark(c), " ", CLASSES[i].name), h("td", fmtNum(logits[i]))))),
+        )
+      : null,
+    e ? decomposition(e) : h("p.small.ink2", "The per-input explanation needs the model's stacker, which this build did not expose."),
+    h(
+      "table.kv",
+      h("caption.small", "CNN (image part)"),
+      h(
+        "tbody",
+        h("tr", h("th", { scope: "row" }, "Pulsar log-odds"), h("td", fmtNum(sc.details?.cnnLogOdds))),
+        h("tr", h("th", { scope: "row" }, "Raw outputs (pulsar, RFI, noise)"), h("td", (sc.details?.cnnLogits ?? []).map((v) => fmtNum(v)).join(", "))),
+      ),
+    ),
+    rival ? h("p.small.ink2", `The bars split “pulsar minus ${CLASS_WORDS[rival].noun}” exactly. The priority score (${fmtNum(sc.value, 2)}) is log P(pulsar) minus log P(RFI or noise), so it also counts the weaker class and is never larger than that difference.`) : null,
+  );
+}
+
+function decomposition(e) {
+  const max = Math.max(...e.terms.map((t) => Math.abs(t.term)), 1e-9);
+  const rows = [...e.terms].sort((a, b) => Math.abs(b.term) - Math.abs(a.term));
+  const total = e.terms.reduce((s, t) => s + t.term, 0) + e.intercept;
+  const rivalColor = e.rival === "rfi" ? "var(--class-rfi)" : "var(--class-noise)";
+  return h(
+    "figure.decomp",
+    h("figcaption.small", `What moves the pulsar class score against ${CLASS_WORDS[e.rival].noun}. Right raises priority, left lowers it.`),
+    h(
+      "ul",
+      rows.map((t) =>
+        h(
+          "li",
+          h("span.d-name", INPUT_NAMES[t.input] ?? t.input),
+          h("span.d-track", { "aria-hidden": "true" }, h(`span.d-bar.${t.term >= 0 ? "is-pos" : "is-neg"}`, { style: `--w:${(50 * Math.abs(t.term)) / max}%;--c:${t.term >= 0 ? "var(--class-pulsar)" : rivalColor}` })),
+          h("span.d-val", minus(t.term >= 0 ? `+${t.term.toFixed(2)}` : t.term.toFixed(2))),
+        ),
+      ),
+      h("li.d-total", h("span.d-name", "Baseline (intercepts)"), h("span.d-track"), h("span.d-val", minus(e.intercept >= 0 ? `+${e.intercept.toFixed(2)}` : e.intercept.toFixed(2)))),
+      h("li.d-total", h("span.d-name", h("strong", `Pulsar minus ${CLASS_WORDS[e.rival].noun}`)), h("span.d-track"), h("span.d-val", h("strong", fmtNum(total)))),
+    ),
+  );
+}
+
+function metadataSection(r, id) {
+  const s = r.summary;
+  const rows = [
+    ["Plot ID", h("span.mono", id)],
+    ["Candidate", h("span.mono", s.candidate ?? "–")],
+    ["Telescope", s.telescope ?? "–"],
+    ["Band", band(s)],
+    ["RA, Dec", s.raDec ? `${s.raDec[0]}, ${minus(s.raDec[1])}` : "–"],
+    ["MJD", Number.isFinite(s.mjd) ? s.mjd.toFixed(3) : "–"],
+    ["Period", fmtPeriod(s.periodMs)],
+    ["Best DM", `${fmtDm(s.bestDm)} pc cm⁻³`],
+    ["DM searched", s.dmRange ? `${s.dmRange[0]}–${s.dmRange[1]} pc cm⁻³` : "–"],
+    ["Sigma (PSC)", s.sigma ?? "–"],
+    ["Arrays", `FvP ${s.shape.subbands} × ${s.shape.phaseBins}, TvP ${s.shape.subints} × ${s.shape.phaseBins}, DM curve ${s.shape.dmTrials ?? "–"}`],
+  ];
+  return section("metadata", "Candidate metadata", null, h("dl.facts", rows.map(([k, v]) => h("div", h("dt", k), h("dd", v)))));
+}
+
+function coverageSection(r, ctx) {
+  const t = r.survey ? ctx.trainingRanges?.[r.survey] : null;
+  const warn = [...r.policy.majors.map((w) => ({ ...w, level: "major" })), ...r.policy.minors.map((w) => ({ ...w, level: "minor" })), ...(r.score.minorWarnings ?? []).map((w) => ({ ...w, level: "minor" }))].filter((w, i, all) => all.findIndex((x) => x.code === w.code) === i);
+  return section(
+    "coverage",
+    "Coverage",
+    warn.length ? `${warn.length} ${warn.length === 1 ? "warning" : "warnings"}` : "within training",
+    warn.length ? h("ul.small", warn.map((w) => h("li", h("strong", w.level === "major" ? "Major: " : "Minor: "), w.message))) : h("p.small", "Telescope, band, period and array shape are all within the training data."),
+    t
+      ? h(
+          "dl.facts",
+          h("div", h("dt", "Training survey"), h("dd", `${SURVEY[r.survey].name}${t.telescopes ? ` (${t.telescopes.join(", ")})` : ""}${t.rows ? `, ${t.rows} rows` : ""}`)),
+          t.frequency_mhz ? h("div", h("dt", "Training band"), h("dd", `${t.frequency_mhz[0]}–${t.frequency_mhz[1]} MHz`)) : null,
+          t.pulsar_period_ms ? h("div", h("dt", "Training pulsar periods"), h("dd", `${t.pulsar_period_ms[0]}–${t.pulsar_period_ms[1]} ms`)) : null,
+        )
+      : h("p.small", "This telescope is not in the training data."),
+    h("p.small.ink2", "Major warnings withhold the score. Minor warnings keep it, with the warning shown on the Overview."),
+  );
+}
+
+function featureSection(r, ctx) {
+  const m = (f) => (r.survey ? ctx.medians(r.survey, f) : null);
+  const feats = Object.keys(r.features);
+  return section(
+    "features",
+    "All measured features",
+    `${feats.length} features`,
+    h(
+      "div.table-scroll",
+      { tabindex: "0", role: "region", "aria-label": "All measured features" },
+      h(
+        "table.grid",
+        h("caption.small", `Values for this candidate and training medians (${SURVEY[r.survey]?.name ?? "none"}), in stored units.`),
+        h("thead", h("tr", h("th", { scope: "col" }, "Feature"), h("th", { scope: "col" }, "Value"), h("th", { scope: "col" }, "Pulsar"), h("th", { scope: "col" }, "RFI"), h("th", { scope: "col" }, "Noise"))),
+        h(
+          "tbody",
+          feats.map((f) => {
+            const ref = m(f);
+            return h("tr", h("th", { scope: "row" }, h("span.mono", f)), h("td", fmtNum(r.features[f], 3)), h("td", fmtNum(ref?.known_pulsar, 3)), h("td", fmtNum(ref?.rfi, 3)), h("td", fmtNum(ref?.noise, 3)));
+          }),
+        ),
+      ),
+    ),
+  );
+}
+
+function modelSection(ctx) {
+  const m = ctx?.model ?? {};
+  return section(
+    "model",
+    "Model information",
+    m.id ?? (m.status === "loading" ? "loading" : null),
+    h("p", h("strong", "Research preview. "), "The assistant helps you choose where to look first. It never grades, hides or rejects a candidate, and its score is not a probability."),
+    h(
+      "dl.facts",
+      h("div", h("dt", "Model"), h("dd", m.id ? h("span.mono", m.id) : (m.status ?? "–"), m.id ? (m.isRollback ? " (rollback)" : " (deployed)") : null)),
+      m.version ? h("div", h("dt", "Version"), h("dd", h("span.mono", m.version))) : null,
+      m.error ? h("div", h("dt", "Load error"), h("dd", m.error)) : null,
+      h("div", h("dt", "Structure"), h("dd", "A CNN on the frequency and time plots, plus a three-class logistic stacker over the CNN output, seven plot measurements and a survey flag.")),
+      h("div", h("dt", "Trained on"), h("dd", "Labeled AO327 (Arecibo) and GBNCC (Green Bank) candidates.")),
+    ),
+    h("h3", "What the panel says, and how"),
+    h(
+      "ul.small",
+      h("li", h("strong", "Assessment: "), "the stacker's most similar class (known pulsar, RFI or noise). It is inconclusive when the plot measurements point elsewhere, when the class and the priority band disagree, or when the score was computed outside coverage."),
+      h("li", h("strong", "Review priority: "), "where the score falls among held-out examples of the same survey (Higher, Unclear or Lower)."),
+      h("li", h("strong", "Why: "), "the two largest terms in an exact split of the stacker's pulsar-versus-rival score."),
+      h("li", h("strong", "Measurements: "), "described relative to training medians, never as a class on their own."),
+    ),
+    h("h3", "Known limits"),
+    h(
+      "ul.small",
+      h("li", "Evaluated only on reused AO327 and GBNCC data; not yet confirmed on new PSC data."),
+      h("li", "Training noise comes from one night per survey, so “noise-like” versus “interference-like” rests on thin evidence."),
+      h("li", "Training RFI was partly selected by low DM."),
+      h("li", "Injection tests found bursty and some narrowband signals ranked above steady broadband pulses."),
+      h("li", "Scores are uncalibrated log-odds from one frozen model pair."),
+    ),
+    h("p.small.ink2", "Selection: EXP-016 chose hybrid_area_rownorm_v1 and kept hybrid_E2 as rollback. The assessment rule is EXP-017."),
+  );
+}
+
+const ms = (v) => (Number.isFinite(v) ? `${v.toFixed(1)} ms` : "–");
+const msText = (d) => (d ? `${d.median.toFixed(1)} ms median · ${d.p95.toFixed(1)} ms p95 (n=${d.n})` : "–");
 const mb = (bytes) => `${(bytes / 2 ** 20).toFixed(1)} MB`;
 
-/** Render the diagnostics snapshot (timings, caches, model, memory). Local only. */
-export function renderDiagnostics(container, snap) {
-  const { summary, caches, model, heap, inflight } = snap;
-  const c = summary.counts;
-  const rows = [
-    ["Model", model.status === "ready" ? `ready (${model.id} ${model.version}), loaded in ${model.loadMs?.toFixed(0)} ms` : `${model.status}${model.error ? `: ${model.error}` : ""}`],
-    ["Model load attempts", String(model.attempts)],
-    ["First view of a plot", msText(summary.firstViewMs)],
-    ["Repeat view (cached)", msText(summary.repeatViewMs)],
-    ["Fetch from PSC", msText(summary.stages.fetchMs)],
-    ["Features and indicators", msText(summary.stages.prepareMs)],
-    ["Model score", msText(summary.stages.scoreMs)],
-    ["Requests", `${c.fetches} sent, ${c.fetchRetries} retried, ${c.dedupes} merged, ${c.cancelled} cancelled, ${inflight} in flight`],
-    ["Cached plots", `${caches.candidates.entries} of ${caches.candidates.maxEntries}, ${mb(caches.candidates.bytes)} of ${mb(caches.candidates.maxBytes)} (hits ${caches.candidates.hits}, evicted ${caches.candidates.evictions})`],
-    ["Cached scores", `${caches.scores.entries} of ${caches.scores.maxEntries} (hits ${caches.scores.hits})`],
-    ["JS heap", heap ? `${heap.usedMB.toFixed(1)} MB used` : "not reported by this browser"],
-    ["Errors", c.errors ? `${c.errors}; last: ${summary.recentErrors.at(-1)?.message ?? "—"}` : "none"],
-  ];
-  container.replaceChildren(el("dl", { class: "facts" }, rows.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })])));
+function diagnosticsSection(r, ctx) {
+  const t = r.timing ?? {};
+  const d = r.score.details?.timing ?? {};
+  const snap = ctx.diagnostics?.();
+  const row = (k, v) => h("tr", h("th", { scope: "row" }, k), h("td", v));
+  const session = snap
+    ? [
+        row("First view of a plot", msText(snap.summary.firstViewMs)),
+        row("Repeat view (cached)", msText(snap.summary.repeatViewMs)),
+        row("Requests", `${snap.summary.counts.fetches} sent, ${snap.summary.counts.fetchRetries} retried, ${snap.summary.counts.dedupes} merged, ${snap.summary.counts.cancelled} cancelled, ${snap.inflight} in flight`),
+        row("Cached plots", `${snap.caches.candidates.entries} of ${snap.caches.candidates.maxEntries}, ${mb(snap.caches.candidates.bytes)} of ${mb(snap.caches.candidates.maxBytes)}`),
+        row("Cached scores", `${snap.caches.scores.entries} of ${snap.caches.scores.maxEntries}`),
+        row("JS heap", snap.heap ? `${snap.heap.usedMB.toFixed(1)} MB used` : "not reported by this browser"),
+        row("Errors", snap.summary.counts.errors ? `${snap.summary.counts.errors}; last: ${snap.summary.recentErrors.at(-1)?.message ?? "–"}` : "none"),
+      ]
+    : [];
+  return section(
+    "diagnostics",
+    "Diagnostics",
+    Number.isFinite(t.totalMs) ? `${t.totalMs.toFixed(0)} ms` : null,
+    h(
+      "table.kv",
+      h("caption.small", "This plot"),
+      h(
+        "tbody",
+        row("Plot data", r.cache?.candidate === "hit" ? "reused from this panel's memory" : `fetched in ${ms(t.fetchMs)}`),
+        row("Features and indicators", r.cache?.candidate === "hit" ? "reused" : ms(t.prepareMs)),
+        row("Model wait and score", ms((t.modelWaitMs ?? 0) + (t.scoreMs ?? 0))),
+        row("CNN input, inference, stacker", `${ms(d.preprocessMs)}, ${ms(d.inferenceMs)}, ${ms(d.stackerMs)}`),
+        row("Whole analysis", ms(t.totalMs)),
+        row("Feature version", h("span.mono", r.featureVersion ?? "–")),
+        ctx.artifacts?.onnx_sha256 ? row("Model file", h("span.mono", `${ctx.artifacts.onnx_sha256.slice(0, 12)}…`)) : null,
+      ),
+    ),
+    session.length ? h("table.kv", h("caption.small", "This panel session"), h("tbody", ...session)) : null,
+    h("p.small.ink2", "Measured in this browser and kept in memory until the panel closes. Never stored or sent. Settings can clear the cache or reload the model."),
+  );
 }

@@ -1,8 +1,8 @@
 # PSC Candidate Assistant: design system and workflow
 
-Status: adopted 2026-12-07, before Milestone 6. Nothing in the extension has been
-restyled yet. Section 12 lists where the current panel departs from this document;
-Milestone 6 closes those gaps through the workflow in section 11.
+Status: adopted 2026-12-07, before Milestone 6. Since 2026-12-14 the extension's side
+panel is the consolidated Pulsar Assistant design (§13). Section 12 lists the gaps the
+Milestone 5 panel had; the port closes them.
 
 This file wins over any general design skill or habit. Where a skill's advice conflicts
 with this file, follow this file. Amend it with a dated entry in section 13; never
@@ -519,4 +519,25 @@ Milestone 6 starts here.
      - vitals (period, DM), 16 / 1.3 / 600.
 
      The 22 px readout is now used only in Details.
+
+- 2026-12-14: **ported into the extension** (`src/sidepanel/`), plain JS, no new
+  dependency. The prototype's views, rulers and assessment rule moved in as
+  `render.js`, `plots.js`, `rulers.js` and `assess.js`; the controller and the real
+  analysis pipeline are unchanged. The scorer now exposes its stacker (read-only) so the
+  per-input explanation runs with the deployed model. Owner-approved changes from the
+  prototype review:
+  1. **Tabs at the top**, DevTools style (text only, underline on the selected tab),
+     sticky under the candidate bar. The bottom tab bar was a phone pattern.
+  2. **Priority ruler:** units closer than one mark width spread over three sub-rows per
+     class, so dense RFI clusters stay countable.
+  3. **Measurement rulers:** overlapping class marks stack upward, and each ruler shows
+     its two end values.
+  4. **"Research preview"** is a plain muted label, not a link-styled control. Model
+     information stays in Details.
+  5. **Details** opens its first section by default, so the tab is never a blank list.
+  6. The theme choice lasts for the panel session only: the extension persists nothing.
+
+  Checked with `tools/design-check.mjs` at 320/360/420/560 px, light and dark, on three
+  synthetic cases (in coverage, masked GBNCC channels, withheld band): 0 axe violations,
+  no horizontal overflow. Not yet checked live on PSC.
 

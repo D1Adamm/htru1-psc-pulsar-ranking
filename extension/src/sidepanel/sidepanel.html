@@ -3,89 +3,79 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PSC Assistant</title>
+    <title>Pulsar Assistant</title>
     <link rel="stylesheet" href="sidepanel.css" />
     <script type="module" src="sidepanel.js"></script>
   </head>
   <body>
-    <header>
-      <h1>PSC Candidate Assistant</h1>
-      <p class="tag">Experimental decision support. It never grades or hides a candidate.</p>
-    </header>
+    <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 16 16"><path d="M2 4h7M13 4h1M2 8h2M8 8h6M2 12h8M14 12h0" /><circle cx="11" cy="4" r="1.6" /><circle cx="6" cy="8" r="1.6" /><circle cx="12" cy="12" r="1.6" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8 10 12.5" /></symbol>
+      <symbol id="i-next" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></symbol>
+      <symbol id="i-caution" viewBox="0 0 16 16"><path d="M8 2.2 14.5 13.5h-13Z" /><path d="M8 6.5v3.2M8 11.6v.2" /></symbol>
+      <symbol id="i-out" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 4.8V8.6M8 10.9v.2" /></symbol>
+      <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
+    </svg>
 
-    <section aria-labelledby="pick-heading">
-      <h2 id="pick-heading">Candidate</h2>
-      <div class="status-row">
-        <p id="status" role="status" class="status">Looking for a PSC page…</p>
-        <button id="retry" type="button" class="secondary" hidden>Try again</button>
-      </div>
-      <div id="detected" class="chips" aria-label="Plot IDs found on this page"></div>
-      <form id="manual" class="manual">
-        <label for="plot-id">Plot ID</label>
-        <input id="plot-id" name="plot-id" inputmode="numeric" pattern="\d{1,10}" autocomplete="off" placeholder="e.g. 11732926" />
-        <button type="submit">Analyze</button>
-      </form>
-    </section>
-
-    <div id="result" hidden>
-      <section aria-labelledby="facts-heading">
-        <h2 id="facts-heading">Candidate facts</h2>
-        <dl id="facts" class="facts"></dl>
-      </section>
-
-      <section id="warnings-section" aria-labelledby="warnings-heading" hidden>
-        <h2 id="warnings-heading">Training coverage</h2>
-        <ul id="warnings" class="warnings"></ul>
-      </section>
-
-      <section aria-labelledby="score-heading">
-        <h2 id="score-heading">Experimental priority score</h2>
-        <div id="score" class="score" aria-live="polite"></div>
-      </section>
-
-      <section aria-labelledby="indicators-heading">
-        <h2 id="indicators-heading">Physical indicators</h2>
-        <p class="hint">Measured from the plot data. Typical values are medians of the labelled training candidates. They are context, not thresholds.</p>
-        <div id="indicators" class="indicators"></div>
-      </section>
-
-      <section aria-labelledby="plots-heading">
-        <h2 id="plots-heading">Plots</h2>
-        <figure>
-          <canvas id="profile-plot" width="320" height="90" aria-label="Pulse profile"></canvas>
-          <figcaption>Pulse profile: mean of FvP over frequency, native resolution, two cycles</figcaption>
-        </figure>
-        <div class="heatmaps">
-          <figure>
-            <canvas id="fvp-plot" width="150" height="120" aria-label="Frequency versus phase"></canvas>
-            <figcaption id="fvp-caption">Frequency vs phase</figcaption>
-          </figure>
-          <figure>
-            <canvas id="tvp-plot" width="150" height="120" aria-label="Time versus phase"></canvas>
-            <figcaption id="tvp-caption">Time vs phase</figcaption>
-          </figure>
+    <div class="app">
+      <header class="bar">
+        <div class="brand">
+          <h1>Pulsar Assistant</h1>
+          <span class="preview-mark">Research preview</span>
         </div>
-        <p class="hint">Drawn like PSC's own plots: low frequency and the first subintegration at the bottom, darker means brighter signal. Display only; the analysis uses the arrays as PSC stores them.</p>
-        <figure>
-          <canvas id="dm-plot" width="320" height="90" aria-label="DM curve"></canvas>
-          <figcaption id="dm-caption">DM curve</figcaption>
-        </figure>
-      </section>
+        <div class="bar-actions">
+          <button type="button" class="icon-btn" id="search-toggle" aria-expanded="false" aria-controls="search" aria-label="Find a plot ID">
+            <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+          </button>
+          <button type="button" class="icon-btn" id="settings-open" aria-haspopup="dialog" aria-label="Settings">
+            <svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <form class="search" id="search" hidden>
+        <label for="search-input">Plot ID</label>
+        <input id="search-input" name="plot" type="text" inputmode="numeric" pattern="\d{1,10}" autocomplete="off" spellcheck="false" placeholder="e.g. 11732926" />
+        <button type="submit" class="btn">Analyze</button>
+      </form>
+
+      <nav class="cand" id="cand" aria-label="Plots on this page" hidden></nav>
+      <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+
+      <nav class="tabs" aria-label="Workspaces">
+        <div class="tablist" role="tablist" aria-label="Workspaces">
+          <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true" data-view="overview">Overview</button>
+          <button type="button" role="tab" id="tab-signals" aria-controls="view-signals" aria-selected="false" tabindex="-1" data-view="signals">Signals</button>
+          <button type="button" role="tab" id="tab-details" aria-controls="view-details" aria-selected="false" tabindex="-1" data-view="details">Details</button>
+        </div>
+      </nav>
+
+      <main id="main">
+        <section id="view-overview" class="view" role="tabpanel" aria-labelledby="tab-overview" tabindex="-1"></section>
+        <section id="view-signals" class="view" role="tabpanel" aria-labelledby="tab-signals" tabindex="-1" hidden></section>
+        <section id="view-details" class="view" role="tabpanel" aria-labelledby="tab-details" tabindex="-1" hidden></section>
+      </main>
     </div>
 
-    <details id="diagnostics" class="tech diagnostics">
-      <summary>Performance diagnostics (this panel only)</summary>
-      <div id="diagnostics-body"></div>
-      <div class="diag-actions">
-        <button id="clear-cache" type="button" class="secondary">Clear cached plots</button>
-        <button id="reload-model" type="button" class="secondary">Reload the model</button>
-      </div>
-      <p class="hint">Measured in this browser and kept in memory until the panel closes. Never stored or sent.</p>
-    </details>
-
-    <footer>
-      <p>Everything is computed in this browser. The only request goes to PSC for the plot you choose, using your own sign-in. Nothing is sent anywhere else.</p>
-      <p>Indicators were evaluated on reused data with limited RFI types (EXP-009 to EXP-011) and have not been confirmed on new data. Use them to prioritize what you look at, not to decide.</p>
-    </footer>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form method="dialog" class="settings">
+        <div class="settings-head">
+          <h2 id="settings-title">Settings</h2>
+          <button type="submit" class="icon-btn" aria-label="Close settings"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+        </div>
+        <fieldset>
+          <legend>Theme</legend>
+          <label><input type="radio" name="theme" value="system" checked /> Match the browser</label>
+          <label><input type="radio" name="theme" value="light" /> Light</label>
+          <label><input type="radio" name="theme" value="dark" /> Dark</label>
+        </fieldset>
+        <div class="settings-actions">
+          <button type="button" class="btn" id="model-retry">Reload the model</button>
+          <button type="button" class="btn" id="cache-clear">Clear cached plots</button>
+        </div>
+        <p class="hint" id="settings-note" role="status"></p>
+      </form>
+    </dialog>
   </body>
 </html>

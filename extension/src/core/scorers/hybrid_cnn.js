@@ -82,6 +82,8 @@ export function createHybridCnnScorer({ id, label, notes, cnnInput, size, ort, m
     artifacts,
     /** The held-out reference made with exactly these artifacts (analysis.js checks the hashes). */
     scoreReference,
+    /** The stacker this scorer runs (read-only use: the panel's exact per-input explanation). */
+    stacker,
     /** Create the session ahead of the first candidate; resolves to the load time in ms. */
     async warmup() {
       await getSession();

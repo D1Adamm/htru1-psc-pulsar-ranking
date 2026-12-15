@@ -43,13 +43,13 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": 
                      "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6})
 CLASS_COL = {"known_pulsar": C[0], "rfi": C[1], "noise": C[2]}
 CLASS_LAB = {"known_pulsar": "pulsar", "rfi": "RFI", "noise": "noise"}
-LABEL = {"E1": "CNN E1 (HTRU1 init)", "E2": "CNN E2 (random init)", "E3": "CNN E3", "C1": "C1 row-shuffled control",
-         "duty_cnn_input": "duty cycle, 32-bin CNN input", "duty_native": "duty cycle, native", "htru1": "HTRU1 CNN, no adaptation",
+LABEL = {"E1": "CNN, pretrained on HTRU1", "E2": "CNN, trained from scratch", "E3": "CNN, HTRU1 layers frozen", "C1": "scrambled-image CNN (control)",
+         "duty_cnn_input": "duty cycle (32-bin input)", "duty_native": "duty cycle (native resolution)", "htru1": "HTRU1 CNN, no adaptation",
          "sigma": "PRESTO sigma alone", "forest_period_dm": "metadata: period + DM", "forest_all_metadata": "metadata: all",
-         "forest_geometry_acquisition": "metadata: array shape + acquisition", "forest_sigma_chi2": "metadata: sigma + chi2",
-         "forest_duty_forest": "features: duty forest", "forest_duty_dmc": "features: duty + DM-curve peak (DM proxy)",
-         "frozen_LR_v2": "features: LR_v2", "frozen_hybrid_E2": "hybrid_E2 (rollback)",
-         "frozen_hybrid_area_rownorm_v1": "hybrid_area_rownorm_v1 (deployed)", "frozen_hybrid_robust_pcnn64_v1": "hybrid_robust_pcnn64_v1"}
+         "forest_geometry_acquisition": "metadata: array shape + acquisition", "forest_sigma_chi2": "metadata: PRESTO sigma + χ²",
+         "forest_duty_forest": "features: duty-cycle forest", "forest_duty_dmc": "features: duty + DM-curve peak (DM proxy)",
+         "frozen_LR_v2": "features-only LR", "frozen_hybrid_E2": "earlier hybrid (rollback)",
+         "frozen_hybrid_area_rownorm_v1": "deployed hybrid", "frozen_hybrid_robust_pcnn64_v1": "robust-CNN hybrid"}
 FAMILY = {"htru1": "transfer", "E1": "CNN", "E2": "CNN", "E3": "CNN", "C1": "control", "duty_cnn_input": "no-fit statistic",
           "duty_native": "no-fit statistic", "sigma": "no-fit statistic", "forest_duty_forest": "features", "forest_duty_dmc": "features",
           "frozen_LR_v2": "features", "frozen_hybrid_E2": "hybrid", "frozen_hybrid_area_rownorm_v1": "hybrid", "frozen_hybrid_robust_pcnn64_v1": "hybrid",
@@ -203,10 +203,10 @@ def model_comparison(sl, st):
     axes[0].set_yticks(y, [LABEL[k] for k in ORDER])
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], color=c, marker="o", lw=2, label=f) for f, c in fam_col.items()]
-    handles.append(Line2D([], [], color=INK2, marker="D", mfc="white", lw=0, label="same-period-bin AUC (A04)"))
+    handles.append(Line2D([], [], color=INK2, marker="D", mfc="white", lw=0, label="same-period-bin AUC"))
     fig.legend(handles=handles, frameon=False, fontsize=7.5, ncol=4, loc="lower center", bbox_to_anchor=(0.55, 0.0))
     fig.supxlabel("source-level typical-detection AUC (T), mean of 3 assignments, 95% cluster-bootstrap CI", fontsize=8.5, y=0.075)
-    fig.suptitle("All methods under one protocol (P3). Metadata rows measure confounding; they are not targets.", x=0.01, ha="left", fontsize=9, color=INK)
+    fig.suptitle("All methods on the same source-independent folds. Metadata rows measure confounding; they are not targets.", x=0.01, ha="left", fontsize=9, color=INK)
     fig.tight_layout(rect=(0, 0.1, 1, 0.96))
     fig.savefig(FIG / "fig_model_comparison.png", dpi=180)
     plt.close(fig)

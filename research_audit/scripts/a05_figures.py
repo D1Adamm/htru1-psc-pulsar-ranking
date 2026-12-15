@@ -50,15 +50,15 @@ def estimate_ladder():
             rows.append(("EXP-002 HTRU1 CNN, 150 AO327 rows (row AUC)", np.nan, np.nan, np.nan, C[7]))
             rows.append(("EXP-005 fine-tuned, leaky split (no CI)", np.nan, np.nan, np.nan, C[7]))
         m = sl[pop]["models"]
-        for key, lab, col in (("htru1", "HTRU1 binary CNN, no adaptation", C[7]), ("E1", "E1 CNN (HTRU1 init)", C[0]), ("E2", "E2 CNN (random init)", C[0]),
-                              ("C1", "C1 row-shuffled control", C[1]), ("duty_cnn_input", "duty cycle, 32-bin input", C[2]),
-                              ("duty_native", "duty cycle, native", C[2]), ("frozen_hybrid_area_rownorm_v1", "deployed hybrid", C[6]),
+        for key, lab, col in (("htru1", "HTRU1 binary CNN, no adaptation", C[7]), ("E1", "CNN, pretrained on HTRU1", C[0]), ("E2", "CNN, trained from scratch", C[0]),
+                              ("C1", "scrambled-image CNN (control)", C[1]), ("duty_cnn_input", "duty cycle (32-bin input)", C[2]),
+                              ("duty_native", "duty cycle (native resolution)", C[2]), ("frozen_hybrid_area_rownorm_v1", "deployed hybrid", C[6]),
                               ("forest_period_dm", "period + DM only", C[3]), ("forest_geometry_acquisition", "array shape + acquisition only", C[3])):
             v = m[key]["T"]
             rows.append((f"{lab}", v["value"], v["low"], v["high"], col))
-        rows.append(("— period-stratified (A04) —", np.nan, np.nan, np.nan, INK))
-        for key, lab, col in (("E1", "E1 CNN, same period bin", C[0]), ("C1", "C1 control, same period bin", C[1]),
-                              ("duty_native", "duty native, same period bin", C[2]), ("frozen_hybrid_area_rownorm_v1", "deployed hybrid, same period bin", C[6])):
+        rows.append(("— same-period comparison —", np.nan, np.nan, np.nan, INK))
+        for key, lab, col in (("E1", "CNN (HTRU1), same period bin", C[0]), ("C1", "scrambled-image CNN, same period bin", C[1]),
+                              ("duty_native", "duty cycle (native), same period bin", C[2]), ("frozen_hybrid_area_rownorm_v1", "deployed hybrid, same period bin", C[6])):
             v = st[s]["methods"][key]
             rows.append((lab, v["value"], v["low"], v["high"], col))
         y = np.arange(len(rows))[::-1]
@@ -77,7 +77,7 @@ def estimate_ladder():
 
     fig.supxlabel("pulsar vs RFI AUC (source-level typical-detection T unless noted), 95% CI", fontsize=9, color=INK, y=0.045)
     fig.suptitle("The same question answered under stricter evaluations", x=0.01, ha="left", color=INK)
-    fig.text(0.01, 0.005, "Exploratory consolidation. Source-independent folds (EXP-009) unless noted; all rows reused across EXP-009..016. Dashed line: chance.", color=INK2, fontsize=7.5)
+    fig.text(0.01, 0.005, "Exploratory. Source-independent folds unless noted; the same 2,746 rows are reused throughout. Dashed line: chance.", color=INK2, fontsize=7.5)
     fig.tight_layout(rect=(0, 0.06, 1, 0.96))
     fig.savefig(FIG / "fig_estimate_ladder.png", dpi=180)
     plt.close(fig)
@@ -92,7 +92,7 @@ def workload():
         pm = (survey == s) & (cat == "known_pulsar"); nm = (survey == s) & (cat != "known_pulsar")
         groups = [np.where(pm & (src == k))[0] for k in np.unique(src[pm])]
         for i, (key, lab) in enumerate((("frozen_hybrid_area_rownorm_v1", "deployed hybrid"), ("E1", "E1 CNN"), ("C1", "C1 row-shuffled control"),
-                                         ("duty_native", "duty cycle, native"), ("forest_period_dm", "period + DM only"), ("htru1", "HTRU1 CNN, no adaptation"))):
+                                         ("duty_native", "duty cycle (native resolution)"), ("forest_period_dm", "period + DM only"), ("htru1", "HTRU1 CNN, no adaptation"))):
             xs = np.linspace(0, 1, 201); ys = []
             for a in range(3):
                 sc = S[key][a]
@@ -130,14 +130,19 @@ def htru1_recall():
 def robustness():
     r = json.loads((REPO / "outputs/exp016/selection/report.json").read_text())["benchmark_edits_final"]
     models = ["LR_v2", "hybrid_E2", "hybrid_area_rownorm_v1", "hybrid_robust_pcnn64_v1"]
+    names = {"LR_v2": "features-only LR", "hybrid_E2": "earlier hybrid (rollback)", "hybrid_area_rownorm_v1": "deployed hybrid",
+             "hybrid_robust_pcnn64_v1": "robust-CNN hybrid"}
+    edit_names = {"blank_half_tvp": "blank half of\nTvP rows", "fill_blank_tvp": "fill blank\nTvP rows", "fill_masked_fvp": "fill masked\nFvP rows",
+                  "freq_reverse": "reverse\nfrequency", "phase_roll": "roll\nphase"}
     edits = [(e, s) for e in r["hybrid_E2"] for s in ("ao327", "gbncc")]
     fig, ax = plt.subplots(figsize=(10, 3.8))
     w = 0.2; x = np.arange(len(edits))
     for i, mname in enumerate(models):
-        ax.bar(x + (i - 1.5) * w, [100 * r[mname][e][s]["frac_over_10"] for e, s in edits], w * 0.9, color=C[i], label=mname)
-    ax.set_xticks(x, [f"{e}\n{s}" + ("" if r["hybrid_E2"][e]["physics_neutral"] else "*") for e, s in edits], fontsize=7)
+        ax.bar(x + (i - 1.5) * w, [100 * r[mname][e][s]["frac_over_10"] for e, s in edits], w * 0.9, color=C[i], label=names[mname])
+    ax.set_xticks(x, [f"{edit_names[e]}" + ("" if r["hybrid_E2"][e]["physics_neutral"] else "*") + f"\n{s.upper()}" for e, s in edits], fontsize=7)
     ax.set_ylabel("% of candidates moving >10 percentile points")
-    ax.set_title("EXP-013/016 invariance edits on fold 0 (* = edit changes content, informative only)", loc="left", color=INK)
+    ax.set_title("Invariance edits on held-out fold 0 (* = edit changes content, informative only)", loc="left", color=INK)
+    ax.set_ylim(0, 60)
     ax.legend(frameon=False, fontsize=8, ncol=4)
     fig.tight_layout(); fig.savefig(FIG / "fig_robustness.png", dpi=180); plt.close(fig)
 

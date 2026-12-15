@@ -91,7 +91,7 @@ def workload():
     for ax, s in zip(axes, ("ao327", "gbncc")):
         pm = (survey == s) & (cat == "known_pulsar"); nm = (survey == s) & (cat != "known_pulsar")
         groups = [np.where(pm & (src == k))[0] for k in np.unique(src[pm])]
-        for i, (key, lab) in enumerate((("frozen_hybrid_area_rownorm_v1", "deployed hybrid"), ("E1", "E1 CNN"), ("C1", "C1 row-shuffled control"),
+        for i, (key, lab) in enumerate((("frozen_hybrid_area_rownorm_v1", "deployed hybrid"), ("E1", "CNN, pretrained on HTRU1"), ("C1", "scrambled-image CNN (control)"),
                                          ("duty_native", "duty cycle (native resolution)"), ("forest_period_dm", "period + DM only"), ("htru1", "HTRU1 CNN, no adaptation"))):
             xs = np.linspace(0, 1, 201); ys = []
             for a in range(3):
@@ -105,9 +105,9 @@ def workload():
         ax.set_title(f"{s.upper()}: pulsar vs RFI + noise", loc="left", color=INK)
         ax.set_xlabel("share of non-pulsar candidates a reviewer must also read")
     axes[0].set_ylabel("share of pulsar sources found (≥1 detection)")
-    fig.legend(*axes[1].get_legend_handles_labels(), frameon=False, fontsize=8, loc="lower center", ncol=6, bbox_to_anchor=(0.5, 0.04))
+    fig.legend(*axes[1].get_legend_handles_labels(), frameon=False, fontsize=8, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.03))
     fig.text(0.01, 0.005, "Out-of-fold scores, mean of 3 fold assignments; sample prevalence is not PSC's. Exploratory.", color=INK2, fontsize=7.5)
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.tight_layout(rect=(0, 0.14, 1, 1))
     fig.savefig(FIG / "fig_workload.png", dpi=180)
     plt.close(fig)
 

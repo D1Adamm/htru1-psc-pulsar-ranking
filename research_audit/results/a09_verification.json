@@ -1,0 +1,100 @@
+{
+  "V1_audit_numbers_match_original_reports": {
+    "pass": true,
+    "values_checked": 200,
+    "mismatches": [],
+    "fpr90_tie_jitter_differences": [
+      [
+        "GBNCC RFI",
+        "duty_cnn_input",
+        "FPR@90",
+        0.46412060301507535,
+        0.46075376884422115
+      ]
+    ],
+    "note": "Audit numbers recomputed from the A01 out-of-fold table vs outputs/exp009/evaluation/full/report.json and outputs/exp016/selection/report.json"
+  },
+  "V2_every_row_has_protocol_and_metric": {
+    "pass": true,
+    "rows": 435,
+    "rows_missing_fields_or_protocol": 0,
+    "groups": 50
+  },
+  "V3_no_group_mixes_incompatible_metrics": {
+    "pass": true,
+    "groups_mixing_metrics": []
+  },
+  "V4_selected_candidates_flagged": {
+    "pass": true,
+    "selected_rows": 95,
+    "unflagged": []
+  },
+  "V5_injection_same_backgrounds": {
+    "pass": true,
+    "background_counts_exp013_vs_exp015": {
+      "hybrid_area_rownorm_v1": {
+        "ao327_noise": [
+          97,
+          97
+        ],
+        "ao327_rfi": [
+          109,
+          109
+        ],
+        "gbncc_noise": [
+          85,
+          85
+        ],
+        "gbncc_rfi": [
+          79,
+          79
+        ]
+      },
+      "cnn_area_rownorm": {
+        "ao327_noise": [
+          97,
+          97
+        ],
+        "ao327_rfi": [
+          109,
+          109
+        ],
+        "gbncc_noise": [
+          85,
+          85
+        ],
+        "gbncc_rfi": [
+          79,
+          79
+        ]
+      },
+      "LR_v2": {
+        "ao327_noise": [
+          97,
+          97
+        ],
+        "ao327_rfi": [
+          109,
+          109
+        ],
+        "gbncc_noise": [
+          85,
+          85
+        ],
+        "gbncc_rfi": [
+          79,
+          79
+        ]
+      }
+    }
+  },
+  "V6_tables_state_protocol": {
+    "pass": true,
+    "tables_state_protocol": {
+      "T2_model_comparison.md": true,
+      "T3_ranking_workload.md": true,
+      "T4_injection_snr90.md": true,
+      "T6_comparability.md": true
+    }
+  }
+}

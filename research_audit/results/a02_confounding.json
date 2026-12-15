@@ -1,0 +1,74 @@
+{
+  "ao327_pulsar_vs_noise": {
+    "dm": {
+      "auc": 0.353648,
+      "auc_best_direction": 0.646352
+    },
+    "log_period": {
+      "auc": 0.999652,
+      "auc_best_direction": 0.999652
+    },
+    "negative_dm_max": 1428.4189439760114,
+    "pulsar_dm_min": 3.0300638661296904,
+    "share_pulsar_rows_inside_negative_dm_5_95": 0.912,
+    "share_pulsar_rows_inside_negative_period_5_95": 0.0,
+    "sigma": {
+      "auc": 0.999904,
+      "auc_best_direction": 0.999904
+    }
+  },
+  "ao327_pulsar_vs_rfi": {
+    "dm": {
+      "auc": 0.20764598540145984,
+      "auc_best_direction": 0.7923540145985402
+    },
+    "log_period": {
+      "auc": 0.03668613138686132,
+      "auc_best_direction": 0.9633138686131387
+    },
+    "negative_dm_max": 1330.6245855281177,
+    "pulsar_dm_min": 3.0300638661296904,
+    "share_pulsar_rows_inside_negative_dm_5_95": 1.0,
+    "share_pulsar_rows_inside_negative_period_5_95": 0.386,
+    "sigma": {
+      "auc": 0.3151514598540146,
+      "auc_best_direction": 0.6848485401459854
+    }
+  },
+  "gbncc_pulsar_vs_noise": {
+    "dm": {
+      "auc": 0.37265666666666664,
+      "auc_best_direction": 0.6273433333333334
+    },
+    "log_period": {
+      "auc": 0.8138799999999999,
+      "auc_best_direction": 0.8138799999999999
+    },
+    "negative_dm_max": 2896.86,
+    "pulsar_dm_min": 1.6118186172565727,
+    "share_pulsar_rows_inside_negative_dm_5_95": 0.9966666666666667,
+    "share_pulsar_rows_inside_negative_period_5_95": 0.7633333333333333,
+    "sigma": {
+      "auc": 0.9797066666666666,
+      "auc_best_direction": 0.9797066666666666
+    }
+  },
+  "gbncc_pulsar_vs_rfi": {
+    "dm": {
+      "auc": 1.0,
+      "auc_best_direction": 1.0
+    },
+    "log_period": {
+      "auc": 0.9575628140703517,
+      "auc_best_direction": 0.9575628140703517
+    },
+    "negative_dm_max": 0.7151237869758911,
+    "pulsar_dm_min": 1.6118186172565727,
+    "share_pulsar_rows_inside_negative_dm_5_95": 0.0,
+    "share_pulsar_rows_inside_negative_period_5_95": 0.05,
+    "sigma": {
+      "auc": 0.40697654941373534,
+      "auc_best_direction": 0.5930234505862646
+    }
+  }
+}

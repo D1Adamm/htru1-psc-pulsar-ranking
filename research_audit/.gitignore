@@ -1,0 +1,17 @@
+# Row-level PSC-derived data (plot IDs, per-candidate scores, period/DM scatter).
+# DATA_USE.md forbids adding these to the repository. Keep local.
+private/
+
+# Working notes that contain PSC plot IDs (redacted copies are in the export bundle).
+working_notes/inventory_exp001_008.md
+working_notes/inventory_exp009_011.md
+
+# Raw recomputation outputs (per-candidate values and plot IDs); regenerate with working_notes/recompute_*.py.
+working_notes/recompute_*_results.json
+working_notes/recompute_*_output.json
+working_notes/recompute_*_output.txt
+working_notes/recompute_run.log
+
+# Export archives (built by scripts/a10_build_export.py).
+export/*.zip
+export/

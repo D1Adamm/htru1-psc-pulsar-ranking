@@ -1,0 +1,402 @@
+{
+  "ao327_10bins": {
+    "bins_with_both_classes": 5,
+    "methods": {
+      "C1": {
+        "row_auc_period_dm_stratified": 0.9900017853954651,
+        "row_auc_period_stratified": 0.9809687480109478,
+        "row_auc_unstratified": 0.9948832116788321
+      },
+      "E1": {
+        "row_auc_period_dm_stratified": 0.9907159435815034,
+        "row_auc_period_stratified": 0.9768315193176754,
+        "row_auc_unstratified": 0.9937761557177615
+      },
+      "E2": {
+        "row_auc_period_dm_stratified": 0.9891090876629174,
+        "row_auc_period_stratified": 0.9777862644007383,
+        "row_auc_unstratified": 0.9936922141119222
+      },
+      "E3": {
+        "row_auc_period_dm_stratified": 0.9766113194072487,
+        "row_auc_period_stratified": 0.9551906307682515,
+        "row_auc_unstratified": 0.974360097323601
+      },
+      "duty_cnn_input": {
+        "row_auc_period_dm_stratified": 0.9850026780931976,
+        "row_auc_period_stratified": 0.9716440710330342,
+        "row_auc_unstratified": 0.9751368613138686
+      },
+      "duty_native": {
+        "row_auc_period_dm_stratified": 0.9959828602035351,
+        "row_auc_period_stratified": 0.9913118197441283,
+        "row_auc_unstratified": 0.9866131386861315
+      },
+      "forest_all_metadata": {
+        "row_auc_period_dm_stratified": 0.9960721299767897,
+        "row_auc_period_stratified": 0.9914391190885367,
+        "row_auc_unstratified": 0.9991021897810218
+      },
+      "forest_duty_dmc": {
+        "row_auc_period_dm_stratified": 0.9907159435815034,
+        "row_auc_period_stratified": 0.9787091846476992,
+        "row_auc_unstratified": 0.9800766423357664
+      },
+      "forest_duty_forest": {
+        "row_auc_period_dm_stratified": 0.9777718264595608,
+        "row_auc_period_stratified": 0.9676977913563745,
+        "row_auc_unstratified": 0.964213503649635
+      },
+      "forest_geometry_acquisition": {
+        "row_auc_period_dm_stratified": 0.9607212997678986,
+        "row_auc_period_stratified": 0.9361593787791994,
+        "row_auc_unstratified": 0.9674969586374695
+      },
+      "forest_period_dm": {
+        "row_auc_period_dm_stratified": 0.9569719692911981,
+        "row_auc_period_stratified": 0.9684297625867226,
+        "row_auc_unstratified": 0.9968637469586374
+      },
+      "forest_sigma_chi2": {
+        "row_auc_period_dm_stratified": 0.89644706302446,
+        "row_auc_period_stratified": 0.8466997644962128,
+        "row_auc_unstratified": 0.6775194647201946
+      },
+      "frozen_LR_v2": {
+        "row_auc_period_dm_stratified": 0.9939296554186753,
+        "row_auc_period_stratified": 0.9902616001527592,
+        "row_auc_unstratified": 0.9669635036496351
+      },
+      "frozen_hybrid_E2": {
+        "row_auc_period_dm_stratified": 0.9971433672558471,
+        "row_auc_period_stratified": 0.9915345935968429,
+        "row_auc_unstratified": 0.9951107055961071
+      },
+      "frozen_hybrid_area_rownorm_v1": {
+        "row_auc_period_dm_stratified": 0.993215497232637,
+        "row_auc_period_stratified": 0.9850423270320158,
+        "row_auc_unstratified": 0.9808296836982967
+      },
+      "frozen_hybrid_robust_pcnn64_v1": {
+        "row_auc_period_dm_stratified": 0.9933940367791466,
+        "row_auc_period_stratified": 0.9889249570364713,
+        "row_auc_unstratified": 0.9877822384428224
+      },
+      "htru1": {
+        "row_auc_period_dm_stratified": 0.6802356722013926,
+        "row_auc_period_stratified": 0.6916173381707086,
+        "row_auc_unstratified": 0.7534324817518249
+      },
+      "sigma": {
+        "row_auc_period_dm_stratified": 0.09159078735940011,
+        "row_auc_period_stratified": 0.1213481000572847,
+        "row_auc_unstratified": 0.3151514598540146
+      }
+    },
+    "n_pairs_same_bin": 5237,
+    "n_pairs_same_period_and_dm_bin": 1867,
+    "n_pairs_total": 274000,
+    "pulsar_rows_in_shared_bins": 395,
+    "rfi_rows_in_shared_bins": 129
+  },
+  "ao327_6bins": {
+    "bins_with_both_classes": 4,
+    "methods": {
+      "C1": {
+        "row_auc_period_dm_stratified": 0.988216632676184,
+        "row_auc_period_stratified": 0.9785094185094185,
+        "row_auc_unstratified": 0.9948832116788321
+      },
+      "E1": {
+        "row_auc_period_dm_stratified": 0.9831558274794169,
+        "row_auc_period_stratified": 0.9726126126126126,
+        "row_auc_unstratified": 0.9937761557177615
+      },
+      "E2": {
+        "row_auc_period_dm_stratified": 0.9769620061938213,
+        "row_auc_period_stratified": 0.9712366912366912,
+        "row_auc_unstratified": 0.9936922141119222
+      },
+      "E3": {
+        "row_auc_period_dm_stratified": 0.971976735402976,
+        "row_auc_period_stratified": 0.9544635544635544,
+        "row_auc_unstratified": 0.974360097323601
+      },
+      "duty_cnn_input": {
+        "row_auc_period_dm_stratified": 0.9748470428280082,
+        "row_auc_period_stratified": 0.9540540540540542,
+        "row_auc_unstratified": 0.9751368613138686
+      },
+      "duty_native": {
+        "row_auc_period_dm_stratified": 0.9953546340358033,
+        "row_auc_period_stratified": 0.9811793611793612,
+        "row_auc_unstratified": 0.9866131386861315
+      },
+      "forest_all_metadata": {
+        "row_auc_period_dm_stratified": 0.9966764861394365,
+        "row_auc_period_stratified": 0.9924815724815725,
+        "row_auc_unstratified": 0.9991021897810218
+      },
+      "forest_duty_dmc": {
+        "row_auc_period_dm_stratified": 0.9821738802024322,
+        "row_auc_period_stratified": 0.9695167895167894,
+        "row_auc_unstratified": 0.9800766423357664
+      },
+      "forest_duty_forest": {
+        "row_auc_period_dm_stratified": 0.9704282800815771,
+        "row_auc_period_stratified": 0.9446355446355446,
+        "row_auc_unstratified": 0.964213503649635
+      },
+      "forest_geometry_acquisition": {
+        "row_auc_period_dm_stratified": 0.9621194954301684,
+        "row_auc_period_stratified": 0.9533660933660933,
+        "row_auc_unstratified": 0.9674969586374695
+      },
+      "forest_period_dm": {
+        "row_auc_period_dm_stratified": 0.9700506080519676,
+        "row_auc_period_stratified": 0.9775429975429976,
+        "row_auc_unstratified": 0.9968637469586374
+      },
+      "forest_sigma_chi2": {
+        "row_auc_period_dm_stratified": 0.9074703527456757,
+        "row_auc_period_stratified": 0.8722850122850123,
+        "row_auc_unstratified": 0.6775194647201946
+      },
+      "frozen_LR_v2": {
+        "row_auc_period_dm_stratified": 0.9886698391117154,
+        "row_auc_period_stratified": 0.9694676494676494,
+        "row_auc_unstratified": 0.9669635036496351
+      },
+      "frozen_hybrid_E2": {
+        "row_auc_period_dm_stratified": 0.9966764861394365,
+        "row_auc_period_stratified": 0.992104832104832,
+        "row_auc_unstratified": 0.9951107055961071
+      },
+      "frozen_hybrid_area_rownorm_v1": {
+        "row_auc_period_dm_stratified": 0.9937306443084825,
+        "row_auc_period_stratified": 0.9840131040131039,
+        "row_auc_unstratified": 0.9808296836982967
+      },
+      "frozen_hybrid_robust_pcnn64_v1": {
+        "row_auc_period_dm_stratified": 0.9961477452979833,
+        "row_auc_period_stratified": 0.9896150696150695,
+        "row_auc_unstratified": 0.9877822384428224
+      },
+      "htru1": {
+        "row_auc_period_dm_stratified": 0.6970314978472695,
+        "row_auc_period_stratified": 0.6014742014742015,
+        "row_auc_unstratified": 0.7534324817518249
+      },
+      "sigma": {
+        "row_auc_period_dm_stratified": 0.07885791978246091,
+        "row_auc_period_stratified": 0.11872235872235874,
+        "row_auc_unstratified": 0.3151514598540146
+      }
+    },
+    "n_pairs_same_bin": 10175,
+    "n_pairs_same_period_and_dm_bin": 4413,
+    "n_pairs_total": 274000,
+    "pulsar_rows_in_shared_bins": 500,
+    "rfi_rows_in_shared_bins": 198
+  },
+  "gbncc_10bins": {
+    "bins_with_both_classes": 5,
+    "methods": {
+      "C1": {
+        "row_auc_period_dm_stratified": 0.5651438240270727,
+        "row_auc_period_stratified": 0.6795392953929539,
+        "row_auc_unstratified": 0.9088860971524287
+      },
+      "E1": {
+        "row_auc_period_dm_stratified": 0.49576988155668356,
+        "row_auc_period_stratified": 0.6757000903342366,
+        "row_auc_unstratified": 0.8983668341708543
+      },
+      "E2": {
+        "row_auc_period_dm_stratified": 0.5989847715736041,
+        "row_auc_period_stratified": 0.7321589882565492,
+        "row_auc_unstratified": 0.8989558905639307
+      },
+      "E3": {
+        "row_auc_period_dm_stratified": 0.5702199661590525,
+        "row_auc_period_stratified": 0.5573622402890696,
+        "row_auc_unstratified": 0.8100167504187605
+      },
+      "duty_cnn_input": {
+        "row_auc_period_dm_stratified": 0.7385786802030457,
+        "row_auc_period_stratified": 0.8482384823848238,
+        "row_auc_unstratified": 0.8112604690117253
+      },
+      "duty_native": {
+        "row_auc_period_dm_stratified": 0.7131979695431472,
+        "row_auc_period_stratified": 0.8252032520325203,
+        "row_auc_unstratified": 0.8615201005025126
+      },
+      "forest_all_metadata": {
+        "row_auc_period_dm_stratified": 1.0,
+        "row_auc_period_stratified": 0.9850948509485095,
+        "row_auc_unstratified": 0.9977819653824679
+      },
+      "forest_duty_dmc": {
+        "row_auc_period_dm_stratified": 0.9272419627749576,
+        "row_auc_period_stratified": 0.9627371273712737,
+        "row_auc_unstratified": 0.9512590731434952
+      },
+      "forest_duty_forest": {
+        "row_auc_period_dm_stratified": 0.7741116751269036,
+        "row_auc_period_stratified": 0.851174345076784,
+        "row_auc_unstratified": 0.800466219988833
+      },
+      "forest_geometry_acquisition": {
+        "row_auc_period_dm_stratified": 0.6218274111675127,
+        "row_auc_period_stratified": 0.34270551038843716,
+        "row_auc_unstratified": 0.9492252931323283
+      },
+      "forest_period_dm": {
+        "row_auc_period_dm_stratified": 1.0,
+        "row_auc_period_stratified": 0.860885275519422,
+        "row_auc_unstratified": 0.98822166387493
+      },
+      "forest_sigma_chi2": {
+        "row_auc_period_dm_stratified": 0.323181049069374,
+        "row_auc_period_stratified": 0.502710027100271,
+        "row_auc_unstratified": 0.8313093243997766
+      },
+      "frozen_LR_v2": {
+        "row_auc_period_dm_stratified": 0.3570219966159052,
+        "row_auc_period_stratified": 0.7583559168925023,
+        "row_auc_unstratified": 0.8983556672250139
+      },
+      "frozen_hybrid_E2": {
+        "row_auc_period_dm_stratified": 0.7986463620981388,
+        "row_auc_period_stratified": 0.8683378500451671,
+        "row_auc_unstratified": 0.9282998324958124
+      },
+      "frozen_hybrid_area_rownorm_v1": {
+        "row_auc_period_dm_stratified": 0.8375634517766497,
+        "row_auc_period_stratified": 0.8818879855465221,
+        "row_auc_unstratified": 0.9303350083752094
+      },
+      "frozen_hybrid_robust_pcnn64_v1": {
+        "row_auc_period_dm_stratified": 0.7326565143824028,
+        "row_auc_period_stratified": 0.8622402890695574,
+        "row_auc_unstratified": 0.9203601340033499
+      },
+      "htru1": {
+        "row_auc_period_dm_stratified": 0.18781725888324874,
+        "row_auc_period_stratified": 0.6009485094850948,
+        "row_auc_unstratified": 0.4774120603015075
+      },
+      "sigma": {
+        "row_auc_period_dm_stratified": 0.10152284263959392,
+        "row_auc_period_stratified": 0.4529132791327914,
+        "row_auc_unstratified": 0.40697654941373534
+      }
+    },
+    "n_pairs_same_bin": 1476,
+    "n_pairs_same_period_and_dm_bin": 197,
+    "n_pairs_total": 119400,
+    "pulsar_rows_in_shared_bins": 90,
+    "rfi_rows_in_shared_bins": 259
+  },
+  "gbncc_6bins": {
+    "bins_with_both_classes": 3,
+    "methods": {
+      "C1": {
+        "row_auc_period_dm_stratified": 0.6764322916666666,
+        "row_auc_period_stratified": 0.8052924978171805,
+        "row_auc_unstratified": 0.9088860971524287
+      },
+      "E1": {
+        "row_auc_period_dm_stratified": 0.6373697916666666,
+        "row_auc_period_stratified": 0.8025387870239774,
+        "row_auc_unstratified": 0.8983668341708543
+      },
+      "E2": {
+        "row_auc_period_dm_stratified": 0.68359375,
+        "row_auc_period_stratified": 0.8037477332258715,
+        "row_auc_unstratified": 0.8989558905639307
+      },
+      "E3": {
+        "row_auc_period_dm_stratified": 0.6178385416666666,
+        "row_auc_period_stratified": 0.6539727315467795,
+        "row_auc_unstratified": 0.8100167504187605
+      },
+      "duty_cnn_input": {
+        "row_auc_period_dm_stratified": 0.7998046875,
+        "row_auc_period_stratified": 0.8391094096312713,
+        "row_auc_unstratified": 0.8112604690117253
+      },
+      "duty_native": {
+        "row_auc_period_dm_stratified": 0.7626953125,
+        "row_auc_period_stratified": 0.84444892202297,
+        "row_auc_unstratified": 0.8615201005025126
+      },
+      "forest_all_metadata": {
+        "row_auc_period_dm_stratified": 1.0,
+        "row_auc_period_stratified": 0.9910000671636778,
+        "row_auc_unstratified": 0.9977819653824679
+      },
+      "forest_duty_dmc": {
+        "row_auc_period_dm_stratified": 0.9466145833333334,
+        "row_auc_period_stratified": 0.9645375780777755,
+        "row_auc_unstratified": 0.9512590731434952
+      },
+      "forest_duty_forest": {
+        "row_auc_period_dm_stratified": 0.7828776041666666,
+        "row_auc_period_stratified": 0.8211767076365102,
+        "row_auc_unstratified": 0.800466219988833
+      },
+      "forest_geometry_acquisition": {
+        "row_auc_period_dm_stratified": 0.8525390625,
+        "row_auc_period_stratified": 0.7065283094902277,
+        "row_auc_unstratified": 0.9492252931323283
+      },
+      "forest_period_dm": {
+        "row_auc_period_dm_stratified": 1.0,
+        "row_auc_period_stratified": 0.9301497750016791,
+        "row_auc_unstratified": 0.98822166387493
+      },
+      "forest_sigma_chi2": {
+        "row_auc_period_dm_stratified": 0.7252604166666666,
+        "row_auc_period_stratified": 0.7220095372422595,
+        "row_auc_unstratified": 0.8313093243997766
+      },
+      "frozen_LR_v2": {
+        "row_auc_period_dm_stratified": 0.4518229166666667,
+        "row_auc_period_stratified": 0.8204714890187388,
+        "row_auc_unstratified": 0.8983556672250139
+      },
+      "frozen_hybrid_E2": {
+        "row_auc_period_dm_stratified": 0.7962239583333334,
+        "row_auc_period_stratified": 0.8977097185841897,
+        "row_auc_unstratified": 0.9282998324958124
+      },
+      "frozen_hybrid_area_rownorm_v1": {
+        "row_auc_period_dm_stratified": 0.7395833333333334,
+        "row_auc_period_stratified": 0.9060380146416818,
+        "row_auc_unstratified": 0.9303350083752094
+      },
+      "frozen_hybrid_robust_pcnn64_v1": {
+        "row_auc_period_dm_stratified": 0.6627604166666666,
+        "row_auc_period_stratified": 0.8785680703875344,
+        "row_auc_unstratified": 0.9203601340033499
+      },
+      "htru1": {
+        "row_auc_period_dm_stratified": 0.421875,
+        "row_auc_period_stratified": 0.5621599838807173,
+        "row_auc_unstratified": 0.4774120603015075
+      },
+      "sigma": {
+        "row_auc_period_dm_stratified": 0.25390625,
+        "row_auc_period_stratified": 0.46403385049365303,
+        "row_auc_unstratified": 0.40697654941373534
+      }
+    },
+    "n_pairs_same_bin": 4963,
+    "n_pairs_same_period_and_dm_bin": 512,
+    "n_pairs_total": 119400,
+    "pulsar_rows_in_shared_bins": 67,
+    "rfi_rows_in_shared_bins": 282
+  }
+}

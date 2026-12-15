@@ -1,0 +1,127 @@
+{
+  "ao327": {
+    "known_pulsar": {
+      "dm_median_IQR": [
+        15.671235212913343,
+        25.146152623015325,
+        48.83427160795543
+      ],
+      "effective_units_inverse_simpson": 14.707612660312979,
+      "label_uncertain_rows": 3,
+      "period_ms_median_IQR": [
+        354.68727423377004,
+        530.6605331549621,
+        910.8462375896233
+      ],
+      "rows": 500,
+      "rows_per_unit_max": 62,
+      "rows_per_unit_median": 4.5,
+      "share_rows_in_top5_units": 0.504,
+      "unit_kind": "source_id",
+      "units": 42
+    },
+    "noise": {
+      "dm_median_IQR": [
+        24.551512407222425,
+        47.41698489694824,
+        150.67709414494192
+      ],
+      "effective_units_inverse_simpson": 4.946381227493966,
+      "label_uncertain_rows": 0,
+      "period_ms_median_IQR": [
+        2.7272190772741265,
+        5.6356319047792915,
+        13.828499585094917
+      ],
+      "rows": 500,
+      "rows_per_unit_max": 112,
+      "rows_per_unit_median": 97.0,
+      "share_rows_in_top5_units": 1.0,
+      "unit_kind": "observation",
+      "units": 5
+    },
+    "rfi": {
+      "dm_median_IQR": [
+        58.64103669194543,
+        129.47413270372942,
+        231.44469007533115
+      ],
+      "effective_units_inverse_simpson": 11.86128446164784,
+      "label_uncertain_rows": 0,
+      "period_ms_median_IQR": [
+        6398.407279861188,
+        7259.099655211261,
+        8413.440248006355
+      ],
+      "rows": 548,
+      "rows_per_unit_max": 109,
+      "rows_per_unit_median": 2.0,
+      "share_rows_in_top5_units": 0.5474452554744526,
+      "unit_kind": "night (MJD)",
+      "units": 86
+    }
+  },
+  "gbncc": {
+    "known_pulsar": {
+      "dm_median_IQR": [
+        34.9975,
+        51.594184765404805,
+        148.93
+      ],
+      "effective_units_inverse_simpson": 16.7973124300112,
+      "label_uncertain_rows": 6,
+      "period_ms_median_IQR": [
+        134.52564248443684,
+        356.5662593233871,
+        868.789228998849
+      ],
+      "rows": 300,
+      "rows_per_unit_max": 41,
+      "rows_per_unit_median": 2.0,
+      "share_rows_in_top5_units": 0.47,
+      "unit_kind": "source_id",
+      "units": 62
+    },
+    "noise": {
+      "dm_median_IQR": [
+        38.8452972213398,
+        94.92943693778466,
+        303.9644945565928
+      ],
+      "effective_units_inverse_simpson": 17.470300489168412,
+      "label_uncertain_rows": 0,
+      "period_ms_median_IQR": [
+        2.7800767811446976,
+        12.168718773909255,
+        152.47613446586675
+      ],
+      "rows": 500,
+      "rows_per_unit_max": 36,
+      "rows_per_unit_median": 29.0,
+      "share_rows_in_top5_units": 0.344,
+      "unit_kind": "observation",
+      "units": 19
+    },
+    "rfi": {
+      "dm_median_IQR": [
+        0.0,
+        0.0,
+        0.03615189463917223
+      ],
+      "effective_units_inverse_simpson": 28.165718349928877,
+      "label_uncertain_rows": 0,
+      "period_ms_median_IQR": [
+        17.316131835070813,
+        33.32685986133448,
+        34.64149674210842
+      ],
+      "rows": 398,
+      "rows_per_unit_max": 38,
+      "rows_per_unit_median": 3.0,
+      "share_rows_in_top5_units": 0.32160804020100503,
+      "unit_kind": "night (MJD)",
+      "units": 69
+    }
+  },
+  "sources_in_both_surveys": 2
+}

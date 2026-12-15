@@ -1,0 +1,82 @@
+{
+  "exp008_leaky": {
+    "ao327": {
+      "three_class_accuracy": 0.9683544303797469,
+      "binary_collapsed_roc_auc": 0.9960694875776398,
+      "n_test": 316
+    },
+    "gbncc": {
+      "three_class_accuracy": 0.8458149779735683,
+      "binary_collapsed_roc_auc": 0.9155027932960893,
+      "n_test": 227
+    }
+  },
+  "exp009_source_independent": {
+    "E1": {
+      "ao327": {
+        "three_class_accuracy_mean": 0.9709302325581396,
+        "by_assignment": [
+          0.9702842377260982,
+          0.9689922480620154,
+          0.9735142118863049
+        ],
+        "binary_collapsed_roc_auc_mean": 0.9900095419847329,
+        "n_rows": 1548
+      },
+      "gbncc": {
+        "three_class_accuracy_mean": 0.8277685030606566,
+        "by_assignment": [
+          0.8163606010016694,
+          0.82220367278798,
+          0.8447412353923205
+        ],
+        "binary_collapsed_roc_auc_mean": 0.908338282603316,
+        "n_rows": 1198
+      }
+    },
+    "E2": {
+      "ao327": {
+        "three_class_accuracy_mean": 0.9618863049095606,
+        "by_assignment": [
+          0.9618863049095607,
+          0.9702842377260982,
+          0.9534883720930233
+        ],
+        "binary_collapsed_roc_auc_mean": 0.9898365139949109,
+        "n_rows": 1548
+      },
+      "gbncc": {
+        "three_class_accuracy_mean": 0.8163606010016694,
+        "by_assignment": [
+          0.8188647746243739,
+          0.8130217028380634,
+          0.8171953255425709
+        ],
+        "binary_collapsed_roc_auc_mean": 0.9040014847809946,
+        "n_rows": 1198
+      }
+    },
+    "C1": {
+      "ao327": {
+        "three_class_accuracy_mean": 0.9588716623600345,
+        "by_assignment": [
+          0.9644702842377261,
+          0.9515503875968992,
+          0.960594315245478
+        ],
+        "binary_collapsed_roc_auc_mean": 0.989839058524173,
+        "n_rows": 1548
+      },
+      "gbncc": {
+        "three_class_accuracy_mean": 0.7710072342793545,
+        "by_assignment": [
+          0.7545909849749582,
+          0.7704507512520868,
+          0.7879799666110183
+        ],
+        "binary_collapsed_roc_auc_mean": 0.8676268250433061,
+        "n_rows": 1198
+      }
+    }
+  }
+}

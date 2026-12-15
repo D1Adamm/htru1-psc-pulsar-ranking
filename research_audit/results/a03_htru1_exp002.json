@@ -1,0 +1,67 @@
+{
+  "exp001_htru1_test": {
+    "n": 10000,
+    "n_pulsars": 199,
+    "prevalence": 0.0199,
+    "roc_auc": 0.9748779608685196,
+    "roc_auc_95ci": [
+      0.9605385615968834,
+      0.9864979293980359
+    ],
+    "pr_auc": 0.7903631989299045,
+    "pr_auc_95ci": [
+      0.741742705475721,
+      0.8409730307499218
+    ],
+    "f1_at_0.5": 0.7156398104265402,
+    "f1_95ci": [
+      0.6698102237823607,
+      0.7614514075959858
+    ],
+    "share_of_batch_for_50pct_recall": 0.0109,
+    "share_of_batch_for_80pct_recall": 0.0276,
+    "share_of_batch_for_90pct_recall": 0.057,
+    "share_of_batch_for_95pct_recall": 0.1539,
+    "share_of_batch_for_99pct_recall": 0.5759,
+    "share_of_batch_for_100pct_recall": 0.8558,
+    "note": "row bootstrap, stratified by class; repeat detections cannot be clustered"
+  },
+  "exp002_ao327_htru1_cnn": {
+    "n_scored": 150,
+    "counts": {
+      "known_pulsar": 50,
+      "noise": 50,
+      "rfi": 50
+    },
+    "pulsar_vs_noise": {
+      "auc": 0.9524,
+      "row_bootstrap_95ci": [
+        0.8947999999999999,
+        0.9916
+      ],
+      "source_group_cluster_bootstrap_95ci": [
+        0.9133333333333333,
+        0.9839692307692307
+      ],
+      "n_groups": 28,
+      "n_pos": 50,
+      "n_neg": 50
+    },
+    "pulsar_vs_rfi": {
+      "auc": 0.6168,
+      "row_bootstrap_95ci": [
+        0.49078,
+        0.74041
+      ],
+      "source_group_cluster_bootstrap_95ci": [
+        0.44402604325312217,
+        0.7334105650238816
+      ],
+      "n_groups": 60,
+      "n_pos": 50,
+      "n_neg": 50
+    },
+    "min_rfi_score": 0.6145985722541809,
+    "pulsars_below_min_rfi_score": 10
+  }
+}

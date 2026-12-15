@@ -1,0 +1,177 @@
+{
+  "definition": "pairs restricted to the same log-period bin (10 quantile bins of pooled pulsar+RFI rows per survey)",
+  "resampling": "pulsar sources and RFI nights with replacement",
+  "n_boot": 2000,
+  "ao327": {
+    "pulsar_sources_in_shared_bins": 38,
+    "rfi_nights_in_shared_bins": 41,
+    "pulsar_rows": 395,
+    "rfi_rows": 129,
+    "same_bin_pairs": 5237,
+    "methods": {
+      "E1": {
+        "value": 0.9768315193176754,
+        "low": 0.9285101026431865,
+        "high": 0.9953054737420601
+      },
+      "E2": {
+        "value": 0.9777862644007383,
+        "low": 0.9357420412507879,
+        "high": 0.9941726844842527
+      },
+      "C1": {
+        "value": 0.9809687480109478,
+        "low": 0.9437872741353974,
+        "high": 0.9955685653074496
+      },
+      "duty_cnn_input": {
+        "value": 0.9716440710330342,
+        "low": 0.925367152196385,
+        "high": 0.9929614602863465
+      },
+      "duty_native": {
+        "value": 0.9913118197441283,
+        "low": 0.9625465775679055,
+        "high": 1.0
+      },
+      "forest_duty_dmc": {
+        "value": 0.9787091846476992,
+        "low": 0.9397250922571075,
+        "high": 0.9949444165230429
+      },
+      "forest_period_dm": {
+        "value": 0.9684297625867226,
+        "low": 0.9349160707828893,
+        "high": 0.9906905052716719
+      },
+      "forest_geometry_acquisition": {
+        "value": 0.9361593787791994,
+        "low": 0.8797191361924603,
+        "high": 0.9755254402129402
+      },
+      "frozen_LR_v2": {
+        "value": 0.9902616001527592,
+        "low": 0.9748553895956409,
+        "high": 0.9982389586042881
+      },
+      "frozen_hybrid_E2": {
+        "value": 0.9915345935968429,
+        "low": 0.9732499848496655,
+        "high": 0.9989689241085868
+      },
+      "frozen_hybrid_area_rownorm_v1": {
+        "value": 0.9850423270320158,
+        "low": 0.9626520715825431,
+        "high": 0.9974105978531093
+      }
+    },
+    "contrasts": {
+      "E1 - duty_native": {
+        "value": -0.014480300426452875,
+        "low": -0.045813843124790234,
+        "high": -0.0023840027575534476
+      },
+      "E1 - C1": {
+        "value": -0.004137228693272377,
+        "low": -0.025162919724686546,
+        "high": 0.012261462367350554
+      },
+      "frozen_hybrid_area_rownorm_v1 - duty_native": {
+        "value": -0.006269492712112523,
+        "low": -0.024507370650029198,
+        "high": 0.01210957489252821
+      },
+      "frozen_hybrid_area_rownorm_v1 - forest_duty_dmc": {
+        "value": 0.006333142384316592,
+        "low": -0.009106222956169743,
+        "high": 0.030837037137106088
+      }
+    }
+  },
+  "gbncc": {
+    "pulsar_sources_in_shared_bins": 19,
+    "rfi_nights_in_shared_bins": 64,
+    "pulsar_rows": 90,
+    "rfi_rows": 259,
+    "same_bin_pairs": 1476,
+    "methods": {
+      "E1": {
+        "value": 0.6757000903342366,
+        "low": 0.5478574390052432,
+        "high": 0.858614898989899
+      },
+      "E2": {
+        "value": 0.7321589882565492,
+        "low": 0.6337929279231475,
+        "high": 0.8517753252024662
+      },
+      "C1": {
+        "value": 0.6795392953929539,
+        "low": 0.5900786613353907,
+        "high": 0.79546082370668
+      },
+      "duty_cnn_input": {
+        "value": 0.8482384823848238,
+        "low": 0.6931586496028244,
+        "high": 0.9355972786873237
+      },
+      "duty_native": {
+        "value": 0.8252032520325203,
+        "low": 0.6263669303168221,
+        "high": 0.9243047080879361
+      },
+      "forest_duty_dmc": {
+        "value": 0.9627371273712737,
+        "low": 0.902389315921426,
+        "high": 0.9919258705092864
+      },
+      "forest_period_dm": {
+        "value": 0.860885275519422,
+        "low": 0.7750368736302835,
+        "high": 1.0
+      },
+      "forest_geometry_acquisition": {
+        "value": 0.34270551038843716,
+        "low": 0.20265497824801013,
+        "high": 0.6564151696735673
+      },
+      "frozen_LR_v2": {
+        "value": 0.7583559168925023,
+        "low": 0.4316668695083594,
+        "high": 0.8758443256090315
+      },
+      "frozen_hybrid_E2": {
+        "value": 0.8683378500451671,
+        "low": 0.7778884795255142,
+        "high": 0.9756446452757929
+      },
+      "frozen_hybrid_area_rownorm_v1": {
+        "value": 0.8818879855465221,
+        "low": 0.7788378568315053,
+        "high": 0.9499634680449176
+      }
+    },
+    "contrasts": {
+      "E1 - duty_native": {
+        "value": -0.1495031616982837,
+        "low": -0.267628247190255,
+        "high": 0.09172967784166043
+      },
+      "E1 - C1": {
+        "value": -0.0038392050587172655,
+        "low": -0.12131851449029066,
+        "high": 0.16071930205204918
+      },
+      "frozen_hybrid_area_rownorm_v1 - duty_native": {
+        "value": 0.05668473351400183,
+        "low": 0.010082449997145327,
+        "high": 0.17366991543512383
+      },
+      "frozen_hybrid_area_rownorm_v1 - forest_duty_dmc": {
+        "value": -0.08084914182475156,
+        "low": -0.13247106428766114,
+        "high": -0.03892911761664501
+      }
+    }
+  }
+}

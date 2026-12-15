@@ -1,0 +1,436 @@
+experiment,survey,task,method,metric,value,ci_low,ci_high,n,independence,source,status
+EXP-001,HTRU1,pulsar vs non-pulsar,BaselineCNN,row ROC-AUC,0.9749,0.9605,0.9865,10000,external_test,audit A03 (outputs/predictions/htru1_test_predictions.csv),recomputed; row bootstrap
+EXP-001,HTRU1,pulsar vs non-pulsar,BaselineCNN,PR-AUC,0.7904,0.7417,0.841,10000,external_test,audit A03 (outputs/predictions/htru1_test_predictions.csv),recomputed; row bootstrap
+EXP-001,HTRU1,pulsar vs non-pulsar,BaselineCNN,F1 at 0.5,0.7156,0.6698,0.7615,10000,external_test,audit A03 (outputs/predictions/htru1_test_predictions.csv),recomputed; row bootstrap
+EXP-001,HTRU1,pulsar vs non-pulsar,BaselineCNN,share of batch read for 90% recall,0.057,,,10000,external_test,audit A03,new
+EXP-001,HTRU1,pulsar vs non-pulsar,BaselineCNN,share of batch read for 95% recall,0.1539,,,10000,external_test,audit A03,new
+EXP-001,HTRU1,pulsar vs non-pulsar,BaselineCNN,share of batch read for 99% recall,0.5759,,,10000,external_test,audit A03,new
+EXP-002,AO327,pulsar vs noise,HTRU1 binary CNN,row ROC-AUC,0.9524,0.895,0.992,100,external_test,audit A03 (outputs/predictions/psc_ranked_candidates.csv),recomputed; CI new
+EXP-002,AO327,pulsar vs rfi,HTRU1 binary CNN,row ROC-AUC,0.6168,0.491,0.74,100,external_test,audit A03 (outputs/predictions/psc_ranked_candidates.csv),recomputed; CI new
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,C1 row-shuffled control,source-level T,0.978,0.943,0.997,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,C1 row-shuffled control,FPR at 90% of sources,0.028,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,"CNN E1 (HTRU1 init, 3-class)",source-level T,0.9788,0.939,0.999,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,"CNN E1 (HTRU1 init, 3-class)",FPR at 90% of sources,0.0146,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,CNN E2 (random init),source-level T,0.9813,0.945,1.002,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,CNN E2 (random init),FPR at 90% of sources,0.0274,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,CNN E3,source-level T,0.9442,0.889,0.984,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,CNN E3,FPR at 90% of sources,0.1819,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,duty cycle on 32-bin CNN input,source-level T,0.9688,0.92,0.998,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,duty cycle on 32-bin CNN input,FPR at 90% of sources,0.0009,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,duty cycle at native resolution,source-level T,0.9673,0.911,1.0,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,duty cycle at native resolution,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: all metadata,source-level T,0.9903,0.957,1.005,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: all metadata,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: duty+DM-curve peak,source-level T,0.9729,0.929,1.001,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: duty+DM-curve peak,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: duty features,source-level T,0.9713,0.925,1.002,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: duty features,FPR at 90% of sources,0.0015,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: array shape+acquisition,source-level T,0.9374,0.876,0.975,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: array shape+acquisition,FPR at 90% of sources,0.0754,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: period+DM,source-level T,0.9908,0.97,1.004,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: period+DM,FPR at 90% of sources,0.0055,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: sigma+chi2,source-level T,0.8199,0.752,0.875,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,forest: sigma+chi2,FPR at 90% of sources,0.1302,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,LR_v2 (features only),source-level T,0.9829,0.962,0.998,42 sources / 86 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,LR_v2 (features only),FPR at 90% of sources,0.0085,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,hybrid_E2 (rollback),source-level T,0.994,0.98,1.001,42 sources / 86 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,hybrid_E2 (rollback),FPR at 90% of sources,0.0036,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,hybrid_area_rownorm_v1 (deployed),source-level T,0.9891,0.966,1.002,42 sources / 86 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,hybrid_area_rownorm_v1 (deployed),FPR at 90% of sources,0.0036,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,hybrid_robust_pcnn64_v1,source-level T,0.9902,0.964,1.003,42 sources / 86 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,hybrid_robust_pcnn64_v1,FPR at 90% of sources,0.0,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,HTRU1 binary CNN (no adaptation),source-level T,0.5398,0.414,0.683,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,HTRU1 binary CNN (no adaptation),FPR at 90% of sources,0.9653,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,PRESTO sigma alone,source-level T,0.1724,0.116,0.245,42 sources / 86 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs RFI,PRESTO sigma alone,FPR at 90% of sources,0.9854,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,C1 row-shuffled control,source-level T,0.9178,0.87,0.958,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,C1 row-shuffled control,FPR at 90% of sources,0.1591,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,"CNN E1 (HTRU1 init, 3-class)",source-level T,0.8806,0.813,0.939,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,"CNN E1 (HTRU1 init, 3-class)",FPR at 90% of sources,0.2596,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,CNN E2 (random init),source-level T,0.8836,0.823,0.934,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,CNN E2 (random init),FPR at 90% of sources,0.2261,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,CNN E3,source-level T,0.8202,0.752,0.886,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,CNN E3,FPR at 90% of sources,0.2856,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,duty cycle on 32-bin CNN input,source-level T,0.7914,0.718,0.859,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,duty cycle on 32-bin CNN input,FPR at 90% of sources,0.4608,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,duty cycle at native resolution,source-level T,0.8581,0.793,0.915,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,duty cycle at native resolution,FPR at 90% of sources,0.3267,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: all metadata,source-level T,0.9893,0.969,1.0,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: all metadata,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: duty+DM-curve peak,source-level T,0.9177,0.868,0.955,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: duty+DM-curve peak,FPR at 90% of sources,0.2436,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: duty features,source-level T,0.7731,0.698,0.847,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: duty features,FPR at 90% of sources,0.6804,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: array shape+acquisition,source-level T,0.9999,0.999,1.0,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: array shape+acquisition,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: period+DM,source-level T,0.9943,0.974,1.005,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: period+DM,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: sigma+chi2,source-level T,0.8858,0.796,0.958,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,forest: sigma+chi2,FPR at 90% of sources,0.2178,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,LR_v2 (features only),source-level T,0.9125,0.859,0.958,62 sources / 69 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,LR_v2 (features only),FPR at 90% of sources,0.1826,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,hybrid_E2 (rollback),source-level T,0.9157,0.868,0.952,62 sources / 69 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,hybrid_E2 (rollback),FPR at 90% of sources,0.1642,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,hybrid_area_rownorm_v1 (deployed),source-level T,0.9275,0.878,0.968,62 sources / 69 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,hybrid_area_rownorm_v1 (deployed),FPR at 90% of sources,0.1198,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,hybrid_robust_pcnn64_v1,source-level T,0.9159,0.874,0.955,62 sources / 69 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,hybrid_robust_pcnn64_v1,FPR at 90% of sources,0.2094,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,HTRU1 binary CNN (no adaptation),source-level T,0.3753,0.289,0.47,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,HTRU1 binary CNN (no adaptation),FPR at 90% of sources,0.9497,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,PRESTO sigma alone,source-level T,0.2809,0.204,0.368,62 sources / 69 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs RFI,PRESTO sigma alone,FPR at 90% of sources,0.995,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,C1 row-shuffled control,source-level T,0.9574,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,C1 row-shuffled control,FPR at 90% of sources,0.0821,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,"CNN E1 (HTRU1 init, 3-class)",source-level T,0.9681,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,"CNN E1 (HTRU1 init, 3-class)",FPR at 90% of sources,0.0184,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,CNN E2 (random init),source-level T,0.9695,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,CNN E2 (random init),FPR at 90% of sources,0.0356,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,CNN E3,source-level T,0.934,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,CNN E3,FPR at 90% of sources,0.1982,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,duty cycle on 32-bin CNN input,source-level T,0.969,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,duty cycle on 32-bin CNN input,FPR at 90% of sources,0.0019,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,duty cycle at native resolution,source-level T,0.97,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,duty cycle at native resolution,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: all metadata,source-level T,0.9912,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: all metadata,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: duty+DM-curve peak,source-level T,0.9561,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: duty+DM-curve peak,FPR at 90% of sources,0.0095,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: duty features,source-level T,0.9696,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: duty features,FPR at 90% of sources,0.0024,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: array shape+acquisition,source-level T,0.9592,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: array shape+acquisition,FPR at 90% of sources,0.0469,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: period+DM,source-level T,0.9902,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: period+DM,FPR at 90% of sources,0.008,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: sigma+chi2,source-level T,0.9048,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,forest: sigma+chi2,FPR at 90% of sources,0.0687,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,LR_v2 (features only),source-level T,0.9897,,,42 sources / 91 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,LR_v2 (features only),FPR at 90% of sources,0.0045,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,hybrid_E2 (rollback),source-level T,0.9886,,,42 sources / 91 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,hybrid_E2 (rollback),FPR at 90% of sources,0.0025,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,hybrid_area_rownorm_v1 (deployed),source-level T,0.9864,,,42 sources / 91 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,hybrid_area_rownorm_v1 (deployed),FPR at 90% of sources,0.0019,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,hybrid_robust_pcnn64_v1,source-level T,0.9834,,,42 sources / 91 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,hybrid_robust_pcnn64_v1,FPR at 90% of sources,0.0,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,HTRU1 binary CNN (no adaptation),source-level T,0.6821,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,HTRU1 binary CNN (no adaptation),FPR at 90% of sources,0.8941,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,PRESTO sigma alone,source-level T,0.5672,,,42 sources / 91 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs all negatives,PRESTO sigma alone,FPR at 90% of sources,0.5153,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,C1 row-shuffled control,source-level T,0.8825,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,C1 row-shuffled control,FPR at 90% of sources,0.2743,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,"CNN E1 (HTRU1 init, 3-class)",source-level T,0.8935,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,"CNN E1 (HTRU1 init, 3-class)",FPR at 90% of sources,0.2691,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,CNN E2 (random init),source-level T,0.8893,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,CNN E2 (random init),FPR at 90% of sources,0.2528,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,CNN E3,source-level T,0.8546,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,CNN E3,FPR at 90% of sources,0.2405,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,duty cycle on 32-bin CNN input,source-level T,0.8348,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,duty cycle on 32-bin CNN input,FPR at 90% of sources,0.3925,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,duty cycle at native resolution,source-level T,0.8952,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,duty cycle at native resolution,FPR at 90% of sources,0.2458,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: all metadata,source-level T,0.9875,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: all metadata,FPR at 90% of sources,0.0078,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: duty+DM-curve peak,source-level T,0.8574,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: duty+DM-curve peak,FPR at 90% of sources,0.4284,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: duty features,source-level T,0.8048,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: duty features,FPR at 90% of sources,0.6218,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: array shape+acquisition,source-level T,0.9878,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: array shape+acquisition,FPR at 90% of sources,0.0104,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: period+DM,source-level T,0.9521,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: period+DM,FPR at 90% of sources,0.0772,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: sigma+chi2,source-level T,0.9223,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,forest: sigma+chi2,FPR at 90% of sources,0.1229,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,LR_v2 (features only),source-level T,0.9139,,,62 sources / 88 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,LR_v2 (features only),FPR at 90% of sources,0.1767,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,hybrid_E2 (rollback),source-level T,0.9305,,,62 sources / 88 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,hybrid_E2 (rollback),FPR at 90% of sources,0.1143,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,hybrid_area_rownorm_v1 (deployed),source-level T,0.9482,,,62 sources / 88 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,hybrid_area_rownorm_v1 (deployed),FPR at 90% of sources,0.0809,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,hybrid_robust_pcnn64_v1,source-level T,0.9422,,,62 sources / 88 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,hybrid_robust_pcnn64_v1,FPR at 90% of sources,0.1318,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,HTRU1 binary CNN (no adaptation),source-level T,0.5857,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,HTRU1 binary CNN (no adaptation),FPR at 90% of sources,0.7483,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,PRESTO sigma alone,source-level T,0.6506,,,62 sources / 88 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs all negatives,PRESTO sigma alone,FPR at 90% of sources,0.461,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),C1 row-shuffled control,source-level T,0.9348,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),C1 row-shuffled control,FPR at 90% of sources,0.1413,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),"CNN E1 (HTRU1 init, 3-class)",source-level T,0.9563,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),"CNN E1 (HTRU1 init, 3-class)",FPR at 90% of sources,0.0227,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),CNN E2 (random init),source-level T,0.9565,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),CNN E2 (random init),FPR at 90% of sources,0.0447,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),CNN E3,source-level T,0.9229,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),CNN E3,FPR at 90% of sources,0.216,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),duty cycle on 32-bin CNN input,source-level T,0.9692,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),duty cycle on 32-bin CNN input,FPR at 90% of sources,0.003,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),duty cycle at native resolution,source-level T,0.973,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),duty cycle at native resolution,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: all metadata,source-level T,0.9923,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: all metadata,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: duty+DM-curve peak,source-level T,0.9376,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: duty+DM-curve peak,FPR at 90% of sources,0.02,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: duty features,source-level T,0.9677,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: duty features,FPR at 90% of sources,0.0033,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: array shape+acquisition,source-level T,0.9832,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: array shape+acquisition,FPR at 90% of sources,0.0153,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: period+DM,source-level T,0.9895,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: period+DM,FPR at 90% of sources,0.0107,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: sigma+chi2,source-level T,0.9977,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),forest: sigma+chi2,FPR at 90% of sources,0.0013,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),LR_v2 (features only),source-level T,0.9971,,,42 sources / 5 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),LR_v2 (features only),FPR at 90% of sources,0.0,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),hybrid_E2 (rollback),source-level T,0.9826,,,42 sources / 5 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),hybrid_E2 (rollback),FPR at 90% of sources,0.0013,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),hybrid_area_rownorm_v1 (deployed),source-level T,0.9833,,,42 sources / 5 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),hybrid_area_rownorm_v1 (deployed),FPR at 90% of sources,0.0,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),hybrid_robust_pcnn64_v1,source-level T,0.9758,,,42 sources / 5 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),hybrid_robust_pcnn64_v1,FPR at 90% of sources,0.0,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),HTRU1 binary CNN (no adaptation),source-level T,0.838,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),HTRU1 binary CNN (no adaptation),FPR at 90% of sources,0.816,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),PRESTO sigma alone,source-level T,0.9998,,,42 sources / 5 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),AO327,pulsar vs noise (provisional),PRESTO sigma alone,FPR at 90% of sources,0.0,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),C1 row-shuffled control,source-level T,0.8545,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),C1 row-shuffled control,FPR at 90% of sources,0.366,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),"CNN E1 (HTRU1 init, 3-class)",source-level T,0.9038,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),"CNN E1 (HTRU1 init, 3-class)",FPR at 90% of sources,0.2767,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),CNN E2 (random init),source-level T,0.8939,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),CNN E2 (random init),FPR at 90% of sources,0.274,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),CNN E3,source-level T,0.882,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),CNN E3,FPR at 90% of sources,0.2047,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),duty cycle on 32-bin CNN input,source-level T,0.8693,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),duty cycle on 32-bin CNN input,FPR at 90% of sources,0.3338,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),duty cycle at native resolution,source-level T,0.9248,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),duty cycle at native resolution,FPR at 90% of sources,0.1805,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: all metadata,source-level T,0.986,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: all metadata,FPR at 90% of sources,0.014,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: duty+DM-curve peak,source-level T,0.8093,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: duty+DM-curve peak,FPR at 90% of sources,0.5753,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: duty features,source-level T,0.8301,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: duty features,FPR at 90% of sources,0.5757,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: array shape+acquisition,source-level T,0.9782,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: array shape+acquisition,FPR at 90% of sources,0.0187,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: period+DM,source-level T,0.9185,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: period+DM,FPR at 90% of sources,0.1387,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: sigma+chi2,source-level T,0.9513,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),forest: sigma+chi2,FPR at 90% of sources,0.0473,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),LR_v2 (features only),source-level T,0.915,,,62 sources / 19 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),LR_v2 (features only),FPR at 90% of sources,0.172,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),hybrid_E2 (rollback),source-level T,0.9423,,,62 sources / 19 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),hybrid_E2 (rollback),FPR at 90% of sources,0.0747,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),hybrid_area_rownorm_v1 (deployed),source-level T,0.9646,,,62 sources / 19 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),hybrid_area_rownorm_v1 (deployed),FPR at 90% of sources,0.05,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),hybrid_robust_pcnn64_v1,source-level T,0.9632,,,62 sources / 19 neg units,reused_selected,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),hybrid_robust_pcnn64_v1,FPR at 90% of sources,0.07,,,,reused_selected,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),HTRU1 binary CNN (no adaptation),source-level T,0.7532,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),HTRU1 binary CNN (no adaptation),FPR at 90% of sources,0.588,,,,source_indep,audit A02,recomputed
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),PRESTO sigma alone,source-level T,0.9449,,,62 sources / 19 neg units,source_indep,audit A02 (reuses src/benchmark/source_eval.py),recomputed; noise from one night
+EXP-009..016 (audit A02),GBNCC,pulsar vs noise (provisional),PRESTO sigma alone,FPR at 90% of sources,0.036,,,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),AO327,pulsar vs RFI (trained on other survey),L1 cross-survey CNN,source-level T,0.8551,0.763,0.937,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),AO327,pulsar vs RFI (trained on other survey),L2 cross-survey CNN,source-level T,0.9018,0.748,1.01,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),AO327,pulsar vs RFI (trained on other survey),duty cycle on 32-bin CNN input,source-level T,0.9673,0.916,0.997,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),AO327,pulsar vs RFI (trained on other survey),duty cycle at native resolution,source-level T,0.9656,0.915,1.0,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),AO327,pulsar vs RFI (trained on other survey),"forest: all metadata, cross-survey",source-level T,0.9205,0.778,1.028,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),AO327,pulsar vs RFI (trained on other survey),"forest: period+DM, cross-survey",source-level T,0.7743,0.651,0.899,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),GBNCC,pulsar vs RFI (trained on other survey),L1 cross-survey CNN,source-level T,0.7407,0.629,0.833,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),GBNCC,pulsar vs RFI (trained on other survey),L2 cross-survey CNN,source-level T,0.6422,0.525,0.752,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),GBNCC,pulsar vs RFI (trained on other survey),duty cycle on 32-bin CNN input,source-level T,0.7866,0.711,0.847,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),GBNCC,pulsar vs RFI (trained on other survey),duty cycle at native resolution,source-level T,0.8554,0.787,0.913,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),GBNCC,pulsar vs RFI (trained on other survey),"forest: all metadata, cross-survey",source-level T,0.9274,0.849,0.99,,source_indep,audit A02,recomputed
+EXP-009 cross-survey (audit A02),GBNCC,pulsar vs RFI (trained on other survey),"forest: period+DM, cross-survey",source-level T,0.9833,0.944,1.012,,source_indep,audit A02,recomputed
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,"CNN E1 (HTRU1 init, 3-class)",period-stratified row AUC,0.9768,0.929,0.995,38 sources / 41 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,CNN E2 (random init),period-stratified row AUC,0.9778,0.936,0.994,38 sources / 41 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,C1 row-shuffled control,period-stratified row AUC,0.981,0.944,0.996,38 sources / 41 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,duty cycle on 32-bin CNN input,period-stratified row AUC,0.9716,0.925,0.993,38 sources / 41 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,duty cycle at native resolution,period-stratified row AUC,0.9913,0.963,1.0,38 sources / 41 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,forest: duty+DM-curve peak,period-stratified row AUC,0.9787,0.94,0.995,38 sources / 41 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,forest: period+DM,period-stratified row AUC,0.9684,0.935,0.991,38 sources / 41 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,forest: array shape+acquisition,period-stratified row AUC,0.9362,0.88,0.976,38 sources / 41 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,LR_v2 (features only),period-stratified row AUC,0.9903,0.975,0.998,38 sources / 41 RFI nights,reused_selected,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,hybrid_E2 (rollback),period-stratified row AUC,0.9915,0.973,0.999,38 sources / 41 RFI nights,reused_selected,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",AO327,pulsar vs RFI within same log-period decile,hybrid_area_rownorm_v1 (deployed),period-stratified row AUC,0.985,0.963,0.997,38 sources / 41 RFI nights,reused_selected,audit A04,new; defined post hoc
+audit A02 (new),AO327,pulsar vs noise,single variable: log_period,row ROC-AUC (best direction),0.9997,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),AO327,pulsar vs noise,single variable: dm,row ROC-AUC (best direction),0.6464,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),AO327,pulsar vs noise,single variable: sigma,row ROC-AUC (best direction),0.9999,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),AO327,pulsar vs rfi,single variable: log_period,row ROC-AUC (best direction),0.9633,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),AO327,pulsar vs rfi,single variable: dm,row ROC-AUC (best direction),0.7924,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),AO327,pulsar vs rfi,single variable: sigma,row ROC-AUC (best direction),0.6848,,,,no_fit,audit A02,new; no fitting
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,"CNN E1 (HTRU1 init, 3-class)",period-stratified row AUC,0.6757,0.548,0.859,19 sources / 64 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,CNN E2 (random init),period-stratified row AUC,0.7322,0.634,0.852,19 sources / 64 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,C1 row-shuffled control,period-stratified row AUC,0.6795,0.59,0.795,19 sources / 64 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,duty cycle on 32-bin CNN input,period-stratified row AUC,0.8482,0.693,0.936,19 sources / 64 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,duty cycle at native resolution,period-stratified row AUC,0.8252,0.626,0.924,19 sources / 64 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,forest: duty+DM-curve peak,period-stratified row AUC,0.9627,0.902,0.992,19 sources / 64 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,forest: period+DM,period-stratified row AUC,0.8609,0.775,1.0,19 sources / 64 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,forest: array shape+acquisition,period-stratified row AUC,0.3427,0.203,0.656,19 sources / 64 RFI nights,source_indep,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,LR_v2 (features only),period-stratified row AUC,0.7584,0.432,0.876,19 sources / 64 RFI nights,reused_selected,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,hybrid_E2 (rollback),period-stratified row AUC,0.8683,0.778,0.976,19 sources / 64 RFI nights,reused_selected,audit A04,new; defined post hoc
+"audit A04 (new, exploratory)",GBNCC,pulsar vs RFI within same log-period decile,hybrid_area_rownorm_v1 (deployed),period-stratified row AUC,0.8819,0.779,0.95,19 sources / 64 RFI nights,reused_selected,audit A04,new; defined post hoc
+audit A02 (new),GBNCC,pulsar vs noise,single variable: log_period,row ROC-AUC (best direction),0.8139,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),GBNCC,pulsar vs noise,single variable: dm,row ROC-AUC (best direction),0.6273,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),GBNCC,pulsar vs noise,single variable: sigma,row ROC-AUC (best direction),0.9797,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),GBNCC,pulsar vs rfi,single variable: log_period,row ROC-AUC (best direction),0.9576,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),GBNCC,pulsar vs rfi,single variable: dm,row ROC-AUC (best direction),1.0,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),GBNCC,pulsar vs rfi,single variable: sigma,row ROC-AUC (best direction),0.593,,,,no_fit,audit A02,new; no fitting
+audit A02 (new),AO327,pulsar vs RFI,C1 row-shuffled control,FPR to find 95% of sources,0.0487,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,C1 row-shuffled control,FPR to find 100% of sources,0.5079,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,"CNN E1 (HTRU1 init, 3-class)",FPR to find 95% of sources,0.0292,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,"CNN E1 (HTRU1 init, 3-class)",FPR to find 100% of sources,0.6247,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,CNN E2 (random init),FPR to find 95% of sources,0.0766,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,CNN E2 (random init),FPR to find 100% of sources,0.4148,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,CNN E3,FPR to find 95% of sources,0.2318,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,CNN E3,FPR to find 100% of sources,0.3382,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,duty cycle on 32-bin CNN input,FPR to find 95% of sources,0.0955,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,duty cycle on 32-bin CNN input,FPR to find 100% of sources,0.7603,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,duty cycle at native resolution,FPR to find 95% of sources,0.0,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,duty cycle at native resolution,FPR to find 100% of sources,0.7816,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: all metadata,FPR to find 95% of sources,0.0018,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: all metadata,FPR to find 100% of sources,0.385,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: duty+DM-curve peak,FPR to find 95% of sources,0.1016,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: duty+DM-curve peak,FPR to find 100% of sources,0.7196,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: duty features,FPR to find 95% of sources,0.09,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: duty features,FPR to find 100% of sources,0.545,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: array shape+acquisition,FPR to find 95% of sources,0.0839,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: array shape+acquisition,FPR to find 100% of sources,0.8297,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: period+DM,FPR to find 95% of sources,0.0134,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: period+DM,FPR to find 100% of sources,0.2281,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: sigma+chi2,FPR to find 95% of sources,0.2403,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,forest: sigma+chi2,FPR to find 100% of sources,0.7549,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,LR_v2 (features only),FPR to find 95% of sources,0.0535,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,LR_v2 (features only),FPR to find 100% of sources,0.3041,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,hybrid_E2 (rollback),FPR to find 95% of sources,0.0134,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,hybrid_E2 (rollback),FPR to find 100% of sources,0.1448,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,hybrid_area_rownorm_v1 (deployed),FPR to find 95% of sources,0.0097,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,hybrid_area_rownorm_v1 (deployed),FPR to find 100% of sources,0.2123,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,hybrid_robust_pcnn64_v1,FPR to find 95% of sources,0.0061,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,hybrid_robust_pcnn64_v1,FPR to find 100% of sources,0.2397,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,HTRU1 binary CNN (no adaptation),FPR to find 95% of sources,0.9653,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,HTRU1 binary CNN (no adaptation),FPR to find 100% of sources,0.9945,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,PRESTO sigma alone,FPR to find 95% of sources,0.9921,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs RFI,PRESTO sigma alone,FPR to find 100% of sources,0.9927,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,C1 row-shuffled control,FPR to find 95% of sources,0.1555,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,C1 row-shuffled control,FPR to find 100% of sources,0.7325,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,"CNN E1 (HTRU1 init, 3-class)",FPR to find 95% of sources,0.0595,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,"CNN E1 (HTRU1 init, 3-class)",FPR to find 100% of sources,0.8006,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,CNN E2 (random init),FPR to find 95% of sources,0.1616,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,CNN E2 (random init),FPR to find 100% of sources,0.605,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,CNN E3,FPR to find 95% of sources,0.298,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,CNN E3,FPR to find 100% of sources,0.527,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,duty cycle on 32-bin CNN input,FPR to find 95% of sources,0.1272,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,duty cycle on 32-bin CNN input,FPR to find 100% of sources,0.7026,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,duty cycle at native resolution,FPR to find 95% of sources,0.0,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,duty cycle at native resolution,FPR to find 100% of sources,0.736,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: all metadata,FPR to find 95% of sources,0.001,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: all metadata,FPR to find 100% of sources,0.3171,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: duty+DM-curve peak,FPR to find 95% of sources,0.2602,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: duty+DM-curve peak,FPR to find 100% of sources,0.8476,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: duty features,FPR to find 95% of sources,0.1018,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: duty features,FPR to find 100% of sources,0.5423,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: array shape+acquisition,FPR to find 95% of sources,0.0512,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: array shape+acquisition,FPR to find 100% of sources,0.5802,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: period+DM,FPR to find 95% of sources,0.0153,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: period+DM,FPR to find 100% of sources,0.2239,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: sigma+chi2,FPR to find 95% of sources,0.1266,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,forest: sigma+chi2,FPR to find 100% of sources,0.4122,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,LR_v2 (features only),FPR to find 95% of sources,0.028,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,LR_v2 (features only),FPR to find 100% of sources,0.2147,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,hybrid_E2 (rollback),FPR to find 95% of sources,0.0169,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,hybrid_E2 (rollback),FPR to find 100% of sources,0.3108,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,hybrid_area_rownorm_v1 (deployed),FPR to find 95% of sources,0.0057,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,hybrid_area_rownorm_v1 (deployed),FPR to find 100% of sources,0.291,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,hybrid_robust_pcnn64_v1,FPR to find 95% of sources,0.006,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,hybrid_robust_pcnn64_v1,FPR to find 100% of sources,0.4319,,,42 sources,reused_selected,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,HTRU1 binary CNN (no adaptation),FPR to find 95% of sources,0.8979,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,HTRU1 binary CNN (no adaptation),FPR to find 100% of sources,0.9962,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,PRESTO sigma alone,FPR to find 95% of sources,0.5191,,,42 sources,source_indep,audit A02,new
+audit A02 (new),AO327,pulsar vs all negatives,PRESTO sigma alone,FPR to find 100% of sources,0.52,,,42 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,C1 row-shuffled control,FPR to find 95% of sources,0.2647,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,C1 row-shuffled control,FPR to find 100% of sources,0.809,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,"CNN E1 (HTRU1 init, 3-class)",FPR to find 95% of sources,0.3693,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,"CNN E1 (HTRU1 init, 3-class)",FPR to find 100% of sources,0.8769,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,CNN E2 (random init),FPR to find 95% of sources,0.3283,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,CNN E2 (random init),FPR to find 100% of sources,0.7286,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,CNN E3,FPR to find 95% of sources,0.3903,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,CNN E3,FPR to find 100% of sources,0.9372,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,duty cycle on 32-bin CNN input,FPR to find 95% of sources,0.624,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,duty cycle on 32-bin CNN input,FPR to find 100% of sources,0.9673,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,duty cycle at native resolution,FPR to find 95% of sources,0.4698,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,duty cycle at native resolution,FPR to find 100% of sources,0.9899,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: all metadata,FPR to find 95% of sources,0.0,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: all metadata,FPR to find 100% of sources,0.4581,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: duty+DM-curve peak,FPR to find 95% of sources,0.4372,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: duty+DM-curve peak,FPR to find 100% of sources,0.9062,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: duty features,FPR to find 95% of sources,0.7764,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: duty features,FPR to find 100% of sources,0.9456,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: array shape+acquisition,FPR to find 95% of sources,0.0,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: array shape+acquisition,FPR to find 100% of sources,0.0059,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: period+DM,FPR to find 95% of sources,0.0008,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: period+DM,FPR to find 100% of sources,0.3928,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: sigma+chi2,FPR to find 95% of sources,0.7144,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,forest: sigma+chi2,FPR to find 100% of sources,1.0,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,LR_v2 (features only),FPR to find 95% of sources,0.3342,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,LR_v2 (features only),FPR to find 100% of sources,0.8727,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,hybrid_E2 (rollback),FPR to find 95% of sources,0.366,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,hybrid_E2 (rollback),FPR to find 100% of sources,0.6441,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,hybrid_area_rownorm_v1 (deployed),FPR to find 95% of sources,0.2588,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,hybrid_area_rownorm_v1 (deployed),FPR to find 100% of sources,0.6516,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,hybrid_robust_pcnn64_v1,FPR to find 95% of sources,0.3241,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,hybrid_robust_pcnn64_v1,FPR to find 100% of sources,0.6365,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,HTRU1 binary CNN (no adaptation),FPR to find 95% of sources,0.9598,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,HTRU1 binary CNN (no adaptation),FPR to find 100% of sources,0.9874,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,PRESTO sigma alone,FPR to find 95% of sources,1.0,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs RFI,PRESTO sigma alone,FPR to find 100% of sources,1.0,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,C1 row-shuffled control,FPR to find 95% of sources,0.4195,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,C1 row-shuffled control,FPR to find 100% of sources,0.8998,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,"CNN E1 (HTRU1 init, 3-class)",FPR to find 95% of sources,0.3831,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,"CNN E1 (HTRU1 init, 3-class)",FPR to find 100% of sources,0.9117,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,CNN E2 (random init),FPR to find 95% of sources,0.392,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,CNN E2 (random init),FPR to find 100% of sources,0.8252,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,CNN E3,FPR to find 95% of sources,0.3998,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,CNN E3,FPR to find 100% of sources,0.9699,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,duty cycle on 32-bin CNN input,FPR to find 95% of sources,0.497,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,duty cycle on 32-bin CNN input,FPR to find 100% of sources,0.8604,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,duty cycle at native resolution,FPR to find 95% of sources,0.3879,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,duty cycle at native resolution,FPR to find 100% of sources,0.9254,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: all metadata,FPR to find 95% of sources,0.0089,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: all metadata,FPR to find 100% of sources,0.4532,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: duty+DM-curve peak,FPR to find 95% of sources,0.6585,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: duty+DM-curve peak,FPR to find 100% of sources,0.9525,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: duty features,FPR to find 95% of sources,0.739,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: duty features,FPR to find 100% of sources,0.9206,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: array shape+acquisition,FPR to find 95% of sources,0.0568,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: array shape+acquisition,FPR to find 100% of sources,0.1696,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: period+DM,FPR to find 95% of sources,0.144,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: period+DM,FPR to find 100% of sources,0.6184,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: sigma+chi2,FPR to find 95% of sources,0.3723,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,forest: sigma+chi2,FPR to find 100% of sources,0.9039,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,LR_v2 (features only),FPR to find 95% of sources,0.3534,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,LR_v2 (features only),FPR to find 100% of sources,0.8705,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,hybrid_E2 (rollback),FPR to find 95% of sources,0.3411,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,hybrid_E2 (rollback),FPR to find 100% of sources,0.6733,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,hybrid_area_rownorm_v1 (deployed),FPR to find 95% of sources,0.2082,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,hybrid_area_rownorm_v1 (deployed),FPR to find 100% of sources,0.582,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,hybrid_robust_pcnn64_v1,FPR to find 95% of sources,0.239,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,hybrid_robust_pcnn64_v1,FPR to find 100% of sources,0.6047,,,62 sources,reused_selected,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,HTRU1 binary CNN (no adaptation),FPR to find 95% of sources,0.8073,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,HTRU1 binary CNN (no adaptation),FPR to find 100% of sources,0.9421,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,PRESTO sigma alone,FPR to find 95% of sources,0.6652,,,62 sources,source_indep,audit A02,new
+audit A02 (new),GBNCC,pulsar vs all negatives,PRESTO sigma alone,FPR to find 100% of sources,0.8924,,,62 sources,source_indep,audit A02,new
+EXP-001,HTRU1,pulsar vs non-pulsar,BaselineCNN,accuracy,0.988,,,10000,external_test,outputs/metrics/htru1_test_metrics.json,verified
+EXP-003,AO327,pulsar vs RFI,duty cycle on CNN input (150-row v1 sample),row ROC-AUC,0.936,,,100,no_fit,experiments/exp003_domain_shift_diagnosis.md; outputs/metrics/exp003_domain_shift.json,documented
+EXP-005,AO327,pulsar vs RFI,ThreeClassCNN fine-tuned (AO327),row ROC-AUC,0.998,,,,leaky,experiments/exp005_threeclass_finetune.md,invalidated as held-out estimate
+EXP-006,GBNCC,RFI (DM<1) correctly rejected,AO327-only ThreeClassCNN,count,2/19,,,19,external_test,experiments/exp006_gbncc_generalization.md,"documented; small, mostly 60 Hz mains"
+EXP-006,GBNCC,RFI (DM<1) correctly rejected,duty-cycle threshold set on AO327,count,19/19,,,19,external_test,experiments/exp006_gbncc_generalization.md,documented; DM<1 selection confound
+EXP-007,GBNCC,RFI (DM<1) correctly rejected,LR of CNN + duty + DM features fit on AO327 (any combo with CNN),count,2/19,,,19,external_test,outputs/metrics/exp007_hybrid_ranker.json,documented
+EXP-008,AO327,3-class,joint multi-survey ThreeClassCNN,accuracy,0.9684,,,,leaky,outputs/metrics/psc_multisurvey_eval_by_survey.json,reproducible; not source-independent
+EXP-008,GBNCC,3-class,joint multi-survey ThreeClassCNN,accuracy,0.8458,,,,leaky,outputs/metrics/psc_multisurvey_eval_by_survey.json,reproducible; not source-independent
+EXP-008,AO327,pulsar vs rest,duty cycle,row ROC-AUC,0.9726,,,,leaky,outputs/metrics/psc_multisurvey_eval_by_survey.json,"AUC, not comparable to accuracy"
+EXP-008,GBNCC,pulsar vs rest,duty cycle,row ROC-AUC,0.8535,,,,leaky,outputs/metrics/psc_multisurvey_eval_by_survey.json,"AUC, not comparable to accuracy"
+EXP-013,AO327,"injection S/N90 (w=0.05, noise bg)",hybrid_E2,S/N90,6.49,,,97,synthetic,outputs/exp013/main/report.json,verified; 1 noise observation
+EXP-013,GBNCC,"injection S/N90 (w=0.05, noise bg)",hybrid_E2,S/N90,6.55,,,85,synthetic,outputs/exp013/main/report.json,verified
+EXP-013,AO327,"injection S/N90 (w=0.05, noise bg)",CNN (deployed E2 instance),S/N90,13.13,,,97,synthetic,outputs/exp013/main/report.json,verified
+EXP-013,GBNCC,"injection S/N90 (w=0.05, noise bg)",CNN (deployed E2 instance),S/N90,>35,,,85,synthetic,outputs/exp013/main/report.json,verified
+EXP-013,AO327,"injection S/N90 (w=0.05, noise bg)",duty cycle native,S/N90,6.97,,,97,synthetic,outputs/exp013/main/report.json,verified
+EXP-013,GBNCC,"injection S/N90 (w=0.05, noise bg)",duty cycle native,S/N90,7.06,,,85,synthetic,outputs/exp013/main/report.json,verified
+EXP-013,GBNCC,frequency-reversal invariance,CNN (deployed E2 instance),share of ranks moving >10 pct pts,0.862,,,224,synthetic,outputs/exp013/main/report.json,verified
+EXP-013,GBNCC,frequency-reversal invariance,hybrid_E2,share of ranks moving >10 pct pts,0.446,,,224,synthetic,outputs/exp013/main/report.json,verified
+EXP-016,GBNCC,phase-roll invariance,hybrid_area_rownorm_v1,share of ranks moving >10 pct pts,0.0982,,,224,synthetic,outputs/exp016/selection/report.json,"verified; limit 0.10, single realization"
+EXP-017,AO327,"3-class arg-max recall (rows, fold a0f0)",hybrid_area_rownorm_v1,pulsar / RFI / noise recall,0.96 / 0.80 / 0.94,,,297,reused_selected,outputs/exp017/audit/report.json,verified
+EXP-017,GBNCC,"3-class arg-max recall (rows, fold a0f0)",hybrid_area_rownorm_v1,pulsar / RFI / noise recall,0.77 / 0.76 / 0.94,,,224,reused_selected,outputs/exp017/audit/report.json,verified

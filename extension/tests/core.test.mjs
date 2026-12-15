@@ -42,6 +42,13 @@ test("real PSRsearch routes (verified live 2026-12-01; IDs here are made up)", (
   assert.ok(view[0].sources.includes("page URL: plot path"));
   assert.ok(view[0].sources.includes("link: query parameter"));
 
+  const grading = extractPlotIds({
+    url: "https://pulsars.nanograv.org/psrsearch/plots/grade/psc-survey/gbncc/7654321",
+    links: ["/psrsearch/plots/grade/psc-survey/AO327", "/psrsearch/plots/json/7654321"],
+  });
+  assert.deepEqual(grading.map((c) => c.id), ["7654321"], "the survey grading page's own plot");
+  assert.ok(grading[0].sources.includes("page URL: plot path"));
+
   const activity = extractPlotIds({
     url: "https://pulsars.nanograv.org/psrsearch/activity/plots/rfi/54321",
     links: ["/psrsearch/activity/54321/rfi", "/psrsearch/plots/view/7000003", "/psrsearch/plots/view/7000001", "/psrsearch/plots/view/7000002"],

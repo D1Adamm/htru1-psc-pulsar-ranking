@@ -4,6 +4,7 @@
 //   candidate page     /psrsearch/plots/view/<id>
 //   on that page       /psrsearch/plots/json/<id>, /plots/presto/<id>,
 //                      /plots/grade/plot/<id>, hub notebooks with ?p.plot_id=<id>
+//   grading page       /psrsearch/plots/grade/psc-survey/<survey>/<id> (seen live 2026-12-15)
 //   activity/search    tables linking to /psrsearch/plots/view/<id>
 // Other signals (data attributes, "Plot ID: <id>" labels) are kept as fallbacks, and
 // the side panel also accepts a plot ID typed by the user.
@@ -13,9 +14,9 @@ export const PLOT_JSON_PATH = (id) => `/api/psrsearch/plots/${id}/json`;
 
 const ID = "(\\d{4,10})";
 const PATTERNS = [
-  // /psrsearch/plots/view/123, /plots/grade/plot/123, /api/psrsearch/plots/123/json, /plot/123
+  // /psrsearch/plots/view/123, /plots/grade/plot/123, /plots/grade/psc-survey/gbncc/123, /api/psrsearch/plots/123/json, /plot/123
   // Only these routes: /psrsearch/activity/plots/<category>/<member number> must not match.
-  { source: "plot path", re: new RegExp(`/plots?/(?:(?:view|json|presto|post|grade/plot)/)?${ID}(?:[/?#.]|$)`, "gi") },
+  { source: "plot path", re: new RegExp(`/plots?/(?:(?:view|json|presto|post|grade/plot|grade/[\\w-]+/[\\w.-]+)/)?${ID}(?:[/?#.]|$)`, "gi") },
   // ?plot_id=123, ?p.plot_id=123 (PSC hub notebooks), ?pid=123, ?plot=123, ?candidate=123
   { source: "query parameter", re: new RegExp(`[?&#](?:p\\.)?(?:plot_?id|pid|plot|candidate_?id|candidate)=${ID}\\b`, "gi") },
 ];

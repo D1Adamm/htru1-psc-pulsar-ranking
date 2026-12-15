@@ -102,6 +102,9 @@ async function refresh() {
   }
   const pageChanged = reply.url !== state.pageUrl;
   state.pageUrl = reply.url;
+  // A new page in the same tab (e.g. Grade a plot moving to the next plot) starts a
+  // fresh choice; otherwise the panel kept showing the previous plot (live test 2026-12-15).
+  if (pageChanged) state.selected = null;
   renderCandidates(reply.candidates);
   // A candidate page (/plots/view/<id>) always shows its own plot, including after
   // navigating from another candidate page in the same tab (found in live testing).

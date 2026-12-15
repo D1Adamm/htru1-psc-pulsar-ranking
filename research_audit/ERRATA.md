@@ -4,6 +4,10 @@
 artifacts, evaluation problems, and the conclusions that should replace or qualify the originals. It
 **does not edit** any experiment record, `CLAUDE.md`, `README.md` or `DATA_USE.md`. Each entry should be
 copied into the relevant record (or a dated amendment) only after the owner approves it.
+**Applied 2026-12-15:** with the owner's approval, a short correction note pointing here was added to the top of
+each affected experiment record (records otherwise unchanged); `DATA_USE.md` "Use so far" and the EXP-012
+deployed-model wording were updated (D-03, E-32), `README.md` was rewritten (D-02) and `requirements.txt`
+pinned (D-05).
 
 **Basis.** Every entry was found by recomputing from saved artifacts, using independent code. Detailed
 evidence with line-level paths is in `research_audit/working_notes/inventory_*.md` (entry IDs in brackets,

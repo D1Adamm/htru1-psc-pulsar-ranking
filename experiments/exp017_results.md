@@ -1,5 +1,7 @@
 # EXP-017: interpretation audit. Results (exploratory, 2026-12-07)
 
+> **Correction (research audit, 2026-12-13).** The fold used here is held out from training and fitting, but it took part in EXP-016's model selection. Call these examples "held out from training", not "independent". The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-35).
+
 Protocol: [`exp017_interpretation_audit_protocol.md`](exp017_interpretation_audit_protocol.md),
 written before the run.
 

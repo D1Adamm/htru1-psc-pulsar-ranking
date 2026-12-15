@@ -1,5 +1,7 @@
 # EXP-008 — Multi-survey training across two telescopes
 
+> **Correction (research audit, 2026-12-13).** The numbers reproduce, but they are in-domain and the split leaked sources. Source-independent folds give almost the same values (0.971 / 0.828), and so does a row-shuffled control, so these scores reflect a confounded sample, not generalization. GBNCC pulsar DM is 1.6–217; at the saved checkpoint train accuracy is 0.9733 and val 0.9194. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-14, E-15, C-02).
+
 EXP-006/007 established that an Arecibo-only model collapses on Green Bank and
 that blending it with robust features does not repair it. This asks whether
 training on both telescopes at once does.

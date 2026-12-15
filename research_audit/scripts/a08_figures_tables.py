@@ -150,10 +150,11 @@ def injection_curves():
     e13 = json.loads((REPO / "outputs/exp013/main/report.json").read_text())["part_one"]
     bench = REPO / "outputs/exp015/cache/benchmarks"
     e15 = {k: json.loads((bench / f"final_{k}.json").read_text())["injection"] for k in ("hybrid_area_rownorm_v1", "cnn_area_rownorm", "LR_v2")}
-    series = [("EXP-013", "hybrid", "hybrid_E2 (rollback)", C[6], "--"), ("EXP-013", "cnn", "CNN of hybrid_E2 (E2 instance)", C[0], "--"),
-              ("EXP-015", "hybrid_area_rownorm_v1", "hybrid_area_rownorm_v1 (deployed)", C[6], "-"),
-              ("EXP-015", "cnn_area_rownorm", "CNN of deployed hybrid", C[0], "-"), ("EXP-015", "LR_v2", "LR_v2 (features)", C[3], "-"),
-              ("EXP-013", "duty_native", "duty cycle, native", C[2], "-"), ("EXP-013", "duty_area32", "duty cycle, area 32-bin", C[2], ":")]
+    # Plain legend names, matching the paper (code names: hybrid_E2, hybrid_area_rownorm_v1, cnn_area_rownorm, LR_v2).
+    series = [("EXP-013", "hybrid", "earlier hybrid (rollback)", C[6], "--"), ("EXP-013", "cnn", "CNN of earlier hybrid", C[0], "--"),
+              ("EXP-015", "hybrid_area_rownorm_v1", "deployed hybrid", C[6], "-"),
+              ("EXP-015", "cnn_area_rownorm", "CNN of deployed hybrid", C[0], "-"), ("EXP-015", "LR_v2", "features-only LR", C[3], "-"),
+              ("EXP-013", "duty_native", "duty cycle (native resolution)", C[2], "-"), ("EXP-013", "duty_area32", "duty cycle (32-bin input)", C[2], ":")]
     fig, axes = plt.subplots(2, 2, figsize=(10, 6.6), sharex=True, sharey=True)
     snr_rows = []
     for r_i, s in enumerate(("ao327", "gbncc")):

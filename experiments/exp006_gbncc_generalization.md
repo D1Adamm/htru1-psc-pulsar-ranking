@@ -1,5 +1,7 @@
 # EXP-006 — Does the fine-tuned model generalise to a third telescope?
 
+> **Correction (research audit, 2026-12-13).** The collapse result stands. The HTRU1 model also gets 2 of 19 right, but on different candidates, so "scores identically" overstates it. Of the 19 RFI, 11 are at 60.0 Hz and 3 at 60.1 Hz. The GBNCC RFI file now has 779 rows (EXP-008 appended 379). The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-10 to E-12).
+
 EXP-005 fine-tuned on Arecibo (AO327) and reached 0.998 on pulsar-vs-RFI, with
 the caveat that it had only seen one survey's interference. This tests that
 caveat directly on **GBNCC — Green Bank Telescope, ~350 MHz** — a telescope

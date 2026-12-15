@@ -90,8 +90,10 @@ A short follow-up email confirming the scope ("use for this research; plots kept
 only aggregate results published") would make it checkable. That email is recommended,
 but it is not required before collection.
 
-**Use so far:** none. EXP-012P collection was put on hold on 2026-12-02, before any
-candidate was collected under this authorization.
+**Use so far (updated 2026-12-15):** EXP-012P collection was put on hold on 2026-12-02
+and resumed on 2026-12-07 under Amendment 2. Since then 674 listing rows were imported,
+132 were AI-graded and 135 were selected. No plots have been fetched, no candidate has been
+scored, and everything stays local in the git-ignored `data/exp012/`.
 
 ### AI-assisted browser review (owner's confirmation, recorded 2026-12-07)
 

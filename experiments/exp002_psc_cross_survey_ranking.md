@@ -1,5 +1,7 @@
 # EXP-002 — First cross-survey PSC AO327 ranking
 
+> **Correction (research audit, 2026-12-13).** The measurements stand. The noise-class median is 0.0651, not 0.0642, and the results came from code later committed as `41c399b`. EXP-003 replaces the causal reading. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-03, E-04).
+
 Applies the EXP-001 HTRU1 checkpoint to a labeled PSC AO327 candidate set and
 measures ranking quality. See [exp001_htru1_baseline.md](exp001_htru1_baseline.md)
 for the model provenance.

@@ -1,5 +1,7 @@
 # EXP-005 — Three-class fine-tuning on PSC AO327
 
+> **Correction (research audit, 2026-12-13).** **Do not read this result as held-out performance.** The test split shared pulsar sources with training, and the training data (v3) included the EXP-004 sample that had been rejected for period confounding. A random forest on period alone reaches 0.9998, above the CNN's 0.9957, so the claim that the model "beats the period shortcut" is false. The "before" figure of 0.7534 was computed on a different set: on the same test split it is 0.7417. The backbone was not frozen. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-05 to E-08, C-01).
+
 Acts on the EXP-003 diagnosis. That experiment showed the HTRU1 model could not
 separate AO327 pulsars from RFI and that the failure was model transfer rather
 than the input representation. This fine-tunes on PSC labels and asks whether

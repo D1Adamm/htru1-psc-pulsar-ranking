@@ -1,5 +1,7 @@
 # EXP-009 — CNN pilot and three-assignment results
 
+> **Correction (research audit, 2026-12-13).** The verdicts stand. Drop third-decimal precision: interval edges move by about 0.003 with the bootstrap seed. "Duty + DM-peak 0.915" is two numbers (raw forest 0.9177, stacked baseline 0.9152). Some widened intervals exceed 1.0 and should be read as at most 1.0. Run outputs are now tracked in git. Claim C holds only against duty cycle on the 32-bin input: the CNN adds nothing over duty + DM-curve peak or over duty on area-resampled input. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-17 to E-19, E-21, C-03).
+
 Results of the pre-specified study in
 [`exp009_cnn_pilot_protocol.md`](exp009_cnn_pilot_protocol.md). The question is whether a
 CNN trained on PSC AO327 + GBNCC images learns pulsar morphology that a duty-cycle

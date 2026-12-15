@@ -1,5 +1,7 @@
 # EXP-013 — Injection–recovery and invariance benchmark (results)
 
+> **Correction (research audit, 2026-12-13).** The measurements stand. The A2 "physics ordering" check encodes a modelling prior (bursty = RFI), so A2 failures are not model defects by themselves. AO327 noise backgrounds come from one observation, so their intervals are too narrow. AO327 `blank_half_tvp` results also exist (hybrid 20.9%, CNN 37.7%). The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-24, E-25, C-08).
+
 Results of [`exp013_injection_invariance_protocol.md`](exp013_injection_invariance_protocol.md).
 
 **Status.** Exploratory implementation science.

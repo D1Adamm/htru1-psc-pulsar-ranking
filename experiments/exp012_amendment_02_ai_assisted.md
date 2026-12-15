@@ -1,5 +1,7 @@
 # EXP-012 — Amendment 2: AI-assisted provisional labels with an owner audit
 
+> **Correction (research audit, 2026-12-13).** The AI-assisted grades agree with the PSC tab on 117 of 132 rows, but the AI could see the crowd grade, so that agreement is not blind and is not evidence of label quality. No owner grades, blind audits, plot fetches or scores exist yet. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-34).
+
 | Field | Value |
 |---|---|
 | `status` | **Adopted 2026-12-07** by the owner ("Proceed with the proposed Amendment 2"). Written and committed **before any PSC candidate was viewed, collected, graded, fetched or scored**. |

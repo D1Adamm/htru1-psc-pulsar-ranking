@@ -1,5 +1,7 @@
 # EXP-011 — Physical-feature baselines vs the CNN (results)
 
+> **Correction (research audit, 2026-12-13).** The hybrid_E2 − LR_img GBNCC gain is +0.0372. The CNN's added value in the hybrid is not established: EXP-014 found the gain only on cross-shape pairs. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-22, C-05).
+
 Results of [`exp011_feature_baselines_protocol.md`](exp011_feature_baselines_protocol.md).
 **No CNN was trained.** These results are exploratory: the rows were already used by
 EXP-009 and EXP-010.

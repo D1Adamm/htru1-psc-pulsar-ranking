@@ -1,5 +1,7 @@
 # EXP-001 — HTRU1 binary baseline (two-channel)
 
+> **Correction (research audit, 2026-12-13).** The result stands. Two small fixes: the learning rate (0.001) and batch size (64) can be read from the saved checkpoint, and 5 test pulsars are exact copies of training pulsars. Without them ROC-AUC is 0.9757 instead of 0.9749. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-01, E-02).
+
 Reference record for the HTRU1-trained `BaselineCNN` checkpoint that all
 subsequent cross-survey PSC scores are attributed to. Every PSC ranking result
 should cite this experiment id until a new checkpoint replaces it.

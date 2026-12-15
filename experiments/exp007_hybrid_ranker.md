@@ -1,5 +1,7 @@
 # EXP-007 — Does combining the CNN with simple features rescue generalisation?
 
+> **Correction (research audit, 2026-12-13).** The 2/19 verdict stands, but the logistic regression was fitted on train + val (1,233 rows, including noise) with in-sample CNN scores, not on the training split only. That may explain why it trusted the CNN. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-13).
+
 EXP-006 left the CNN at 2/19 on an unseen telescope while a duty-cycle threshold
 scored 19/19. The obvious next move is to combine them. This tests whether that
 works.

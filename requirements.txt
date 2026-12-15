@@ -1,9 +1,12 @@
-torch
-torchvision
-numpy
-matplotlib
-scikit-learn
-jupyterlab
-tqdm
-pyyaml
-requests
+# Tested with Python 3.13.14 (macOS, CPU only). Pinned to the versions that produced the results.
+# Extension model-export extras are in requirements-extension.txt.
+torch==2.13.0
+torchvision==0.28.0
+numpy==2.5.1
+scipy==1.18.0
+scikit-learn==1.9.0
+matplotlib==3.11.1
+jupyterlab==4.6.2
+tqdm==4.70.0
+pyyaml==6.0.3
+requests==2.34.2

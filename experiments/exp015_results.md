@@ -1,5 +1,7 @@
 # EXP-015 — Coordinated program (results and consolidated report)
 
+> **Correction (research audit, 2026-12-13).** Two of 30 cross-fit halves fell back to fitting on the whole validation fold (in-sample), which inflates development T for stacked models; test folds are unaffected and the recommendation is unchanged. Track C found two different shortcuts: blank rows on AO327 and array shape on GBNCC. The "~300 / ~1,000 sources needed" figure is an order-of-magnitude guess only. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-26 to E-29, C-06).
+
 Results of [`exp015_program_protocol.md`](exp015_program_protocol.md), with one
 amendment made before any run: stacked models on the development benchmark use
 cross-fit stackers. It also brings in EXP-014 (features-only baseline), EXP-013

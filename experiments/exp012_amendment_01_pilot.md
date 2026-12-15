@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| `status` | **Adopted 2026-12-01** by the owner, with the changes recorded in section 14. Proposed and adopted before any new candidate was collected, graded, fetched or scored. **Access record added 2026-12-02** (section 15): verbal authorization replaces the written-answer requirement in section 4. The access record changes no part of the design or analysis. **Collection on hold since 2026-12-02** at the owner's request, before any candidate was collected, graded, fetched or scored. The design, analysis, frozen models and tooling are kept as they are, so collection can resume without changes. **Resumed 2026-12-07** under Amendment 2 (AI-assisted provisional labels with an owner audit; `exp012_amendment_02_ai_assisted.md`). |
+| `status` | **Adopted 2026-12-01** by the owner, with the changes recorded in section 14. Proposed and adopted before any new candidate was collected, graded, fetched or scored. **Access record added 2026-12-02** (section 15): verbal authorization replaces the written-answer requirement in section 4. The access record changes no part of the design or analysis. **Collection on hold since 2026-12-02** at the owner's request, before any candidate was collected, graded, fetched or scored. The design, analysis, frozen models and tooling are kept as they are, so collection can resume without changes. **Resumed 2026-12-07** under Amendment 2 (AI-assisted provisional labels with an owner audit; `exp012_amendment_02_ai_assisted.md`). **Wording note 2026-12-15:** "the deployed model" in v1.0 and here refers to `hybrid_E2`, as frozen. The extension has used `hybrid_area_rownorm_v1` since Milestone 5 (EXP-016); the rules are unchanged (ERRATA E-32). |
 | `amends` | `experiments/exp012_protocol.md` v1.0 (sha256 `11946e3a…78dd`, commit `aa3ff1b`). v1.0 stays unchanged as the historical record and remains the full study design. |
 | `models` | The four frozen candidates, unchanged (`outputs/exp012/frozen/manifest.json`, sha256 `506dae57…19f4`) |
 | `tooling` | `src/exp012/pilot.py`, `scripts/exp012_pilot_tracker.py` (tests: `tests/test_exp012_pilot.py`) |
@@ -208,7 +208,8 @@ secondary. No extra collection is required, though it is allowed before the free
 - **Both surveys:** the hypothesis must hold in both surveys (intersection–union, no
   adjustment).
 - **Fixed sequence**, stopping at the first model that fails:
-  1. `hybrid_E2`, the deployed model, because the pilot's main question is whether the
+  1. `hybrid_E2`, the deployed model at the time (Milestone 5 replaced it with
+     `hybrid_area_rownorm_v1` on 2026-12-07; this rule still means `hybrid_E2`), because the pilot's main question is whether the
      extension's model holds up on unseen data;
   2. then the owner-approved preference order: `LR_v2` → `hybrid_area_rownorm_v1` →
      `hybrid_robust_pcnn64_v1`.

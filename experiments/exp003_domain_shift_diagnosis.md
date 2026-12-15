@@ -1,5 +1,7 @@
 # EXP-003 — Why the model cannot separate AO327 pulsars from RFI
 
+> **Correction (research audit, 2026-12-13).** The conclusion stands. The duty-cycle (0.9356 / 0.9688) and "clutter" (0.7674) numbers were computed ad hoc, not by the committed script, but they reproduce exactly. "Clutter" means the share of preprocessed FvP pixels above 0.5. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-09).
+
 Diagnostic follow-up to [exp002_psc_cross_survey_ranking.md](exp002_psc_cross_survey_ranking.md).
 Read-only: no retraining, no refetching, no architecture change. EXP-001 and
 EXP-002 artifacts untouched.

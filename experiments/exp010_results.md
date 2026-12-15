@@ -1,5 +1,7 @@
 # EXP-010 — Image-shape shortcut audit, parts A and B (results)
 
+> **Correction (research audit, 2026-12-13).** "Shortcut not shown" stands as a low-power verdict. AO327 E1's B2 criterion is borderline (upper bound −1.2×10⁻⁵), not clearly met. Later evidence (EXP-015 Track C, audit A04) makes a shape/period shortcut on GBNCC likely. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-23, C-04).
+
 Results of [`exp010_geometry_audit_protocol.md`](exp010_geometry_audit_protocol.md).
 **No CNN was trained.** Everything here is exploratory, because the rows were
 already used by EXP-009. Nothing here is evidence of generalization.

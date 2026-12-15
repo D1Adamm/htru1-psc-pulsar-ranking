@@ -1,5 +1,7 @@
 # EXP-016 — Final model selection from existing evidence (exploratory)
 
+> **Correction (research audit, 2026-12-13).** `hybrid_area_rownorm_v1` was nominated on test-fold evidence, fails EXP-015's own development rule, and was chosen by a screen written after the contrasts were seen; the pre-registered EXP-012 rule picks `LR_v2`. Describe it as a reversible engineering choice among statistically tied models, preferred for robustness, never as the best model. Its 0.928 is affected by selection bias. `LR_v2`'s small AO327 cross-shape contrasts also exclude 0. The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-30, E-31, C-07).
+
 | Field | Value |
 |---|---|
 | `status` | **Exploratory. Not independently validated.** Every number below reuses rows already used by EXP-009 to EXP-015. No new data was collected and no model was trained or refitted. |

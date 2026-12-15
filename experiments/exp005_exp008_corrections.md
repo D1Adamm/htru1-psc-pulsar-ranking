@@ -1,5 +1,7 @@
 # Corrections to EXP-005 and EXP-008
 
+> **Correction (research audit, 2026-12-13).** The counts "14 of 315" and "34 of 543" test rows from unseen sources cannot be reproduced, because their definition was not recorded. Say instead that most test pulsar rows shared a source group with training (EXP-005: 103 of 110). The text below is left as originally written. Details: [`research_audit/ERRATA.md`](../research_audit/ERRATA.md) (E-15).
+
 Those records are left as written. Read them with these corrections, which come from
 the repository audit and the ATNF cross-match (EXP-009).
 

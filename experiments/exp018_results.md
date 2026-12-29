@@ -61,3 +61,31 @@ labels favour models that see the DM graph. That is a second reason not to lean 
 - Scores are uncalibrated. Nothing here covers GBT 820.
 
 Aggregates: `outputs/exp018/stage1.json`, `stage1_corrected.json`, `stage2_corrected.json`.
+
+## Follow-up (2026-12-29): can more GBNCC pulsars settle it?
+
+**No.** PSC's GBNCC Known, New and Maybe tabs (1,803 distinct plots, saved listings read 2026-12-07; not re-read since) match 52 catalogued pulsars.
+
+| | Pulsars |
+|---|---|
+| Already in the 2,746 | 45 |
+| Only in the 592 fresh plots | 4 (one strong match, three weak C1) |
+| Never used | 3, none credible: high-order harmonic matches 1.2 to 1.9 degrees from the catalogue position, with a beam of about 0.6 degrees |
+
+Known pulsars misfiled on the RFI and noise tabs (about 139,000 rows) were not searched for; that would need bulk paging.
+
+**How many would be needed.** Resampling the old out-of-fold scores, the difference between the models would be detected with 90% power at about
+75 new sources if weak matches count, and at about 10 if only A and B1 matches count. This ignores night-to-night variation in RFI, so both are optimistic.
+
+**Fallback, exploratory (done after the fresh results were known).** Each model's threshold is set on its out-of-fold scores of the old pulsar plots
+(90% recall, original labels), then applied to the fresh plots. `current` is the mean over its 15 instances, not the deployed one.
+
+| Fresh plots above threshold | `current` | `B_dm` |
+|---|---|---|
+| GBNCC RFI (111) | 27.2 | 6.3 |
+| GBNCC noise (22) | 3.3 | 0 |
+| GBNCC pulsar plots (8) | 6.1 | 5.0 |
+| AO327 RFI and noise (134) | 2.3 | 0 |
+| AO327 pulsar plots (71) | 37.9 | 45.3 |
+
+This does not change the verdict.

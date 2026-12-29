@@ -49,10 +49,21 @@ spread out by gas in space. A real pulsar usually peaks away from zero.
 
 ## Install it
 
-You need Chrome or Edge 116 or newer, [Node](https://nodejs.org) 20 or newer, and a
-PSC account that can open plots.
+You need Chrome or Edge 116 or newer, and a PSC account that can open plots.
 
-**1. Get the code and set it up.** The model comes with it.
+1. **Download** `psc-candidate-assistant-0.4.0.zip` from the
+   [latest release](https://github.com/D1Adamm/htru1-psc-pulsar-ranking/releases/latest)
+   and unzip it. The model is inside. Keep the folder, because the browser runs the
+   extension from it.
+2. **Load it.** Open `chrome://extensions` or `edge://extensions`, turn on
+   **Developer mode**, click **Load unpacked** and pick the unzipped folder.
+3. **Use it.** Sign in at [pulsars.nanograv.org](https://pulsars.nanograv.org), open a
+   plot, and click the extension's button in the toolbar.
+
+<details>
+<summary><b>Run it from the code, or try it without a PSC account</b></summary>
+
+You also need [Node](https://nodejs.org) 20 or newer.
 
 ```bash
 git clone https://github.com/D1Adamm/htru1-psc-pulsar-ranking.git
@@ -61,14 +72,8 @@ git clone https://github.com/D1Adamm/htru1-psc-pulsar-ranking.git
 cd htru1-psc-pulsar-ranking/extension && npm ci && npm run vendor
 ```
 
-**2. Load it in the browser.** Open `chrome://extensions` or `edge://extensions`,
-turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
-
-**3. Use it.** Sign in at [pulsars.nanograv.org](https://pulsars.nanograv.org), open
-a plot, and click the extension's button in the toolbar.
-
-**No PSC account?** After step 1, run this inside `extension/` to see the panel
-on made-up signals:
+Load the `extension` folder as in step 2. To see the panel on made-up signals without
+an account, run this in the same folder:
 
 ```bash
 node tools/preview-server.mjs
@@ -76,6 +81,8 @@ node tools/preview-server.mjs
 
 Then open
 `http://127.0.0.1:8765/src/sidepanel/sidepanel.html?preview=narrow_pulse_200_bins`.
+
+</details>
 
 **Your data stays with you.** The model runs inside your browser. The extension talks
 only to the PSC site, using your own sign-in, and stores nothing.
@@ -156,7 +163,7 @@ pulsars in another's? Eighteen experiments later, the main lessons are:
 | `research_audit/` | The December 2026 audit |
 | `tests/` | Python tests |
 | `docs/images/` | The pictures on this page and [how they were made](docs/images/README.md) |
-| `paper_figures/`, `poster_assets/` | Figures for the class paper and poster, from the earlier model |
+| `docs/paper_figures/`, `poster_assets/` | Figures for the class paper and poster, from the earlier model |
 
 ## Run the tests
 

@@ -1,12 +1,13 @@
 {
   "name": "psc-candidate-assistant",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Experimental decision-support side panel for PSC pulsar candidates. No runtime dependencies are fetched from the network; ONNX Runtime Web is vendored locally (npm run vendor).",
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
-    "vendor": "node tools/vendor-ort.mjs"
+    "vendor": "node tools/vendor-ort.mjs",
+    "package": "node tools/package.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

@@ -75,3 +75,13 @@ The owner said that some of their own grades among the 2,746 may be wrong and ma
 - The chosen recipe stays `B_dm`. It is refitted with corrected labels, and Stage 1 is reported with both label sets.
   The corrected-label fit is the one taken to Stage 2.
 - The corrections change the exam as well as the training. Better numbers under corrected labels are not evidence of a better model.
+
+## Amendment 2 (2026-12-28, before any fresh plot was scored): Stage 2 details
+
+- The final fit uses all usable old plots with corrected labels and the fold assignment 0 for cross-fitting (five CNNs), seed 18500.
+- "Fresh pulsar plots" in criteria 2 and 3 are plots on a PSC pulsar tab with an accepted ATNF match. Plots on a pulsar tab without an
+  accepted match are not used as truth, only reported.
+- `current` has 15 frozen instances. Criteria 2 and 3 are checked against the deployed one (`a0_f0`) and against the mean over the 15.
+  Both must hold.
+- The threshold for 90% recall is the highest score that keeps at least 90% of the fresh pulsar plots.
+- "Maybe" plots have no truth. Only the blind grades and the share passing each model's 90%-recall threshold are reported.

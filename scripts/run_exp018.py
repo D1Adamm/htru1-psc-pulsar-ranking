@@ -4,6 +4,8 @@
     python scripts/run_exp018.py cache    # features and CNN inputs of the labelled plots
     python scripts/run_exp018.py train    # 15 outer folds x 4 cross-fitted CNNs, in parallel
     python scripts/run_exp018.py report   # Stage 1 comparison
+    python scripts/run_exp018.py final    # fit on all usable old plots (local file, not deployed)
+    python scripts/run_exp018.py stage2   # score and compare on the fresh plots, after the blind grades are complete
 
 PSC_ROOT names the checkout holding the git-ignored data and frozen artifacts (default: this one).
 """
@@ -131,14 +133,103 @@ def cmd_report() -> None:
     print(json.dumps(report, indent=1))
 
 
+def cmd_final() -> None:
+    import pickle
+
+    records = load_records()
+    cache = np.load(OUT / "labelled.npz")
+    folds = np.array(fold_vector(load_folds(ROOT / "data/psc/folds/folds_v1.json"), 0, [r["plot_id"] for r in records]))
+    keep = np.where([not r["label_uncertain"] for r in records])[0]
+    fitted = M.fit(cache["features"][keep], cache["images"][keep], [records[i] for i in keep], folds[keep], seed=18500)
+    with open(OUT / f"final_{LABELS}.pkl", "xb") as f:
+        pickle.dump(fitted, f)
+
+
+def _current_fresh(job):
+    instance, plots = job
+    os.chdir(ROOT)
+    from src.exp012.frozen import FrozenCandidate
+
+    cand = FrozenCandidate("hybrid_area_rownorm_v1", instance, root=ROOT / "outputs/exp012/frozen")
+    payloads = [json.loads((OUT / "fresh_raw" / f"{p}.json").read_text()) for p, _ in plots]
+    arrays = [(np.asarray(d["FvP"], float), np.asarray(d["TvP"], float)) for d in payloads]
+    return cand.score(arrays, [s for _, s in plots])["pulsar_log_odds"]
+
+
+def cmd_stage2() -> None:
+    import pickle
+
+    from src.exp012.frozen import INSTANCES
+    from src.exp018 import stage2 as S
+
+    grades = {}
+    for line in (OUT / "blind_grades.txt").read_text().split("\n"):
+        if line.strip():
+            sheet, letters = line.split()
+            for i, g in enumerate(letters):
+                grades[(int(sheet) - 1) * 8 + i + 1] = g
+    with open(OUT / "blind_key.csv", newline="") as f:
+        key = {r["plot_id"]: grades.get(int(r["n"]), "x") for r in csv.DictReader(f)}
+    with open(OUT / "fresh_list.csv", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if (OUT / "fresh_raw" / f"{r['plot_id']}.json").exists()]
+    if missing := [r["plot_id"] for r in rows if key[r["plot_id"]] == "x"]:
+        raise SystemExit(f"{len(missing)} fetched plots have no blind grade: {missing[:5]}")
+    if {r["plot_id"] for r in rows} & {r["plot_id"] for r in load_records()}:
+        raise SystemExit("a fresh plot is in the training sample")
+    ids = [r["plot_id"] for r in rows]
+    if not (OUT / "fresh.npz").exists():
+        build_cache([OUT / "fresh_raw" / f"{p}.json" for p in ids], OUT / "fresh.npz")
+    cache = np.load(OUT / "fresh.npz")
+    assert list(cache["ids"]) == ids
+    with open(OUT / f"final_{LABELS}.pkl", "rb") as f:
+        scores = M.predict(pickle.load(f), cache["features"], cache["images"])
+    plots = [(r["plot_id"], r["survey"]) for r in rows]
+    with ProcessPoolExecutor(WORKERS) as pool:
+        frozen = np.array(list(pool.map(_current_fresh, [(i, plots) for i in INSTANCES])))
+    scores = {"current_deployed": frozen[0], "current_mean_of_15": frozen, **scores}
+    np.savez(OUT / f"fresh_scores_{LABELS}.npz", ids=np.array(ids), **scores)
+
+    survey = np.array([r["survey"] for r in rows])
+    new = np.array([r["kind"] == "psr_new_source" for r in rows])
+    units = np.array([(r["jname"] or r["plot_id"]) if r["kind"] in S.MATCHED else r["night"] if r["tab"] == "rfi" else r["plot_id"] for r in rows])
+    out: dict = {"judged": {}, "eye_vs_tab": {}, "comparison": {}, "no_truth": {}}
+    for s in ("ao327", "gbncc"):
+        here = survey == s
+        out["judged"][s] = {g: int(sum(key[p] == g for p, h in zip(ids, here) if h)) for g in "prnu"}
+        table: dict = {}
+        for r, h in zip(rows, here):
+            if h:
+                cell = table.setdefault(r["kind"], dict.fromkeys("prnu", 0))
+                cell[key[r["plot_id"]]] += 1
+        out["eye_vs_tab"][s] = table
+        for kind in ("tab", "agree", "blind"):
+            t = np.array([S.truth(r, key[r["plot_id"]], kind) or "" for r in rows])
+            pos, neg = here & (t == "pulsar"), here & np.isin(t, ("rfi", "noise"))
+            block = {"pulsar_plots": int(pos.sum()), "new_source_plots": int((pos & new).sum()), "rfi": int((here & (t == "rfi")).sum()), "noise": int((here & (t == "noise")).sum()), "models": {}}
+            for n, x in scores.items():
+                block["models"][n] = S.summarise(x, pos, neg, new)
+                if x.ndim == 1 and n != "current_deployed":
+                    block["models"][n]["auc_minus_deployed_95"] = S.auc_difference_interval(x, scores["current_deployed"], pos, neg, units)
+            out["comparison"].setdefault(s, {})[kind] = block
+        tab = np.array([S.truth(r, "", "tab") == "pulsar" for r in rows])
+        for kind in sorted({r["kind"] for r, h in zip(rows, here) if h and (r["tab"] == "maybe" or "unmatched" in r["kind"])}):
+            for g in "prnu":
+                m = here & np.array([r["kind"] == kind and key[r["plot_id"]] == g for r in rows])
+                if m.any():
+                    out["no_truth"].setdefault(s, {}).setdefault(kind, {})[g] = {"plots": int(m.sum()), **{n: int((scores[n][m] >= S.recall_threshold(scores[n][here & tab])).sum()) for n in ("current_deployed", "B_dm")}}
+    with open(REPO_ROOT / "outputs/exp018" / f"stage2_{LABELS}.json", "x") as f:
+        json.dump(out, f, indent=1)
+    print(json.dumps(out, indent=1))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=("cache", "train", "report"))
+    parser.add_argument("stage", choices=("cache", "train", "report", "final", "stage2"))
     stage = parser.parse_args().stage
     if stage == "cache":
         build_cache([RAW / f"{r['plot_id']}.json" for r in load_records()], OUT / "labelled.npz")
     else:
-        {"train": cmd_train, "report": cmd_report}[stage]()
+        {"train": cmd_train, "report": cmd_report, "final": cmd_final, "stage2": cmd_stage2}[stage]()
     return 0
 
 

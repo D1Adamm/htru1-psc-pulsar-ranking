@@ -4,8 +4,8 @@
 - **Research use of PSC data: verbal permission** from the person who runs PSC (see
   "Verbal authorization" below).
 - **AI-assisted browser review:** the owner's confirmation, recorded 2026-12-07 (below).
-- **Sharing PSC-derived data:** the project owner, Adam, confirmed on 2026-12-28 that he
-  has full permission (see "Owner's confirmation of full permission" below).
+- **Sharing PSC-derived data:** the project owner, Adam, confirmed having full
+  permission on 2026-12-28 (see "Owner's confirmation of full permission" below).
 
 Having access to a dataset does not mean having permission to publish it.
 
@@ -62,7 +62,7 @@ to authorized participants.
 
 | | |
 |---|---|
-| What the owner confirmed | He has full permission to use the PSC data as he chooses, including the PSC-derived material in this repository |
+| What the owner confirmed | Full permission to use the PSC data in any way the owner chooses, including the PSC-derived material in this repository |
 | Recorded by | The statement of the project owner, Adam, on 2026-12-28 |
 | What this record does not include | A document from PSC, or who gave the permission and when. None was given when this was recorded |
 

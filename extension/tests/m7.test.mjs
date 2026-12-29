@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { plainWord, reasons, whySentence } from "../src/sidepanel/assess.js";
+import { assess, dmShape, plainWord, reasons, timeSeen, whySentence } from "../src/sidepanel/assess.js";
 import { MAX_BINS, MAX_LINES, between, caption, readout, stackRows, viewShape } from "../src/sidepanel/lines.js";
 
 const array = (rows, bins, f) => Array.from({ length: rows }, (_, r) => Array.from({ length: bins }, (_, c) => f(r, c)));
@@ -95,4 +95,48 @@ test("the summary never presents a pulsar-like measurement as a plain mark again
   // Reasons that agree with the physics keep their short form.
   const plain = reasons({ terms: [term("duty_native", 1, -3), term("fvp_coverage", -1, -1)] });
   assert.equal(whySentence(plain), "A broad pulse and a signal in few frequency bands lower its priority.");
+});
+
+test("the DM graph is read as zero, edge, clear or nothing", () => {
+  const at = (curve, dmRange) => dmShape({ DMc: curve }, { dmRange })?.kind ?? null;
+  assert.equal(at([9, 7, 5, 3, 2], [0, 40]), "zero");
+  assert.equal(at([9, 7, 5, 3, 2], [15, 40]), "edge");
+  assert.equal(at([2, 5, 9, 5, 2], [0, 40]), "clear");
+  assert.equal(at([2, 9, 5, 3, 2], [0, 12]), "clear"); // a nearby pulsar at DM 3 is not "zero"
+  assert.equal(at([9, 9, 8.9, 9, 8.8], [0, 40]), null); // flat
+  assert.equal(at([1, 2], null), null);
+});
+
+/** A minimal result whose stacker has one input, so the model class and score are set by hand. */
+function verdict({ cls, score, curve, dmRange = [0, 40], snr = 20 }) {
+  const stacker = { features: ["survey_gbncc"], scaler_mean: [0], scaler_scale: [1], coef: [[0], [0], [0]], intercept: ["known_pulsar", "rfi", "noise"].map((c) => (c === cls ? 5 : 0)) };
+  const features = { duty_area32: 0.1, profile_snr: Math.log10(1 + snr), fvp_coherence: 0.9, tvp_coherence: 0.9, fvp_coverage: 1, tvp_persistence: 1 };
+  const result = { survey: "gbncc", features, payload: { DMc: curve, TvP: array(8, 4, (r, c) => c) }, summary: { dmRange }, policy: { majors: [], minors: [] }, score: { available: true, value: score, details: { stackerInput: [0] } } };
+  const scoreReference = { surveys: { gbncc: { known_pulsar: { values: [2, 6], units: 2 }, rfi: { values: [-5, 1], units: 2 } } } };
+  const a = assess(result, { stacker, scoreReference });
+  return { check: a.check, codes: a.cautions.map((c) => c.code), state: a.state, value: a.priority.value, band: a.priority.band };
+}
+
+test("a DM graph that contradicts the headline softens it; one that agrees does not", () => {
+  const zero = [9, 7, 5, 3, 2];
+  const clear = [2, 5, 9, 5, 2];
+  const doubtful = verdict({ cls: "known_pulsar", score: 5, curve: zero });
+  assert.match(doubtful.check, /peaks at zero/);
+  assert.deepEqual(doubtful.codes, ["dm-zero"]);
+  assert.deepEqual([doubtful.value, doubtful.band], [5, "higher"]); // the score and band are untouched
+  assert.deepEqual(verdict({ cls: "known_pulsar", score: 5, curve: clear }), { check: null, codes: [], state: "assessed", value: 5, band: "higher" });
+  const missed = verdict({ cls: "rfi", score: -3, curve: clear });
+  assert.match(missed.check, /peaks clearly at 20\.0/);
+  assert.deepEqual(missed.codes, ["dm-clear"]);
+  const unsure = verdict({ cls: "known_pulsar", score: 1.5, curve: clear }); // class and band disagree
+  assert.equal(unsure.state, "inconclusive");
+  assert.match(unsure.check, /peaks clearly/);
+  assert.deepEqual(verdict({ cls: "rfi", score: -3, curve: clear, snr: 8 }).codes, []);
+  assert.deepEqual(verdict({ cls: "rfi", score: -3, curve: zero }).codes, []); // already Lower: nothing to add
+});
+
+test("time coverage counts only slices that have data", () => {
+  const TvP = array(10, 4, (r, c) => (r < 6 ? 1 : c));
+  assert.equal(timeSeen({ features: { tvp_persistence: 0.25 }, payload: { TvP } }), "about 25% of the 4 unmasked time slices");
+  assert.equal(timeSeen({ features: { tvp_persistence: 0.25 }, payload: { TvP: array(10, 4, (r, c) => c) } }), "2 of 8 time blocks");
 });

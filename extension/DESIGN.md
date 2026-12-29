@@ -594,3 +594,25 @@ rows shown, "not a probability", no tuned cut-off, no stale result while loading
   the model did and what is normal for a pulsar. It is left out when a caution says it.
 - The summary never contradicts a measurement row's plain word.
 - "Model output and explanation" gives the medians behind it. The model and scores are unchanged.
+
+### 14.5 The DM graph as a check on the headline (2026-12-29, practice grading)
+
+The DM graph is what graders look at first and the model never sees. The deployed code was run
+on all 2,746 labelled local plots (AO327 and GBNCC). These counts are descriptive, not a
+held-out test: most of the plots trained the model, the RFI set was partly selected by low DM
+(EXP-011), and the rules below were chosen on the same plots.
+
+- **`dm-zero`**: the graph is highest within 1 pc cm⁻³ of zero. Shown when the band is not Lower,
+  and on plots that are not assessed. All 28 GBNCC RFI plots not ranked Lower get it, as do 9 of
+  212 GBNCC known-pulsar plots. None of the 44 catalogue-matched plots with a best DM under 16 does.
+- **`dm-edge`**: highest at the lowest trial DM, which is above zero. AO327, not Lower: 48 of 62
+  RFI plots and 12 of 491 known-pulsar plots. A caution only.
+- **`dm-clear`**: profile S/N of at least 15, a peak well inside the searched range, and a band
+  below Higher. 109 of 343 such known-pulsar plots, 1 of 1,941 RFI and noise plots.
+- **Headline.** When `dm-zero` meets a pulsar-like class, or `dm-clear` an interference-like or
+  noise-like one, the headline adds ", but check", the field goes neutral and the reason
+  replaces the summary. An Inconclusive headline keeps its word and gets the same reason.
+- The intermittent caution does **not** soften the headline: it appears on 59 of 295 AO327
+  known-pulsar plots headlined Pulsar-like.
+- Time coverage is given as a share of the unmasked slices when fewer than 8 have data.
+- The model, scores and bands are unchanged (checked on all 2,746 plots).

@@ -10,7 +10,7 @@
 //
 // Text from PSC metadata only ever reaches the DOM as text nodes (no innerHTML).
 
-import { CLASS_WORDS, assess, plainWord, priorityBand } from "./assess.js";
+import { CLASS_WORDS, assess, plainWord, timeSeen, priorityBand } from "./assess.js";
 import { VIEWS, caption, createStage, readout, restShape, viewShape } from "./lines.js";
 import { css, dmPlot, halfPeakBins, minus, phaseView, priorityRuler, profileOf } from "./plots.js";
 import { CLASSES, mark, ruler } from "./rulers.js";
@@ -209,7 +209,7 @@ export function redraw() {
 
 // ------------------------------------------------------------------------------- plot bar
 
-const queueNote = (a) => (a.state === "assessed" ? `${CLASS_WORDS[a.modelClass].short}, ${a.priority ? `${a.priority.label.toLowerCase()} priority` : "no band"}` : a.state === "inconclusive" ? "inconclusive" : "not assessed");
+const queueNote = (a) => (a.state === "assessed" ? `${CLASS_WORDS[a.modelClass].short}${a.check ? " but check" : ""}, ${a.priority ? `${a.priority.label.toLowerCase()} priority` : "no band"}` : a.state === "inconclusive" ? "inconclusive" : "not assessed");
 
 const currentId = () => (S.page.kind === "result" || S.page.kind === "loading" ? S.page.id : null);
 
@@ -254,8 +254,8 @@ function toggleQueue(force) {
 
 const HEADLINES = { known_pulsar: "Pulsar-like", rfi: "Interference-like", noise: "Noise-like" };
 
-/** The field's colour: the model's class when assessed, neutral for everything else. */
-const fieldKind = () => (S.page.kind === "result" && S.page.assessment.state === "assessed" ? S.page.assessment.modelClass : "none");
+/** The field's colour: the model's class when assessed and not contradicted, neutral for everything else. */
+const fieldKind = () => (S.page.kind === "result" && S.page.assessment.state === "assessed" && !S.page.assessment.check ? S.page.assessment.modelClass : "none");
 const fieldColours = () => ({ field: css(`--field-${fieldKind()}`), ink: css(fieldKind() === "none" ? "--field-none-ink" : "--field-ink") });
 
 function renderField() {
@@ -265,8 +265,8 @@ function renderField() {
     loading: () => [`Reading plot ${p.id}`, p.text ?? "Fetching it from PSC, then analyzing it in this browser."],
     message: () => [p.title, p.text],
     result: () => [
-      a.state === "assessed" ? HEADLINES[a.modelClass] : a.headline,
-      a.state === "assessed" ? a.why : a.state === "inconclusive" ? a.inconclusiveBecause[0] : p.result.score.withheld ? "The model never trained on plots like this one, so judge it from the graphs." : a.why,
+      a.state === "assessed" ? `${HEADLINES[a.modelClass]}${a.check ? ", but check" : ""}` : a.headline,
+      a.state === "assessed" ? (a.check ?? a.why) : a.state === "inconclusive" ? (a.check ?? a.inconclusiveBecause[0]) : p.result.score.withheld ? "The model never trained on plots like this one, so judge it from the graphs." : a.why,
     ],
   }[p.kind]();
   $("#headline").textContent = text[0];
@@ -363,7 +363,10 @@ function shortCaution(c, f, s) {
     "telescope-unknown": () => "The telescope is not stated",
     "shape-unseen": () => "This plot's array size was not in training",
     "period-unseen": () => `Period ${fmtPeriod(s.periodMs)} is outside the training pulsars`,
-    intermittent: () => `Seen in ${Math.round(f.tvp_persistence * 8)} of 8 time blocks: priority may be too high`,
+    intermittent: () => `Seen in ${timeSeen(S.page.result)}: priority may be too high`,
+    "dm-zero": () => `DM peaks at zero${S.page.assessment.priority ? ": priority may be too high" : ""}`,
+    "dm-edge": () => "DM graph peaks at the lowest DM tried",
+    "dm-clear": () => "Clear DM peak: priority may be too low",
     narrowband: () => `Seen in ${Math.round(f.fvp_coverage * 8)} of 8 bands: priority may be too high`,
   }[c.code]?.();
 }
@@ -637,6 +640,7 @@ function outputSection(r, a) {
           h("tbody", names.map((c, i) => h("tr", { class: c === top ? "is-top" : null }, h("th", { scope: "row" }, legendMark(c), " ", CLASSES[i].name), h("td", fmtNum(logits[i]))))),
         )
       : null,
+    a.inconclusiveBecause.map((t) => h("p.small", t)),
     e ? decomposition(e) : null,
     e ? againstNote(e, a) : h("p.small.ink2", "The per-input explanation needs the model's stacker, which this build did not expose."),
     h(

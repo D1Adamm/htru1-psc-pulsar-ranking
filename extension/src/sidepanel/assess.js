@@ -94,6 +94,12 @@ export function reasons(explanation) {
     });
 }
 
+/** How much of the time the pulse shows. With under 8 unmasked slices, "of 8 blocks" would overstate the data. */
+export function timeSeen({ features, payload }) {
+  const live = payload?.TvP?.filter((row) => row.some((v) => v !== row[0])).length ?? 8;
+  return live < 8 ? `about ${Math.round(100 * features.tvp_persistence)}% of the ${live} unmasked time slices` : `${Math.round(features.tvp_persistence * 8)} of 8 time blocks`;
+}
+
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const PLAIN = {
@@ -217,6 +223,27 @@ export function measurements(features, medians, survey) {
 }
 
 /**
+ * What the DM graph shows, read the way a grader does (DESIGN.md §14.5). Never feeds the score.
+ *   "zero"  highest at DM 0 (within 1 pc cm⁻³): the signal is not dispersed, as for interference;
+ *   "edge"  highest at the lowest trial DM, which is above 0: the true DM may be lower;
+ *   "clear" highest well inside the searched range, at 2 pc cm⁻³ or more;
+ *   null    anything else, a flat graph included.
+ */
+export function dmShape(payload, summary) {
+  const curve = Array.from(payload?.DMc ?? [], Number);
+  const range = summary?.dmRange;
+  if (curve.length < 2 || !range || !(range[1] > range[0])) return null;
+  const top = Math.max(...curve);
+  if (!(top > 0) || Math.min(...curve) > 0.8 * top) return null;
+  const at = curve.indexOf(top) / (curve.length - 1);
+  const dm = range[0] + at * (range[1] - range[0]);
+  const kind = dm < 1 ? "zero" : at === 0 ? "edge" : at > 0.05 && at < 0.95 && dm >= 2 ? "clear" : null;
+  return kind && { kind, dm };
+}
+// Profile S/N from which a pulse with a "clear" DM peak contradicts a priority below Higher.
+const STRONG_PULSE_SNR = 15;
+
+/**
  * @returns {{state, headline, modelClass, priority, reasons, why, inconclusiveBecause, cautions, measurements, evidence, explanation}}
  */
 export function assess(result, { stacker = null, medians = null, scoreReference = null } = {}) {
@@ -233,9 +260,16 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
 
   const ms = measurements(f, med, survey);
   const evidence = evidenceVotes(f, med);
-  const base = { measurements: ms, evidence, cautions, explanation: null, reasons: [], priority: null, modelClass: null, inconclusiveBecause: [] };
+  const base = { measurements: ms, evidence, cautions, explanation: null, reasons: [], priority: null, modelClass: null, inconclusiveBecause: [], check: null };
+
+  const dm = dmShape(result.payload, result.summary);
+  const dmFact = {
+    zero: "The DM graph is highest at zero, so the signal is not dispersed. That usually means interference from Earth, though a weak or very nearby pulsar can look like this too.",
+    edge: `The DM graph is highest at the lowest DM that was tried (${dm?.dm.toFixed(1)}), so the true peak may be lower. Interference often looks like this.`,
+  }[dm?.kind];
 
   if (!score.available) {
+    if (dmFact) cautions.push({ level: "minor", code: `dm-${dm.kind}`, text: dmFact });
     const why = score.withheld ? "This band is outside the training data, so the model gives no score and no assessment." : score.reason;
     return { ...base, state: "unsupported", headline: score.withheld ? "Not assessed" : "No assessment", why };
   }
@@ -249,13 +283,19 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
   // Injection tests (EXP-013, EXP-016 criterion A2) found bursty and narrowband signals
   // ranked above steady broadband ones, so these matter unless the band is already Lower.
   const mayBeTooHigh = priority?.band !== "lower";
-  if (mayBeTooHigh && below("tvp_persistence")) cautions.push({ level: "minor", code: "intermittent", text: `Seen in only ${Math.round(f.tvp_persistence * 8)} of 8 time blocks, fewer than typical for any training class. In injection tests the model ranked bursty signals above steady ones, so this priority may be too high.` });
+  if (mayBeTooHigh && below("tvp_persistence")) cautions.push({ level: "minor", code: "intermittent", text: `Seen in only ${timeSeen(result)}, fewer than typical for any training class. In injection tests the model ranked bursty signals above steady ones, so this priority may be too high.` });
   if (mayBeTooHigh && below("fvp_coverage")) cautions.push({ level: "minor", code: "narrowband", text: `Seen in only ${Math.round(f.fvp_coverage * 8)} of 8 frequency bands, fewer than typical for any training class. In injection tests the model ranked some narrowband signals above broadband ones, so this priority may be too high.` });
   // An explanation term against physical expectation matters when it pushes the priority the
   // misleading way: raising a candidate not already Lower, or lowering one not already Higher.
   for (const r of rs.filter((r) => r.counterPhysical && (r.raises ? priority?.band !== "lower" : priority?.band !== "higher"))) {
     cautions.push({ level: "minor", code: `counter-${r.input}`, text: `${cap(r.phrase)} usually points ${r.raises ? "away from" : "toward"} a pulsar, yet it ${r.raises ? "raised" : "lowered"} the priority, so the priority may be too ${r.raises ? "high" : "low"}.` });
   }
+
+  // The DM graph is not a model input, so the panel says when it disagrees with the priority.
+  const strong = 10 ** f.profile_snr - 1 >= STRONG_PULSE_SNR;
+  if (dmFact && mayBeTooHigh) cautions.unshift({ level: "minor", code: `dm-${dm.kind}`, text: `${dmFact} The model does not look at the DM graph, so this priority may be too high.` });
+  const missed = dm?.kind === "clear" && strong && priority && priority.band !== "higher";
+  if (missed) cautions.unshift({ level: "minor", code: "dm-clear", text: `The pulse is strong and the DM graph peaks clearly at ${dm.dm.toFixed(1)} pc cm⁻³, as a real pulsar's does. The model does not look at the DM graph, and it often ranks a pulsar too low when several pulses show in one turn, so this priority may be too low.` });
 
   const because = [];
   if (score.outOfCoverage) because.push("The score was computed outside the training coverage on request.");
@@ -267,8 +307,15 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
     words: Object.fromEntries(ms.map((m) => [m.id, plainWord(m)])),
     cautioned: rs.filter((r) => cautions.some((c) => c.code === `counter-${r.input}`)).map((r) => r.input),
   });
-  if (because.length) return { ...base, explanation, reasons: rs, priority, modelClass, state: "inconclusive", headline: "Inconclusive", why, inconclusiveBecause: because };
-  return { ...base, explanation, reasons: rs, priority, modelClass, state: "assessed", headline: CLASS_WORDS[modelClass]?.headline ?? "Assessed", why };
+  // A headline that the DM graph contradicts is softened, and the reason takes the summary's place.
+  const check =
+    modelClass === "known_pulsar" && dm?.kind === "zero"
+      ? "The DM graph peaks at zero, which usually means interference from Earth."
+      : missed
+        ? `The pulse is strong and the DM graph peaks clearly at ${dm.dm.toFixed(1)}, as a real pulsar's does.`
+        : null;
+  if (because.length) return { ...base, explanation, reasons: rs, priority, modelClass, state: "inconclusive", headline: "Inconclusive", why, inconclusiveBecause: because, check };
+  return { ...base, explanation, reasons: rs, priority, modelClass, state: "assessed", headline: CLASS_WORDS[modelClass]?.headline ?? "Assessed", why, check };
 }
 
 /**

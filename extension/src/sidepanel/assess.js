@@ -49,7 +49,7 @@ const INPUT_WORDS = {
 const DM_WORDS = {
   clear: { phrase: "a clear peak in the DM graph", side: "high", pulsar: "high" },
   zero: { phrase: "a DM graph highest at zero", side: "low", pulsar: "high" },
-  edge: { phrase: "a DM graph highest at its lowest DM", side: "low", pulsar: "high" },
+  edge: { phrase: "a DM graph highest at its left edge", side: "low", pulsar: "high" },
   none: { phrase: "the shape of the DM graph", side: null, pulsar: null },
 };
 
@@ -88,7 +88,7 @@ export function explain(stacker, stackerInput) {
  * Inputs that read the same in words (native and 32-bin duty cycle both say "narrow pulse")
  * are merged by summing their exact terms, so a reason is never repeated.
  */
-export function reasons(explanation, dmKind = null) {
+export function reasons(explanation, dmKind = null, limit = 2) {
   if (!explanation) return [];
   const groups = new Map();
   for (const t of explanation.terms) {
@@ -106,7 +106,7 @@ export function reasons(explanation, dmKind = null) {
   }
   return [...groups.values()]
     .sort((a, b) => Math.abs(b.term) - Math.abs(a.term))
-    .slice(0, 2)
+    .slice(0, limit)
     .map((g) => {
       const raises = g.term > 0;
       return {
@@ -196,6 +196,33 @@ export function whySentence(rs, { words = null, cautioned = [] } = {}) {
   return parts.join(" ") || "The model's main reasons run against what is normal for a pulsar, so check the graphs.";
 }
 
+const PLAIN_CLASS = { rfi: "interference", noise: "noise" };
+
+/** What lowered the score most, for a grader; null if that runs against what is normal for a pulsar. */
+function mainMark(all, words) {
+  const r = all.find((x) => !x.raises);
+  if (!r || r.counterPhysical) return null;
+  if (rowDisagrees(r, words)) return ROW_OF[r.input][1];
+  if (r.input === "cnn_pulsar_log_odds") return "the pattern in its graphs";
+  return AGAINST[r.input]?.[r.side] ?? r.phrase;
+}
+
+/**
+ * The summary under an Inconclusive headline, in a grader's words (DESIGN.md §14.7). It names a
+ * mark against the plot only when that is the largest thing that lowered the score.
+ */
+export function mixedSentence({ outOfCoverage = false, modelClass, majority = null, band = null, all = [], words = null }) {
+  if (outOfCoverage) return "The model never trained on plots like this one, so don't rely on this score.";
+  if (modelClass === "known_pulsar") {
+    if (PLAIN_CLASS[majority]) return `The model leans toward a pulsar, but the measurements look more like ${PLAIN_CLASS[majority]}.`;
+    return "The model leans toward a pulsar, but the score isn't high enough to be clear.";
+  }
+  const mark = mainMark(all, words);
+  if (majority === "known_pulsar") return `Parts of it look like a pulsar, but ${mark ? `${mark} counts against it` : `the model leans toward ${PLAIN_CLASS[modelClass]}`}.`;
+  if (band === "higher") return `The score is as high as a known pulsar's, but the model leans toward ${PLAIN_CLASS[modelClass]}.`;
+  return `It looks more like interference or noise than a pulsar${mark ? `: ${mark} counts against it` : ""}.`;
+}
+
 /** Nearest training-median class per key measurement, and the majority (EXP-017 A3). */
 export function evidenceVotes(features, medians) {
   if (!medians) return { votes: [], majority: null };
@@ -275,7 +302,7 @@ export function dmShape(payload, summary) {
 const STRONG_PULSE_SNR = 15;
 
 /**
- * @returns {{state, headline, modelClass, priority, reasons, why, inconclusiveBecause, cautions, measurements, evidence, explanation}}
+ * @returns {{state, headline, modelClass, priority, reasons, why, mixed, inconclusiveBecause, cautions, measurements, evidence, explanation}}
  */
 export function assess(result, { stacker = null, medians = null, scoreReference = null } = {}) {
   const survey = result.survey;
@@ -291,7 +318,7 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
 
   const ms = measurements(f, med, survey);
   const evidence = evidenceVotes(f, med);
-  const base = { measurements: ms, evidence, cautions, explanation: null, reasons: [], priority: null, modelClass: null, inconclusiveBecause: [], check: null };
+  const base = { measurements: ms, evidence, cautions, explanation: null, reasons: [], priority: null, modelClass: null, mixed: null, inconclusiveBecause: [], check: null };
 
   const dm = dmShape(result.payload, result.summary);
   const dmFact = {
@@ -333,12 +360,13 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
 
   const because = [];
   if (score.outOfCoverage) because.push("The score was computed outside the training coverage on request.");
-  if (evidence.majority && modelClass && evidence.majority !== modelClass) because.push(`The measurements are nearest the ${CLASS_WORDS[evidence.majority].noun} training medians, but the model's output is most similar to ${CLASS_WORDS[modelClass].noun}.`);
+  if (evidence.majority && modelClass && evidence.majority !== modelClass) because.push(`Measured against typical training values, this plot is closest to ${CLASS_WORDS[evidence.majority].noun}, but the model's output is most similar to ${CLASS_WORDS[modelClass].noun}.`);
   if (modelClass === "known_pulsar" && priority && priority.band !== "higher") because.push("The model's output is most similar to known pulsars, but the score does not rank above every held-out RFI and noise example.");
   if (modelClass && modelClass !== "known_pulsar" && priority?.band === "higher") because.push(`The score ranks with held-out known pulsars, but the model's output is most similar to ${CLASS_WORDS[modelClass].noun}.`);
 
+  const words = Object.fromEntries(ms.map((m) => [m.id, plainWord(m)]));
   const why = whySentence(rs, {
-    words: Object.fromEntries(ms.map((m) => [m.id, plainWord(m)])),
+    words,
     cautioned: rs.filter((r) => cautions.some((c) => c.code === `counter-${r.input}`)).map((r) => r.input),
   });
   // A headline that the DM graph contradicts is softened, and the reason takes the summary's place.
@@ -348,7 +376,8 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
       : missed
         ? `The pulse is strong and the DM graph peaks clearly at ${dm.dm.toFixed(1)}, as a real pulsar's does.`
         : null;
-  if (because.length) return { ...base, explanation, reasons: rs, priority, modelClass, state: "inconclusive", headline: "Inconclusive", why, inconclusiveBecause: because, check };
+  const mixed = because.length ? mixedSentence({ outOfCoverage: score.outOfCoverage, modelClass, majority: evidence.majority, band: priority?.band, all: reasons(explanation, dm?.kind, Infinity), words }) : null;
+  if (because.length) return { ...base, explanation, reasons: rs, priority, modelClass, state: "inconclusive", headline: "Inconclusive", why, mixed, inconclusiveBecause: because, check };
   return { ...base, explanation, reasons: rs, priority, modelClass, state: "assessed", headline: CLASS_WORDS[modelClass]?.headline ?? "Assessed", why, check };
 }
 

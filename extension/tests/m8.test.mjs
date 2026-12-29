@@ -14,7 +14,7 @@ import { DEPLOYED_MODEL, MODELS, ROLLBACK_MODEL } from "../src/core/model_config
 import { loadModel } from "../src/core/model_loader.js";
 import { validatePayload } from "../src/core/payload.js";
 import { HYBRID_DM_FEATURES, dmModelInput, ensembleLogOdds } from "../src/core/scorers/hybrid_dm.js";
-import { assess, explain, reasons } from "../src/sidepanel/assess.js";
+import { assess, explain, mixedSentence, reasons } from "../src/sidepanel/assess.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const readJson = (p) => JSON.parse(readFileSync(join(root, p)));
@@ -133,4 +133,21 @@ test("the summary names the DM graph, and calls a peak clear only when it helped
   assert.match(panel({ curve: [9, 7, 5, 3, 2, 1], dmTerm: -3, cls: 1, score: -3 }).why, /^A DM graph highest at zero lower/);
   const ragged = reasons({ terms: [{ input: "dm_shape", z: 0, term: -2 }] }, "clear")[0];
   assert.deepEqual([ragged.phrase, ragged.counterPhysical], ["the shape of the DM graph", false]);
+});
+
+test("an Inconclusive summary is plain, and names only what really lowered the score", () => {
+  const all = (...terms) => reasons({ terms: terms.map(([input, z, term]) => ({ input, z, term })) }, "zero", Infinity);
+  const say = (o) => mixedSentence({ modelClass: "rfi", majority: "known_pulsar", band: "lower", ...o });
+  // Patchy over time, but that input raised the score: only the DM graph is named.
+  assert.equal(say({ all: all(["dm_shape", 0, -4.8], ["tvp_coherence", -2, 0.6]) }), "Parts of it look like a pulsar, but a DM graph highest at zero counts against it.");
+  assert.equal(say({ all: all(["tvp_coherence", -2, -3], ["dm_shape", 0, -1]) }), "Parts of it look like a pulsar, but patchiness over time counts against it.");
+  // The largest mark runs against what is normal for a pulsar: not presented as a fault.
+  assert.equal(say({ all: all(["tvp_coherence", 1, -3], ["dm_shape", 0, -1]) }), "Parts of it look like a pulsar, but the model leans toward interference.");
+  // Never contradicts the measurement row.
+  assert.match(say({ all: all(["profile_snr", -0.1, -3]), words: { "profile-snr": "Strong" } }), /but its signal strength counts/);
+  assert.equal(say({ majority: "noise", all: all(["profile_snr", -1, -3]) }), "It looks more like interference or noise than a pulsar: a weak profile counts against it.");
+  assert.match(say({ modelClass: "known_pulsar", majority: "noise" }), /leans toward a pulsar, but the measurements look more like noise/);
+  assert.match(say({ modelClass: "known_pulsar" }), /isn't high enough/);
+  assert.match(say({ majority: null, band: "higher" }), /as high as a known pulsar's/);
+  assert.match(say({ outOfCoverage: true }), /never trained/);
 });

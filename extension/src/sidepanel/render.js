@@ -266,7 +266,7 @@ function renderField() {
     message: () => [p.title, p.text],
     result: () => [
       a.state === "assessed" ? `${HEADLINES[a.modelClass]}${a.check ? ", but check" : ""}` : a.headline,
-      a.state === "assessed" ? (a.check ?? a.why) : a.state === "inconclusive" ? (a.check ?? a.inconclusiveBecause[0]) : p.result.score.withheld ? "The model never trained on plots like this one, so judge it from the graphs." : a.why,
+      a.state === "assessed" ? (a.check ?? a.why) : a.state === "inconclusive" ? (a.check ?? a.mixed) : p.result.score.withheld ? "The model never trained on plots like this one, so judge it from the graphs." : a.why,
     ],
   }[p.kind]();
   $("#headline").textContent = text[0];

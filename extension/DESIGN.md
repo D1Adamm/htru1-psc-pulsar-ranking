@@ -633,3 +633,12 @@ models keep the rules of §14.5.
   strength, across the band, over time, DM graph. The sums are exact. A DM graph is called a
   "clear peak" only when it raised the score.
 - The band rule is unchanged; its held-out examples now belong to the retrained recipe.
+
+### 14.7 The Inconclusive summary (2026-12-29, after a live plot)
+
+- "The measurements are nearest the known pulsars training medians" was jargon. The summary now
+  says it as a grader would, in about two lines: "Parts of it look like a pulsar, but a DM graph
+  highest at zero counts against it."
+- It names a mark against the plot only if that is the largest thing that lowered the score. A
+  trait that is visible but did not lower it, such as patchiness over time, is left to its row.
+- "Model output and explanation" keeps the exact reason. The scores and the rule are unchanged.

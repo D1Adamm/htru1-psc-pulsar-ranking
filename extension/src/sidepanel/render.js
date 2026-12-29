@@ -637,7 +637,8 @@ function outputSection(r, a) {
           h("tbody", names.map((c, i) => h("tr", { class: c === top ? "is-top" : null }, h("th", { scope: "row" }, legendMark(c), " ", CLASSES[i].name), h("td", fmtNum(logits[i]))))),
         )
       : null,
-    e ? decomposition(e) : h("p.small.ink2", "The per-input explanation needs the model's stacker, which this build did not expose."),
+    e ? decomposition(e) : null,
+    e ? againstNote(e, a) : h("p.small.ink2", "The per-input explanation needs the model's stacker, which this build did not expose."),
     h(
       "table.kv",
       h("caption.small", "CNN (image part)"),
@@ -649,6 +650,21 @@ function outputSection(r, a) {
     ),
     rival ? h("p.small.ink2", `The bars split “pulsar minus ${CLASS_WORDS[rival].noun}” exactly. The priority score (${fmtNum(sc.value, 2)}) is log P(pulsar) minus log P(RFI or noise), so it also counts the weaker class and is never larger than that difference.`) : null,
   );
+}
+
+/** Why the model counts steadiness against a candidate: the training medians, side by side. */
+function againstNote(e, a) {
+  const steady = { fvp_coherence: "frequency-coherence", tvp_coherence: "time-persistence" };
+  const notes = a.reasons
+    .filter((r) => r.counterPhysical && !r.raises && steady[r.input])
+    .map((r) => {
+      const m = a.measurements.find((x) => x.id === steady[r.input]);
+      const ref = m.medians;
+      if (!ref || !Number.isFinite(ref[e.rival]) || !Number.isFinite(ref.known_pulsar)) return null;
+      return `${INPUT_NAMES[r.input]} lowers this score although pulsars are normally steady. In training the typical value was ${m.fmt(ref.known_pulsar)} for known pulsars and ${m.fmt(ref[e.rival])} for ${CLASS_WORDS[e.rival].noun}. The weight is what the model learned from all its inputs together; it does not mean that steadiness argues against a pulsar.`;
+    })
+    .filter(Boolean);
+  return notes.length ? notes.map((t) => h("p.small", t)) : null;
 }
 
 function decomposition(e) {

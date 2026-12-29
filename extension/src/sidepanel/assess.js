@@ -85,6 +85,8 @@ export function reasons(explanation) {
         inputs: g.inputs,
         name: g.names.join(" + "),
         phrase: g.phrase,
+        side: g.side,
+        pulsarSide: g.pulsar,
         raises,
         term: g.term,
         counterPhysical: raises !== (g.side === g.pulsar), // raises priority from the non-pulsar side, or lowers it from the pulsar side
@@ -94,14 +96,68 @@ export function reasons(explanation) {
 
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** One sentence from the two reasons: "A and b raise its priority." / "A raises its priority; b lowers it." */
-export function whySentence(rs) {
+const PLAIN = {
+  "pulse-width": { like: "Narrow", unlike: "Wide" },
+  "profile-snr": { like: "Strong", unlike: "Weak" },
+  "frequency-coherence": { like: "Steady", unlike: "Patchy" },
+  "time-persistence": { like: "Steady", unlike: "Patchy" },
+};
+
+// How a term that runs against physical expectation is said in the summary: the measurement
+// at its low / high end, and what is normal for a pulsar.
+const STEADY = "pulsars are normally steady";
+const AGAINST = {
+  duty_native: { low: "a narrow pulse", high: "a broad pulse", normal: "pulsars normally have narrow pulses" },
+  duty_area32: { low: "a narrow pulse", high: "a broad pulse", normal: "pulsars normally have narrow pulses" },
+  profile_snr: { low: "a weak profile", high: "a strong profile", normal: "a strong profile normally favors a pulsar" },
+  fvp_coherence: { low: "patchiness across the band", high: "steadiness across the band", normal: STEADY },
+  fvp_coverage: { low: "a signal in few bands", high: "a signal across the band", normal: "pulsars normally fill the band" },
+  tvp_coherence: { low: "patchiness over time", high: "steadiness over time", normal: STEADY },
+  tvp_persistence: { low: "gaps in time", high: "a signal present throughout", normal: "pulsars are normally there throughout" },
+};
+// The measurement row that shows the same input, and a neutral name for when the row's plain
+// word (midpoint of the medians) and the model's side (training mean) disagree.
+const ROW_OF = {
+  duty_native: ["pulse-width", "its pulse width"],
+  duty_area32: ["pulse-width", "its pulse width"],
+  profile_snr: ["profile-snr", "its signal strength"],
+  fvp_coherence: ["frequency-coherence", "how steady it is across the band"],
+  tvp_coherence: ["time-persistence", "how steady it is over time"],
+};
+
+/** True when the panel's own row describes this input the other way round. */
+function rowDisagrees(r, words) {
+  const word = words?.[ROW_OF[r.input]?.[0]];
+  const plain = PLAIN[ROW_OF[r.input]?.[0]];
+  return Boolean(word) && (word === plain.like) !== (r.side === r.pulsarSide);
+}
+
+/** What the model did with a reason that runs against physical expectation, and what is normal. */
+export function againstSentence(r, words = null) {
+  const t = AGAINST[r.input];
+  const how = r.raises ? "in this plot's favor" : "against this plot";
+  if (!t) return `The model counts ${r.phrase} ${how}.`;
+  if (rowDisagrees(r, words)) return `The model counts ${ROW_OF[r.input][1]} ${how}.`;
+  return `The model counts ${t[r.side]} ${how}, but ${t.normal}.`;
+}
+
+/**
+ * The summary: "A and b raise its priority." / "A raises its priority; b lowers it." Only
+ * reasons that read the way the physics does are said so plainly. One that runs against it
+ * gets a sentence of its own that says so, unless a caution already covers it (`cautioned`:
+ * those inputs). words = {measurement id: plain word}.
+ */
+export function whySentence(rs, { words = null, cautioned = [] } = {}) {
   if (!rs.length) return "";
-  const [a, b] = rs;
+  const phrase = (r) => (rowDisagrees(r, words) ? ROW_OF[r.input][1] : r.phrase);
   const verb = (r, s = "s") => (r.raises ? `raise${s}` : `lower${s}`);
-  if (!b) return `${cap(a.phrase)} ${verb(a)} its priority.`;
-  if (a.raises === b.raises) return `${cap(a.phrase)} and ${b.phrase} ${verb(a, "")} its priority.`;
-  return `${cap(a.phrase)} ${verb(a)} its priority; ${b.phrase} ${verb(b)} it.`;
+  const [a, b] = rs.filter((r) => !r.counterPhysical);
+  const parts = [];
+  if (a && !b) parts.push(`${cap(phrase(a))} ${verb(a)} its priority.`);
+  else if (a && a.raises === b.raises) parts.push(`${cap(phrase(a))} and ${phrase(b)} ${verb(a, "")} its priority.`);
+  else if (a) parts.push(`${cap(phrase(a))} ${verb(a)} its priority; ${phrase(b)} ${verb(b)} it.`);
+  for (const r of rs) if (r.counterPhysical && !cautioned.includes(r.input)) parts.push(againstSentence(r, words));
+  return parts.join(" ") || "The model's main reasons run against what is normal for a pulsar, so check the graphs.";
 }
 
 /** Nearest training-median class per key measurement, and the majority (EXP-017 A3). */
@@ -207,17 +263,13 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
   if (modelClass === "known_pulsar" && priority && priority.band !== "higher") because.push("The model's output is most similar to known pulsars, but the score does not rank above every held-out RFI and noise example.");
   if (modelClass && modelClass !== "known_pulsar" && priority?.band === "higher") because.push(`The score ranks with held-out known pulsars, but the model's output is most similar to ${CLASS_WORDS[modelClass].noun}.`);
 
-  const why = whySentence(rs);
+  const why = whySentence(rs, {
+    words: Object.fromEntries(ms.map((m) => [m.id, plainWord(m)])),
+    cautioned: rs.filter((r) => cautions.some((c) => c.code === `counter-${r.input}`)).map((r) => r.input),
+  });
   if (because.length) return { ...base, explanation, reasons: rs, priority, modelClass, state: "inconclusive", headline: "Inconclusive", why, inconclusiveBecause: because };
   return { ...base, explanation, reasons: rs, priority, modelClass, state: "assessed", headline: CLASS_WORDS[modelClass]?.headline ?? "Assessed", why };
 }
-
-const PLAIN = {
-  "pulse-width": { like: "Narrow", unlike: "Wide" },
-  "profile-snr": { like: "Strong", unlike: "Weak" },
-  "frequency-coherence": { like: "Steady", unlike: "Patchy" },
-  "time-persistence": { like: "Steady", unlike: "Patchy" },
-};
 
 /**
  * One plain word for a key measurement: which end of the training medians it sits nearer,

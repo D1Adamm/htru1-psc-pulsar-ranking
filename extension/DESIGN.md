@@ -583,3 +583,14 @@ rows shown, "not a probability", no tuned cut-off, no stale result while loading
   420 ms, the underline and the sheet move over 320 ms, a measurement opens over 260 ms.
   Frames in between are motion, not data.
 - With `prefers-reduced-motion` every change is immediate.
+
+### 14.4 The summary sentence (2026-12-29, after the first live plot)
+
+- On a live AO327 pulsar the summary read "A narrow pulse raises its priority; consistency
+  over time lowers it" above a row saying "Steady". The term is real: the frozen stacker
+  weights time coherence below RFI's, and AO327 pulsars and RFI have the same training median
+  (0.83). The words were the problem, because they made a normal pulsar trait sound bad.
+- A reason that runs against physical expectation now gets its own sentence, which says what
+  the model did and what is normal for a pulsar. It is left out when a caution says it.
+- The summary never contradicts a measurement row's plain word.
+- "Model output and explanation" gives the medians behind it. The model and scores are unchanged.

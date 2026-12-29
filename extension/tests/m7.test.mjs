@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { plainWord } from "../src/sidepanel/assess.js";
+import { plainWord, reasons, whySentence } from "../src/sidepanel/assess.js";
 import { MAX_BINS, MAX_LINES, between, caption, readout, stackRows, viewShape } from "../src/sidepanel/lines.js";
 
 const array = (rows, bins, f) => Array.from({ length: rows }, (_, r) => Array.from({ length: bins }, (_, c) => f(r, c)));
@@ -79,4 +79,20 @@ test("motion can be switched off, and the font ships with its licence", () => {
   assert.doesNotMatch(outside, /transition:|animation:/);
   assert.match(readFileSync(new URL("../src/sidepanel/lines.js", import.meta.url), "utf8"), /prefers-reduced-motion: reduce/);
   assert.match(readFileSync(new URL("../src/sidepanel/fonts/OFL.txt", import.meta.url), "utf8"), /SIL OPEN FONT LICENSE/i);
+});
+
+test("the summary never presents a pulsar-like measurement as a plain mark against the plot", () => {
+  const term = (input, z, value) => ({ input, z, value: 0, term: value });
+  // The live case that prompted this: AO327 plot, narrow pulse, steady over time (0.86).
+  const rs = reasons({ terms: [term("duty_native", -1.2, 3.6), term("duty_area32", -1.2, 1.8), term("tvp_coherence", 0.7, -1.7), term("profile_snr", 0.6, 0.5)] });
+  assert.equal(rs[1].counterPhysical, true);
+  const words = { "pulse-width": "Narrow", "time-persistence": "Steady" };
+  assert.equal(whySentence(rs, { words }), "A narrow pulse raises its priority. The model counts steadiness over time against this plot, but pulsars are normally steady.");
+  // A caution already says it: not repeated.
+  assert.equal(whySentence(rs, { words, cautioned: ["tvp_coherence"] }), "A narrow pulse raises its priority.");
+  // The row says Patchy while the model's side is "high": the summary does not contradict the row.
+  assert.doesNotMatch(whySentence(rs, { words: { ...words, "time-persistence": "Patchy" } }), /steadiness|normally/);
+  // Reasons that agree with the physics keep their short form.
+  const plain = reasons({ terms: [term("duty_native", 1, -3), term("fvp_coverage", -1, -1)] });
+  assert.equal(whySentence(plain), "A broad pulse and a signal in few frequency bands lower its priority.");
 });

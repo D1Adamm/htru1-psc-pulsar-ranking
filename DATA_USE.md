@@ -1,12 +1,11 @@
 # Data use and redistribution
 
-**Status, 2026-12-07:**
+**Status, 2026-12-28:**
 - **Research use of PSC data: verbal permission** from the person who runs PSC (see
   "Verbal authorization" below).
 - **AI-assisted browser review:** the owner's confirmation, recorded 2026-12-07 (below).
-- **Redistributing PSC-derived data:** no written or verbal permission is documented.
-  Do not add more PSC-derived material to the repository, apart from the aggregate
-  EXP-012P summaries described below.
+- **Sharing PSC-derived data:** the project owner, Adam, confirmed having full
+  permission on 2026-12-28 (see "Owner's confirmation of full permission" below).
 
 Having access to a dataset does not mean having permission to publish it.
 
@@ -43,7 +42,7 @@ EXP-009 matched candidates against psrcat v2.9.0, whose `psrcat.db` has sha256
 Candidate data at [pulsars.nanograv.org](https://pulsars.nanograv.org/) is restricted
 to authorized participants.
 
-### In the repository (redistribution permission not documented)
+### In the repository (shared under the permission the owner confirmed on 2026-12-28)
 
 | Material | Where |
 |---|---|
@@ -58,6 +57,17 @@ to authorized participants.
 - **Raw candidate JSON and plot arrays.** These are cached locally in `data/psc/raw/`,
   which git ignores.
 - **Local backup.** It also holds the raw cache, so it must not be uploaded or shared.
+
+### Owner's confirmation of full permission (recorded 2026-12-28)
+
+| | |
+|---|---|
+| What the owner confirmed | Full permission to use the PSC data in any way the owner chooses, including the PSC-derived material in this repository |
+| Recorded by | The statement of the project owner, Adam, on 2026-12-28 |
+| What this record does not include | A document from PSC, or who gave the permission and when. None was given when this was recorded |
+
+This replaces the earlier statement that no permission to redistribute was documented. The
+sections below are kept as the record of what was known on their dates.
 
 ### Verbal authorization (recorded 2026-12-02)
 
@@ -76,7 +86,8 @@ EXP-012P pilot (Amendment 1, section 15):
 - keeping them **only on the owner's computer**, in `data/exp012/pilot/`, which git ignores;
 - publishing **aggregate** results (counts, AUCs and intervals) in the write-up.
 
-**What it is not taken to cover:**
+**What it was not taken to cover on 2026-12-02** (sharing is now covered by the 2026-12-28
+confirmation above):
 - redistributing PSC data, including raw JSON, plot arrays, listings, plot IDs, or
   per-candidate scores, in this repository or anywhere else;
 - bulk downloading, crawling, or automated paging of PSC;
@@ -132,6 +143,8 @@ The collection tracker records this as `kind: verbal` in
 the dates.
 
 ### Rules
+
+These are the project's own working rules. The owner can change them.
 
 - Never commit raw PSC JSON, plot arrays, or images that reproduce them.
 - Add no new PSC-derived files to the repository. The exceptions are the EXP-012P

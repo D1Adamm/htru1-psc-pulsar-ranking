@@ -10,72 +10,63 @@
   <body>
     <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
       <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" /></symbol>
-      <symbol id="i-settings" viewBox="0 0 16 16"><path d="M2 4h7M13 4h1M2 8h2M8 8h6M2 12h8M14 12h0" /><circle cx="11" cy="4" r="1.6" /><circle cx="6" cy="8" r="1.6" /><circle cx="12" cy="12" r="1.6" /></symbol>
-      <symbol id="i-prev" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8 10 12.5" /></symbol>
-      <symbol id="i-next" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" /></symbol>
+      <symbol id="i-next" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></symbol>
       <symbol id="i-caution" viewBox="0 0 16 16"><path d="M8 2.2 14.5 13.5h-13Z" /><path d="M8 6.5v3.2M8 11.6v.2" /></symbol>
       <symbol id="i-out" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 4.8V8.6M8 10.9v.2" /></symbol>
-      <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></symbol>
+      <symbol id="i-close" viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" /></symbol>
     </svg>
 
-    <div class="app">
-      <header class="bar">
-        <div class="brand">
-          <h1>Pulsar Assistant</h1>
-          <span class="preview-mark">Research preview</span>
+    <main class="app">
+      <section class="field" id="field" aria-labelledby="headline">
+        <div class="field-bar">
+          <span class="plot-id" id="plot-id">Pulsar Assistant</span>
+          <button type="button" class="plot-id" id="queue-toggle" aria-expanded="false" aria-controls="queue" hidden></button>
+          <div class="field-nav">
+            <button type="button" class="icon-btn" id="search-toggle" aria-expanded="false" aria-controls="search" aria-label="Find a plot ID"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg></button>
+            <button type="button" class="icon-btn" id="prev" aria-label="Previous plot on this page" hidden><svg class="icon" aria-hidden="true"><use href="#i-prev" /></svg></button>
+            <button type="button" class="icon-btn" id="next" aria-label="Next plot on this page" hidden><svg class="icon" aria-hidden="true"><use href="#i-next" /></svg></button>
+          </div>
+          <div class="queue" id="queue" hidden></div>
         </div>
-        <div class="bar-actions">
-          <button type="button" class="icon-btn" id="search-toggle" aria-expanded="false" aria-controls="search" aria-label="Find a plot ID">
-            <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
-          </button>
-          <button type="button" class="icon-btn" id="settings-open" aria-haspopup="dialog" aria-label="Settings">
-            <svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>
-          </button>
-        </div>
-      </header>
-
-      <form class="search" id="search" hidden>
-        <label for="search-input">Plot ID</label>
-        <input id="search-input" name="plot" type="text" inputmode="numeric" pattern="\d{1,10}" autocomplete="off" spellcheck="false" placeholder="e.g. 11732926" />
-        <button type="submit" class="btn">Analyze</button>
-      </form>
-
-      <nav class="cand" id="cand" aria-label="Plots on this page" hidden></nav>
+        <form class="search" id="search" hidden>
+          <label for="search-input">Plot ID</label>
+          <input id="search-input" name="plot" type="text" inputmode="numeric" pattern="\d{1,10}" autocomplete="off" spellcheck="false" />
+          <button type="submit" class="btn">Analyze</button>
+        </form>
+        <h1 id="headline">Looking for a PSC page</h1>
+        <p class="line" id="line"></p>
+        <canvas class="stage" id="stage" role="img" aria-label="No plot yet"></canvas>
+        <p class="caption" id="caption"></p>
+        <div class="views" id="views" role="group" aria-label="Which graph to show" hidden><span class="ink" aria-hidden="true"></span></div>
+      </section>
+      <div id="body"></div>
+      <button type="button" class="more" id="details-open" aria-haspopup="dialog">All details</button>
       <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
 
-      <nav class="tabs" aria-label="Workspaces">
-        <div class="tablist" role="tablist" aria-label="Workspaces">
-          <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true" data-view="overview">Overview</button>
-          <button type="button" role="tab" id="tab-signals" aria-controls="view-signals" aria-selected="false" tabindex="-1" data-view="signals">Signals</button>
-          <button type="button" role="tab" id="tab-details" aria-controls="view-details" aria-selected="false" tabindex="-1" data-view="details">Details</button>
+    <dialog class="sheet" id="details" aria-labelledby="details-title">
+      <div class="sheet-head">
+        <h2 id="details-title">All details</h2>
+        <button type="button" class="icon-btn" id="details-close" aria-label="Close details"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <div id="view-details"></div>
+      <details class="dsec settings" id="settings">
+        <summary><h3>Settings</h3></summary>
+        <div class="dbody">
+          <fieldset>
+            <legend>Theme</legend>
+            <label><input type="radio" name="theme" value="system" checked /> Match the browser</label>
+            <label><input type="radio" name="theme" value="light" /> Light</label>
+            <label><input type="radio" name="theme" value="dark" /> Dark</label>
+          </fieldset>
+          <div class="actions">
+            <button type="button" class="btn" id="model-retry">Reload the model</button>
+            <button type="button" class="btn" id="cache-clear">Clear cached plots</button>
+          </div>
+          <p class="hint" id="settings-note" role="status"></p>
         </div>
-      </nav>
-
-      <main id="main">
-        <section id="view-overview" class="view" role="tabpanel" aria-labelledby="tab-overview" tabindex="-1"></section>
-        <section id="view-signals" class="view" role="tabpanel" aria-labelledby="tab-signals" tabindex="-1" hidden></section>
-        <section id="view-details" class="view" role="tabpanel" aria-labelledby="tab-details" tabindex="-1" hidden></section>
-      </main>
-    </div>
-
-    <dialog id="settings" aria-labelledby="settings-title">
-      <form method="dialog" class="settings">
-        <div class="settings-head">
-          <h2 id="settings-title">Settings</h2>
-          <button type="submit" class="icon-btn" aria-label="Close settings"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
-        </div>
-        <fieldset>
-          <legend>Theme</legend>
-          <label><input type="radio" name="theme" value="system" checked /> Match the browser</label>
-          <label><input type="radio" name="theme" value="light" /> Light</label>
-          <label><input type="radio" name="theme" value="dark" /> Dark</label>
-        </fieldset>
-        <div class="settings-actions">
-          <button type="button" class="btn" id="model-retry">Reload the model</button>
-          <button type="button" class="btn" id="cache-clear">Clear cached plots</button>
-        </div>
-        <p class="hint" id="settings-note" role="status"></p>
-      </form>
+      </details>
     </dialog>
   </body>
 </html>

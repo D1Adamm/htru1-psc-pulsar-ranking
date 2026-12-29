@@ -1,8 +1,8 @@
 // Side panel controller. Talks only to the content script in the active PSC tab;
 // it makes no network requests itself (its CSP allows connect-src 'self' only).
 //
-// Milestone 6: the views (Overview, Signals, Details) are drawn by render.js, ported from
-// the consolidated prototype (design/prototypes/assistant/). This file only runs the flow.
+// Milestone 7: one screen and an All details sheet, drawn by render.js; the graph is in
+// lines.js. This file only runs the flow.
 //
 // Milestone 4 layout (see extension/MILESTONE4.md):
 //   core/requests.js       de-duplicated, cancellable plot requests with timeouts and retries
@@ -19,7 +19,7 @@ import { createRequester, isAbort } from "../core/requests.js";
 import { createAnalysisService } from "../core/service.js";
 import { DEPLOYED_MODEL } from "../core/model_config.js";
 import { loadDeployedModel } from "./model_runtime.js";
-import { initPanel, redraw, refreshDiagnostics, setCandidates, showLoading, showMessage, showResult, showView } from "./render.js";
+import { initPanel, openDetails, redraw, refreshDiagnostics, setCandidates, showGraph, showLoading, showMessage, showResult } from "./render.js";
 
 const $ = (id) => document.getElementById(id);
 // `shown` is the plot whose results are on screen. `generation` increases with every
@@ -233,8 +233,8 @@ initPanel({
 // Synthetic preview for UI work without PSC access: sidepanel.html?preview=<case name>.
 // Uses the committed synthetic fixtures only; no tab or network access. The model runs
 // as it does live; add &scorer=indicators-only to turn it off, &telescope=<name> or
-// &band=<lo>-<hi> to try the coverage policy, and &theme=light|dark, &view=signals|details
-// or &force=1 (compute a withheld score) for screenshots.
+// &band=<lo>-<hi> to try the coverage policy, and &theme=light|dark, &graph=time|band|profile|dm,
+// &sec=top|<details section> or &force=1 (compute a withheld score) for screenshots.
 const params = new URLSearchParams(location.search);
 const preview = params.get("preview");
 function previewCase(name) {
@@ -262,7 +262,8 @@ if (preview) {
   };
   await models.get();
   await render(params.get("force") === "1");
-  if (params.get("view")) showView(params.get("view"), { section: params.get("sec") });
+  if (params.get("graph")) showGraph(params.get("graph"));
+  if (params.get("sec")) openDetails(params.get("sec") === "top" ? null : params.get("sec"));
 } else {
   models.get(); // warm start: load the model while the reviewer picks a candidate
   chrome.runtime.onMessage.addListener((message, sender) => {

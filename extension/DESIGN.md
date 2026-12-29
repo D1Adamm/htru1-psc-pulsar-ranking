@@ -1,7 +1,8 @@
 # PSC Candidate Assistant: design system and workflow
 
 Status: adopted 2026-12-07, before Milestone 6. Since 2026-12-14 the extension's side
-panel is the consolidated Pulsar Assistant design (§13). Section 12 lists the gaps the
+panel is the consolidated Pulsar Assistant design (§13), redrawn as one screen on
+2026-12-29 (§14, which wins over anything earlier in this file). Section 12 lists the gaps the
 Milestone 5 panel had; the port closes them.
 
 This file wins over any general design skill or habit. Where a skill's advice conflicts
@@ -541,3 +542,44 @@ Milestone 6 starts here.
   synthetic cases (in coverage, masked GBNCC channels, withheld band): 0 axe violations,
   no horizontal overflow. Not yet checked live on PSC.
 
+## 14. One screen (Milestone 7, 2026-12-29)
+
+The owner found the Milestone 6 panel cluttered, graphs included, chose a new design from a
+mockup, and asked for smooth transitions between the buttons. Where this section and an
+earlier one differ, this one wins. The science rules do not change: PSC orientation, masked
+rows shown, "not a probability", no tuned cut-off, no stale result while loading.
+
+### 14.1 Structure
+
+1. **One screen instead of three tabs.** Top to bottom: the coloured field (plot ID, headline,
+   one sentence, one graph, four graph buttons), review priority, cautions, four measurements,
+   All details. It is meant to fit 360 × 800 with no caution showing.
+2. **One graph at a time.** Time and Band are stacked lines, Profile and DM single curves.
+   Stacks have at most 20 lines and 64 phase bins per turn; longer arrays are averaged for
+   display, and the caption gives the rows per line. All lines of a view share one height scale, set
+   by the highest point or by six times the bin-to-bin noise, whichever is larger.
+   The greyscale plots, at native resolution, stay in the details.
+3. **Review priority is one scale**: the range of held-out RFI and noise, the range of
+   held-out known pulsars, and a pin. The full ruler, with every mark, is in the details.
+4. **Measurements carry one plain word** (Narrow or Wide, Strong or Weak, Steady or Patchy).
+   The word says which side of a midpoint the value falls on: halfway between the survey's
+   known-pulsar median and the class median farthest from it. It describes a measurement,
+   never a class, and there is none when the plot is outside coverage. A tap opens the medians.
+   (Amends §13, "rows carry no comparative words".)
+5. **All details** is a full-height native `dialog` with everything that was in Signals,
+   Details and Settings.
+
+### 14.2 Colour and type
+
+- The field takes the colour of the model's most similar class: blue for known pulsars, rust
+  for interference, grey for noise, pale neutral for inconclusive, not assessed, loading and
+  empty. The headline always says the same in words, so colour is never the only signal.
+  (Amends §13, "neutral ink" headlines.)
+- Instrument Sans (OFL, bundled as one 29 KB file) replaces the system font.
+
+### 14.3 Motion
+
+- Motion only answers a tap or a new plot. The graph's lines and field colour morph over
+  420 ms, the underline and the sheet move over 320 ms, a measurement opens over 260 ms.
+  Frames in between are motion, not data.
+- With `prefers-reduced-motion` every change is immediate.

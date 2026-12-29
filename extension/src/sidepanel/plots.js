@@ -90,29 +90,6 @@ export function halfPeakBins(profile) {
 
 export const peakBin = (profile) => profile.reduce((best, v, i) => (v > profile[best] ? i : best), 0);
 
-/** A compact two-cycle profile for the Overview: line only, cycle divider, no axes. */
-export function miniProfile(canvas, profile) {
-  const { ctx, width, height } = setup(canvas, 56);
-  const n = profile.length;
-  const series = [...profile, ...profile];
-  const lo = Math.min(...series);
-  const hi = Math.max(...series);
-  const x = (i) => ((i + 0.5) / (2 * n)) * width;
-  const y = (v) => height - 4 - ((v - lo) / (hi - lo || 1)) * (height - 8);
-  ctx.strokeStyle = css("--rule");
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(Math.round(width / 2) + 0.5, 0);
-  ctx.lineTo(Math.round(width / 2) + 0.5, height);
-  ctx.stroke();
-  ctx.strokeStyle = css("--plot-ink");
-  ctx.lineWidth = 1.5;
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  series.forEach((v, i) => (i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v))));
-  ctx.stroke();
-}
-
 /**
  * Linked phase view. `figures` = {profile, fvp, tvp} canvases; `readout` = element for the
  * cursor reading. Returns {redraw, setRange, reset, state}.

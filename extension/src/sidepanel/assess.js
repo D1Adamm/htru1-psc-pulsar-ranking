@@ -211,3 +211,25 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
   if (because.length) return { ...base, explanation, reasons: rs, priority, modelClass, state: "inconclusive", headline: "Inconclusive", why, inconclusiveBecause: because };
   return { ...base, explanation, reasons: rs, priority, modelClass, state: "assessed", headline: CLASS_WORDS[modelClass]?.headline ?? "Assessed", why };
 }
+
+const PLAIN = {
+  "pulse-width": { like: "Narrow", unlike: "Wide" },
+  "profile-snr": { like: "Strong", unlike: "Weak" },
+  "frequency-coherence": { like: "Steady", unlike: "Patchy" },
+  "time-persistence": { like: "Steady", unlike: "Patchy" },
+};
+
+/**
+ * One plain word for a key measurement: which end of the training medians it sits nearer,
+ * the known-pulsar median or the class median farthest from it. A description of the
+ * value, not a class verdict and not a tuned cut-off. Null without medians.
+ */
+export function plainWord(m) {
+  const pulsar = m.medians?.known_pulsar;
+  const others = [m.medians?.rfi, m.medians?.noise].filter(Number.isFinite);
+  if (!PLAIN[m.id] || !Number.isFinite(pulsar) || !others.length || !Number.isFinite(m.value)) return null;
+  const far = others.reduce((a, b) => (Math.abs(b - pulsar) > Math.abs(a - pulsar) ? b : a));
+  if (far === pulsar) return null;
+  const share = (m.value - pulsar) / (far - pulsar); // 0 at the pulsar median, 1 at the far one
+  return share < 0.5 ? PLAIN[m.id].like : PLAIN[m.id].unlike;
+}

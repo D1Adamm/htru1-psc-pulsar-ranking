@@ -1,16 +1,18 @@
-// Side panel views (Milestone 6): Overview, Signals and Details, ported from the
-// consolidated prototype (design/prototypes/assistant/, DESIGN.md §13).
+// Side panel views (Milestone 7, DESIGN.md §14).
 //
-// Overview answers "what is this, and should I look at it now?"; Signals holds the
-// interactive evidence; Details holds everything else (raw score, held-out reference,
-// model output, metadata, coverage, all features, model information, diagnostics).
+// One screen answers "what does this look like, and should I look at it now?": a coloured
+// field with the assessment and one graph (lines.js), then the review priority, any
+// cautions, and four measurements that open to a comparison. The All details sheet holds
+// everything else: the greyscale plots, raw score, held-out reference, model output,
+// metadata, coverage, all features, model information, diagnostics and settings.
 // The assessment follows the EXP-017 rule exactly (./assess.js); nothing here adds a
 // threshold, a probability or a confidence.
 //
 // Text from PSC metadata only ever reaches the DOM as text nodes (no innerHTML).
 
-import { CLASS_WORDS, assess, priorityBand } from "./assess.js";
-import { dmPlot, halfPeakBins, miniProfile, minus, phaseView, priorityRuler, profileOf } from "./plots.js";
+import { CLASS_WORDS, assess, plainWord, priorityBand } from "./assess.js";
+import { VIEWS, caption, createStage, readout, restShape, viewShape } from "./lines.js";
+import { css, dmPlot, halfPeakBins, minus, phaseView, priorityRuler, profileOf } from "./plots.js";
 import { CLASSES, mark, ruler } from "./rulers.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -44,26 +46,6 @@ const icon = (name, cls = "icon") => {
   return s;
 };
 
-/** The class glyph (● ✕ ○) as SVG, or a neutral mark for inconclusive / unsupported. */
-function glyph(kind) {
-  const s = document.createElementNS(SVGNS, "svg");
-  s.setAttribute("viewBox", "0 0 14 14");
-  s.setAttribute("class", "glyph");
-  s.setAttribute("aria-hidden", "true");
-  if (CLASS_WORDS[kind]) mark(s, kind, 7, 7, 5);
-  else {
-    const c = document.createElementNS(SVGNS, "circle");
-    for (const [k, v] of Object.entries({ cx: 7, cy: 7, r: 5, fill: "none", stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": kind === "inconclusive" ? "2.4 2" : "none" })) c.setAttribute(k, v);
-    s.append(c);
-    if (kind === "unsupported") {
-      const l = document.createElementNS(SVGNS, "line");
-      for (const [k, v] of Object.entries({ x1: 4, x2: 10, y1: 7, y2: 7, stroke: "var(--ink-2)", "stroke-width": 1.5 })) l.setAttribute(k, v);
-      s.append(l);
-    }
-  }
-  return s;
-}
-
 function legendMark(key) {
   const s = document.createElementNS(SVGNS, "svg");
   s.setAttribute("viewBox", "0 0 10 10");
@@ -73,24 +55,13 @@ function legendMark(key) {
   return s;
 }
 
-function tickMark() {
-  const s = document.createElementNS(SVGNS, "svg");
-  s.setAttribute("viewBox", "0 0 10 10");
-  s.setAttribute("class", "lg-mark");
-  s.setAttribute("aria-hidden", "true");
-  const l = document.createElementNS(SVGNS, "line");
-  for (const [k, v] of Object.entries({ x1: 5, x2: 5, y1: 0, y2: 10, stroke: "var(--ink)", "stroke-width": 2 })) l.setAttribute(k, v);
-  s.append(l);
-  return s;
-}
-
 const SURVEY = { ao327: { name: "AO327", site: "Arecibo" }, gbncc: { name: "GBNCC", site: "Green Bank" } };
 const fmtPeriod = (ms) => (Number.isFinite(ms) ? (ms >= 1000 ? `${(ms / 1000).toFixed(3)} s` : `${ms.toFixed(ms < 10 ? 3 : ms < 100 ? 2 : 1)} ms`) : "not given");
 const fmtDm = (dm) => (Number.isFinite(dm) ? dm.toFixed(1) : "not given");
 const fmtNum = (v, d = 2) => (Number.isFinite(v) ? minus(v.toFixed(d)) : "–");
 const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-/** Usable width inside a view (panel width capped at 560, minus 12 px padding each side). */
-const contentWidth = () => Math.min(document.documentElement.clientWidth, 560) - 24;
+/** Usable width inside the details sheet (panel width capped at 560, minus 20 px padding each side). */
+const contentWidth = () => Math.min(document.documentElement.clientWidth, 560) - 40;
 const band = (s) => (s.frequencyMHz ? `${Math.round(s.frequencyMHz[0])}–${Math.round(s.frequencyMHz[1])} MHz` : "band not given");
 
 // ------------------------------------------------------------------------------- state
@@ -100,33 +71,28 @@ const band = (s) => (s.frequencyMHz ? `${Math.round(s.frequencyMHz[0])}–${Math
  *   {kind: "message", title, text, error, retry}  no result (not a PSC page, no plot, failure)
  *   {kind: "loading", id}
  *   {kind: "result", id, result, assessment, ctx}
- * S.candidates: plot IDs found on the PSC page, for the candidate bar.
+ * S.candidates: plot IDs found on the PSC page. S.view: the graph shown, kept between plots.
  */
 const S = {
-  view: "overview",
-  page: { kind: "message", title: "Looking for a PSC page…", text: "" },
+  view: "time",
+  page: { kind: "message", title: "Looking for a PSC page", text: "" },
   candidates: [],
   seen: new Map(),
   handlers: {},
-  signalsFor: null,
+  shapes: {},
+  stage: null,
   signals: null,
 };
 
-/** Wire the static shell (tabs, search, settings) once. */
+/** Wire the static shell (graph, search, details, settings) once. */
 export function initPanel(handlers) {
   S.handlers = handlers;
-  for (const tab of document.querySelectorAll('[role="tab"]')) {
-    tab.addEventListener("click", () => showView(tab.dataset.view));
-    tab.addEventListener("keydown", (ev) => {
-      const tabs = [...document.querySelectorAll('[role="tab"]')];
-      const i = tabs.indexOf(tab);
-      const j = ev.key === "ArrowRight" ? (i + 1) % tabs.length : ev.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : -1;
-      if (j < 0) return;
-      ev.preventDefault();
-      tabs[j].focus();
-      showView(tabs[j].dataset.view);
-    });
-  }
+  S.stage = createStage($("#stage"), $("#field"), { onCursor: writeCaption });
+  $("#views").prepend(...VIEWS.map((v) => h("button", { type: "button", "data-view": v.key, onclick: () => showGraph(v.key) }, v.label)));
+  $("#prev").addEventListener("click", () => step(-1));
+  $("#next").addEventListener("click", () => step(1));
+  $("#queue-toggle").addEventListener("click", () => toggleQueue());
+  $("#queue").addEventListener("keydown", (ev) => ev.key === "Escape" && (toggleQueue(false), $("#queue-toggle").focus()));
   $("#search-toggle").addEventListener("click", () => toggleSearch());
   $("#search").addEventListener("submit", (ev) => {
     ev.preventDefault();
@@ -136,11 +102,8 @@ export function initPanel(handlers) {
     S.handlers.analyze?.(id);
   });
   $("#search").addEventListener("keydown", (ev) => ev.key === "Escape" && (toggleSearch(false), $("#search-toggle").focus()));
-  $("#settings-open").addEventListener("click", () => {
-    for (const i of document.querySelectorAll('#settings input[name="theme"]')) i.checked = i.value === (document.documentElement.dataset.theme ?? "system");
-    $("#settings-note").textContent = "";
-    $("#settings").showModal();
-  });
+  $("#details-open").addEventListener("click", () => openDetails());
+  $("#details-close").addEventListener("click", () => $("#details").close());
   $("#settings").addEventListener("change", (ev) => ev.target.name === "theme" && S.handlers.theme?.(ev.target.value));
   $("#model-retry").addEventListener("click", async () => {
     $("#settings-note").textContent = "Loading the model…";
@@ -153,10 +116,12 @@ export function initPanel(handlers) {
   let width = document.documentElement.clientWidth;
   new ResizeObserver(() => {
     const now = document.documentElement.clientWidth;
-    if (Math.abs(now - width) < 8) return;
+    if (Math.abs(now - width) < 2) return;
     width = now;
     redraw();
   }).observe(document.documentElement);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+  renderAll();
 }
 
 export function toggleSearch(force) {
@@ -171,28 +136,29 @@ const tell = (text) => {
   $("#status").textContent = text;
 };
 
-export function showView(view, { section = null } = {}) {
-  S.view = view;
-  for (const tab of document.querySelectorAll('[role="tab"]')) {
-    const on = tab.dataset.view === view;
-    tab.setAttribute("aria-selected", String(on));
-    tab.tabIndex = on ? 0 : -1;
+/** Open the details sheet, optionally at one section (sec-<id>). */
+export function openDetails(section = null) {
+  const sheet = $("#details");
+  for (const i of sheet.querySelectorAll('input[name="theme"]')) i.checked = i.value === (document.documentElement.dataset.theme ?? "system");
+  $("#settings-note").textContent = "";
+  if (!sheet.open) sheet.showModal();
+  sheet.scrollTop = 0;
+  const target = section && $(`#sec-${section}`);
+  if (target) {
+    target.open = true;
+    target.scrollIntoView({ block: "start" });
   }
-  for (const v of ["overview", "signals", "details"]) $(`#view-${v}`).hidden = v !== view;
-  if (view === "signals") ensureSignals();
-  if (view === "details") openSection(section);
-  scrollTo(0, 0);
 }
 
 /** The plot IDs found on the PSC page ({id, own}). */
 export function setCandidates(candidates) {
   S.candidates = candidates;
-  renderCand();
+  renderBar();
 }
 
-export function showMessage({ title, text = "", error = false, retry = null, actions = [] }) {
-  S.page = { kind: "message", title, text, error, retry, actions };
-  tell(text ? `${title} ${text}` : title);
+export function showMessage({ title, text = "", error = false, retry = null }) {
+  S.page = { kind: "message", title, text, error, retry };
+  tell(text ? `${title}. ${text}` : title);
   renderAll();
 }
 
@@ -225,217 +191,232 @@ export function refreshDiagnostics() {
 }
 
 function renderAll() {
-  renderCand();
-  renderOverview();
+  S.shapes = {};
+  S.stage.clearCursor();
+  renderBar();
+  renderField();
+  renderBody();
   renderDetails();
-  $("#view-signals").replaceChildren();
-  S.signals = null;
-  S.signalsFor = null;
-  if (S.view === "signals") ensureSignals();
 }
 
-/** Redraw size- and theme-dependent pieces, keeping open disclosures. */
+/** Redraw size- and theme-dependent pieces, keeping what is open. */
 export function redraw() {
+  S.stage?.redraw(fieldColours());
   if (S.page.kind !== "result") return;
-  renderOverview();
-  const open = [...document.querySelectorAll("#view-details details[open]")].map((d) => d.dataset.sec);
+  const open = [...document.querySelectorAll("#view-details details.dsec[open]")].map((d) => d.dataset.sec);
   renderDetails(open);
-  if (S.view === "signals" && S.signals) {
-    const list = $("#view-signals .mlist");
-    if (list) {
-      const was = [...list.querySelectorAll("details")].map((d) => d.open);
-      const next = signalMeasurements(S.page.result, S.page.assessment, S.page.ctx);
-      next.querySelectorAll("details").forEach((d, i) => (d.open = was[i]));
-      list.replaceWith(next);
-    }
-    S.signals.pv.resetImages();
-    S.signals.pv.redraw();
-    S.signals.dm?.redraw();
-  }
 }
 
-// ------------------------------------------------------------------------------- candidate bar
+// ------------------------------------------------------------------------------- plot bar
 
 const queueNote = (a) => (a.state === "assessed" ? `${CLASS_WORDS[a.modelClass].short}, ${a.priority ? `${a.priority.label.toLowerCase()} priority` : "no band"}` : a.state === "inconclusive" ? "inconclusive" : "not assessed");
 
-function currentId() {
-  return S.page.kind === "result" || S.page.kind === "loading" ? S.page.id : null;
+const currentId = () => (S.page.kind === "result" || S.page.kind === "loading" ? S.page.id : null);
+
+function step(delta) {
+  const ids = S.candidates.map((c) => c.id);
+  const i = ids.indexOf(currentId());
+  S.handlers.analyze?.(ids[i < 0 ? (delta > 0 ? 0 : ids.length - 1) : (i + delta + ids.length) % ids.length]);
 }
 
-function renderCand() {
-  const nav = $("#cand");
+function renderBar() {
   const id = currentId();
-  if (!id) {
-    nav.hidden = true;
-    return nav.replaceChildren();
-  }
-  nav.hidden = false;
   const ids = S.candidates.map((c) => c.id);
   const i = ids.indexOf(id);
-  const r = S.page.kind === "result" ? S.page.result : null;
-  const sv = SURVEY[r?.survey];
-  const sub = r ? (sv ? `${sv.name} survey, ${sv.site}` : `${r.summary.telescope ?? "Unknown telescope"}, ${band(r.summary)}`) : "Loading…";
-  const step = (delta) => {
-    const j = i < 0 ? 0 : (i + delta + ids.length) % ids.length;
-    S.handlers.analyze?.(ids[j]);
-  };
-  const several = ids.length > 1 || (ids.length === 1 && i < 0);
-  nav.replaceChildren(
-    several ? h("button.icon-btn", { type: "button", "aria-label": "Previous plot on this page", onclick: () => step(-1) }, icon("prev")) : h("span"),
-    h("div.cand-id", h("span.cand-label", "Plot"), h("span.mono.cand-plot", id), h("span.cand-sub", sub)),
-    ids.length
-      ? h(
-          "button.cand-count",
-          { type: "button", "aria-expanded": "false", "aria-controls": "queue", "aria-label": i >= 0 ? `Plot ${i + 1} of ${ids.length} on this page. Show all` : `Show the ${ids.length} plots on this page`, onclick: (e) => toggleQueue(e.currentTarget) },
-          i >= 0 ? `${i + 1} of ${ids.length}` : `${ids.length} on page`,
-        )
-      : h("span"),
-    several ? h("button.icon-btn", { type: "button", "aria-label": "Next plot on this page", onclick: () => step(1) }, icon("next")) : h("span"),
+  const several = ids.length > 1 || (ids.length === 1 && id !== null && i < 0);
+  $("#prev").hidden = $("#next").hidden = $("#queue-toggle").hidden = !several;
+  $("#plot-id").hidden = several;
+  $("#plot-id").textContent = id ? `Plot ${id}` : "Pulsar Assistant";
+  const toggle = $("#queue-toggle");
+  toggle.replaceChildren(id ? `Plot ${id}` : "Plots on this page", h("span.queue-count", i >= 0 ? `${i + 1} of ${ids.length}` : String(ids.length)));
+  toggleQueue(false);
+  $("#queue").replaceChildren(
     h(
-      "div.queue#queue",
-      { hidden: true },
-      h(
-        "ul",
-        { "aria-label": "Plots on this page" },
-        S.candidates.map((c) => {
-          const seen = S.seen.get(c.id);
-          return h(
-            "li",
-            h(
-              "button.queue-item",
-              { type: "button", "aria-current": c.id === id ? "true" : null, onclick: () => S.handlers.analyze?.(c.id) },
-              h("span.mono", c.id),
-              h("span.queue-note", seen ? queueNote(seen) : c.own ? "this page" : ""),
-            ),
-          );
-        }),
-      ),
+      "ul",
+      { "aria-label": "Plots on this page" },
+      S.candidates.map((c) => {
+        const seen = S.seen.get(c.id);
+        return h("li", h("button.queue-item", { type: "button", "aria-current": c.id === id ? "true" : null, onclick: () => S.handlers.analyze?.(c.id) }, h("span", c.id), h("span.queue-note", seen ? queueNote(seen) : c.own ? "this page" : "")));
+      }),
     ),
   );
 }
 
-function toggleQueue(btn) {
+function toggleQueue(force) {
   const q = $("#queue");
-  const open = q.hidden;
+  const open = force ?? q.hidden;
   q.hidden = !open;
-  btn.setAttribute("aria-expanded", String(open));
+  $("#queue-toggle").setAttribute("aria-expanded", String(open));
   if (open) (q.querySelector("[aria-current]") ?? q.querySelector("button"))?.focus();
 }
 
-// ------------------------------------------------------------------------------- shared blocks
+// ------------------------------------------------------------------------------- field
 
-function stateBlock() {
+const HEADLINES = { known_pulsar: "Pulsar-like", rfi: "Interference-like", noise: "Noise-like" };
+
+/** The field's colour: the model's class when assessed, neutral for everything else. */
+const fieldKind = () => (S.page.kind === "result" && S.page.assessment.state === "assessed" ? S.page.assessment.modelClass : "none");
+const fieldColours = () => ({ field: css(`--field-${fieldKind()}`), ink: css(fieldKind() === "none" ? "--field-none-ink" : "--field-ink") });
+
+function renderField() {
   const p = S.page;
-  if (p.kind === "loading") return h("div.state.is-loading", { "aria-busy": "true" }, h("p.state-title", `Loading plot ${p.id}…`), h("p.hint", p.text ?? "Fetching its arrays from PSC, then analyzing them in this browser."));
+  const a = p.assessment;
+  const text = {
+    loading: () => [`Reading plot ${p.id}`, p.text ?? "Fetching it from PSC, then analyzing it in this browser."],
+    message: () => [p.title, p.text],
+    result: () => [
+      a.state === "assessed" ? HEADLINES[a.modelClass] : a.headline,
+      a.state === "assessed" ? a.why : a.state === "inconclusive" ? a.inconclusiveBecause[0] : p.result.score.withheld ? "The model never trained on plots like this one, so judge it from the graphs." : a.why,
+    ],
+  }[p.kind]();
+  $("#headline").textContent = text[0];
+  $("#line").textContent = text[1] ?? "";
+  $("#field").dataset.kind = fieldKind();
+  $("#field").setAttribute("aria-busy", String(p.kind === "loading"));
+  showGraph(S.view);
+}
+
+const shapeOf = (view) => (S.shapes[view] ??= viewShape(S.page.result.payload, S.page.result.summary, view));
+
+/** Show one graph; the lines flow from what is on screen to the new view. */
+export function showGraph(view) {
+  S.view = VIEWS.some((v) => v.key === view) ? view : "time";
+  const ready = S.page.kind === "result";
+  const canvas = $("#stage");
+  $("#views").hidden = !ready;
+  $("#views .ink").style.transform = `translateX(${100 * VIEWS.findIndex((v) => v.key === S.view)}%)`;
+  for (const b of document.querySelectorAll("#views button")) b.setAttribute("aria-pressed", String(b.dataset.view === S.view));
+  canvas.tabIndex = ready ? 0 : -1;
+  if (ready) canvas.setAttribute("aria-label", graphLabel(S.view));
+  else canvas.setAttribute("aria-label", "No plot yet");
+  S.stage.show(ready ? shapeOf(S.view) : restShape(), fieldColours());
+  writeCaption(null);
+}
+
+function writeCaption(at) {
+  const el = $("#caption");
+  if (S.page.kind !== "result") el.textContent = "";
+  else el.textContent = readout(shapeOf(S.view), at) ?? caption(shapeOf(S.view), S.page.result.summary);
+}
+
+function graphLabel(view) {
+  const r = S.page.result;
+  const shape = shapeOf(view);
+  if (view === "profile") return profileLabel(r);
+  if (view === "dm") return `DM curve over ${shape.range[0]}–${shape.range[1]} pc cm⁻³: peak at DM ${shape.peakDm.toFixed(1)}; best DM ${fmtDm(r.summary.bestDm)}.`;
+  if (view === "time") return `Time against phase, two turns: ${shape.count} slices, ${shape.masked} masked; steadiness over time ${fmtNum(r.features.tvp_coherence)}.`;
+  return `Frequency against phase, two turns: ${shape.count} channels over ${band(r.summary)}, ${shape.masked} masked; steadiness across the band ${fmtNum(r.features.fvp_coherence)}.`;
+}
+
+// ------------------------------------------------------------------------------- body
+
+function renderBody() {
+  const p = S.page;
+  const body = $("#body");
+  if (p.kind === "loading") return body.replaceChildren();
   if (p.kind === "message") {
-    return h(
-      `div.state${p.error ? ".is-error" : ""}`,
-      p.error ? { role: "alert" } : {},
-      h("h2.state-title", p.error ? icon("out") : null, p.title),
-      p.text ? h("p", p.text) : null,
-      h(
-        "div.actions",
-        p.retry ? h("button.btn", { type: "button", onclick: p.retry }, "Try again") : null,
-        ...(p.actions ?? []).map((a) => h("button.btn", { type: "button", onclick: a.run }, a.label)),
-        h("button.btn", { type: "button", onclick: () => toggleSearch(true) }, icon("search"), "Find a plot ID"),
-      ),
+    return body.replaceChildren(
+      h("div.actions.pad", p.retry ? h("button.btn", { type: "button", onclick: p.retry }, "Try again") : null, h("button.btn", { type: "button", onclick: () => toggleSearch(true) }, "Find a plot ID")),
     );
   }
-  return null;
-}
-
-function notice(c) {
-  return h(`div.notice.${c.level === "major" ? "is-out" : "is-caution"}`, icon(c.level === "major" ? "out" : "caution"), h("p", c.text));
-}
-
-// ------------------------------------------------------------------------------- overview
-
-function renderOverview() {
-  const view = $("#view-overview");
-  const state = stateBlock();
-  if (state) return view.replaceChildren(state);
-  const { result: r, assessment: a, ctx } = S.page;
-  const majors = a.cautions.filter((c) => c.level === "major");
-  const minors = a.cautions.filter((c) => c.level !== "major" && !c.code.startsWith("counter-"));
-  view.replaceChildren(
-    ...[
-      ...majors.map(notice),
-      assessmentBlock(r, a, ctx),
-      minors.length ? h("section.cautions", { "aria-labelledby": "cautions-h" }, h("h2.sr-only#cautions-h", "Cautions for this candidate"), minors.map(notice)) : null,
-      h(
-        "dl.vitals",
-        h("div", h("dt", "Period"), h("dd", fmtPeriod(r.summary.periodMs))),
-        h("div", h("dt", "Dispersion measure"), h("dd", fmtDm(r.summary.bestDm), h("span.unit", " pc cm⁻³"))),
-      ),
-      profileBlock(r),
-      measurementsBlock(r, a),
-      h("p.footnote", "Analyzed in this browser. Only the plot request goes to PSC, with your sign-in."),
-    ].filter(Boolean),
-  );
-  const c = $("#mini-profile", view);
-  if (c) miniProfile(c, profileOf(r.payload));
-}
-
-function assessmentBlock(r, a, ctx) {
-  const kind = a.state === "assessed" ? a.modelClass : a.state;
-  const sub =
-    a.state === "assessed"
-      ? `The model's output is most similar to ${CLASS_WORDS[a.modelClass].noun} in its training data.`
-      : a.state === "inconclusive"
-        ? a.inconclusiveBecause.join(" ")
-        : a.why;
-  return h(
-    "section.assess",
-    { "aria-labelledby": "assess-h" },
-    h("h2.kicker#assess-h", "Candidate assessment"),
-    h(`p.headline.is-${kind}`, glyph(kind), h("span", a.headline)),
-    h("p.sub", sub),
-    a.state !== "unsupported" && a.why ? h("p.why", a.why) : null,
-    a.cautions.filter((c) => c.code.startsWith("counter-")).map((c) => h("p.inline-caution", icon("caution"), h("span", c.text))),
-    priorityBlock(r, a, ctx),
-  );
+  const { result: r, assessment: a, ctx } = p;
+  body.replaceChildren(h("section.pad", { "aria-labelledby": "priority-h" }, priorityBlock(r, a, ctx), cautionList(a)), measurementsBlock(a));
 }
 
 function priorityBlock(r, a, ctx) {
   const score = r.score;
-  const head = (label, cls = "") => h("div.priority-head", h("h3", "Review priority"), h(`strong.band${cls}`, label));
+  const head = (label) => h("div.priority-head", h("h2#priority-h", "Review priority"), h("strong", label));
   if (!score.available) {
-    return h(
-      "div.priority",
-      head("None", ".is-none"),
-      score.withheld && ctx.onComputeAnyway
-        ? h("div.actions", h("button.btn", { type: "button", onclick: (e) => ((e.currentTarget.disabled = true), (e.currentTarget.textContent = "Computing…"), ctx.onComputeAnyway()) }, "Compute score anyway"))
-        : null,
-      !score.withheld ? h("p.band-text", score.reason) : null,
-      !score.withheld && ctx.onRetryModel ? h("div.actions", h("button.btn", { type: "button", onclick: (e) => ((e.currentTarget.disabled = true), ctx.onRetryModel()) }, "Retry loading the model")) : null,
-    );
+    return [
+      head("None"),
+      score.withheld
+        ? ctx.onComputeAnyway && h("div.actions", h("button.btn", { type: "button", onclick: (e) => ((e.currentTarget.disabled = true), (e.currentTarget.textContent = "Computing…"), ctx.onComputeAnyway()) }, "Compute score anyway"))
+        : ctx.onRetryModel && h("div.actions", h("button.btn", { type: "button", onclick: (e) => ((e.currentTarget.disabled = true), ctx.onRetryModel()) }, "Retry loading the model")),
+    ];
   }
-  // For an out-of-coverage score the band rule does not apply; the ruler is still drawn, struck.
+  // For an out-of-coverage score the band rule does not apply; the scale is still drawn, dashed.
   const p = a.priority ?? priorityBand(score.value, ctx.scoreReference, r.survey);
-  if (!p) return h("div.priority", head("None", ".is-none"), h("p.band-text", `No held-out reference for ${r.summary.telescope ?? "this telescope"} in this build.`));
-  const sv = SURVEY[r.survey]?.name ?? r.survey;
+  if (!p) return [head("None"), h("p.hint", `No held-out reference for ${r.summary.telescope ?? "this telescope"} in this build.`)];
+  return [head(a.priority ? p.label : "No band"), priorityScale(p, !a.priority), a.priority ? null : h("p.hint", "Computed outside the training data, so no band is given.")];
+}
+
+/** The candidate against the range of each held-out group. Every example is in All details. */
+function priorityScale(p, struck) {
+  const lo = Math.min(p.other.min, p.pulsar.min, p.value);
+  const hi = Math.max(p.other.max, p.pulsar.max, p.value);
+  const at = (v) => 1 + (98 * (v - lo)) / (hi - lo || 1);
+  const overlap = p.other.max >= p.pulsar.min;
+  const range = (cls, g) => h(`span.range.${cls}`, { style: `left:${at(g.min)}%;width:${Math.max(2, at(g.max) - at(g.min))}%` });
   return h(
-    "div.priority",
-    head(a.priority ? a.priority.label : "No band", a.priority ? `.is-${a.priority.band}` : ".is-none"),
-    priorityRuler({ value: score.value, priority: p, struck: !a.priority, width: contentWidth() - 26, label: `${a.priority ? a.priority.text : "Computed outside the training coverage, so no band."} Ruler of held-out ${sv} examples: ${p.pulsar.units} known-pulsar sources, ${p.other.units} RFI nights and noise observations.` }),
-    h(
-      "p.legend",
-      h("span.lg.lg-note", `Held-out ${sv} examples:`),
-      h("span.lg", legendMark("known_pulsar"), `known-pulsar sources (${p.pulsar.units})`),
-      h("span.lg", legendMark("rfi"), `RFI nights (${p.other.rfi.length})`),
-      h("span.lg", legendMark("noise"), `noise (${p.other.noise.length})`),
-    ),
-    h("p.band-text", a.priority ? a.priority.text : "Computed outside the training coverage on request, so no band is given and the tick is dashed."),
+    `div.scale${overlap ? ".is-split" : ""}`,
+    h("div.track", { role: "img", "aria-label": `${struck ? "Computed outside the training coverage, so no band." : p.text} Compared with ${p.pulsar.units} known-pulsar sources and ${p.other.units} RFI nights and noise observations.` }, range("is-other", p.other), range("is-pulsar", p.pulsar), h(`span.pin${struck ? ".is-struck" : ""}`, { style: `left:${at(p.value)}%` })),
+    h("div.scale-names", { "aria-hidden": "true" }, h("span", "Interference, noise"), h("span", "Known pulsars")),
   );
 }
 
-function profileBlock(r) {
+/** A caution in a few words; the full sentence opens underneath. */
+function shortCaution(c, f, s) {
+  if (c.code.startsWith("counter-")) return `${c.text.split(" usually points")[0]}: priority may be too ${/too high/.test(c.text) ? "high" : "low"}`;
+  return {
+    "band-unseen": () => `${band(s)} was not in the training data`,
+    "telescope-unseen": () => `${s.telescope} was not in the training data`,
+    "telescope-unknown": () => "The telescope is not stated",
+    "shape-unseen": () => "This plot's array size was not in training",
+    "period-unseen": () => `Period ${fmtPeriod(s.periodMs)} is outside the training pulsars`,
+    intermittent: () => `Seen in ${Math.round(f.tvp_persistence * 8)} of 8 time blocks: priority may be too high`,
+    narrowband: () => `Seen in ${Math.round(f.fvp_coverage * 8)} of 8 bands: priority may be too high`,
+  }[c.code]?.();
+}
+
+function cautionList(a) {
+  if (!a.cautions.length) return null;
+  const { features, summary } = S.page.result;
   return h(
-    "section.profile",
-    { "aria-labelledby": "profile-h" },
-    h("div.section-head", h("h2#profile-h", "Pulse profile"), h("button.link", { type: "button", onclick: () => showView("signals") }, "Inspect signals")),
-    h("canvas#mini-profile.mini", { role: "img", "aria-label": profileLabel(r) }),
-    h("p.caption", "Two cycles, summed over frequency."),
+    "div.cautions",
+    a.cautions.map((c) => {
+      const short = shortCaution(c, features, summary);
+      const cls = c.level === "major" ? ".is-out" : "";
+      const mark = icon(c.level === "major" ? "out" : "caution");
+      return short ? h(`details.caution${cls}`, h("summary", mark, h("span", short)), h("p", c.text)) : h(`p.caution${cls}`, mark, h("span", c.text));
+    }),
+  );
+}
+
+const PLAIN_LABELS = { "pulse-width": "Pulse width", "profile-snr": "Signal strength", "frequency-coherence": "Across the band", "time-persistence": "Over time" };
+
+function measurementsBlock(a) {
+  // Outside the trained band the medians may not apply, so no word and no comparison.
+  const unseen = a.cautions.some((c) => c.level === "major");
+  return h(
+    "section.measures",
+    { "aria-label": "Measurements" },
+    a.measurements.map((m, i) => {
+      const compare = m.medians && !unseen;
+      const id = `m-${m.id}`;
+      const toggle = h("button.m-row", { type: "button", "aria-expanded": "false", "aria-controls": id }, h("span", PLAIN_LABELS[m.id]), h("strong", compare ? plainWord(m) : null), h("span.m-num", m.display));
+      const share = (v) => Math.max(0, Math.min(100, (100 * (m.log ? 10 ** v - 1 : v)) / top));
+      const values = [m.value, ...(compare ? [m.medians.known_pulsar, m.medians.rfi, m.medians.noise] : [])];
+      const top = Math.max(m.log ? 0 : m.domain[1] === 1 && m.id !== "pulse-width" ? 1 : 0, ...values.map((v) => (m.log ? 10 ** v - 1 : v))) || 1;
+      const bar = (name, v, cls) => h(`div.m-bar.${cls}`, h("span", name), h("span.m-track", { "aria-hidden": "true" }, h("span", { style: `width:${share(v)}%` })), h("span.m-num", m.fmt(v)));
+      const fold = h(
+        "div.fold",
+        { id },
+        h(
+          "div",
+          h(
+            "div.m-bars",
+            bar("This plot", m.value, "is-this"),
+            compare ? [bar("Typical pulsar", m.medians.known_pulsar, "is-pulsar"), bar("Interference", m.medians.rfi, "is-other"), bar("Noise", m.medians.noise, "is-noise")] : h("p.hint", m.medians ? "This band was not in training, so there is no fair comparison." : "There is no training data from this telescope to compare with."),
+          ),
+        ),
+      );
+      toggle.addEventListener("click", () => {
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        for (const b of document.querySelectorAll(".m-row")) if (b !== toggle) b.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-expanded", String(open));
+      });
+      return h("div", { "data-i": i }, toggle, fold);
+    }),
   );
 }
 
@@ -447,49 +428,18 @@ function profileLabel(r) {
   return `Pulse profile, two cycles: peak near phase ${((peak + 0.5) / n).toFixed(2)}, ${half} of ${n} bins at or above half the peak.`;
 }
 
-function measurementsBlock(r, a) {
-  const sv = SURVEY[r.survey]?.name;
-  const rw = Math.round(Math.min(200, Math.max(110, contentWidth() * 0.42)));
-  return h(
-    "section.measures",
-    { "aria-labelledby": "measures-h" },
-    h("div.section-head", h("h2#measures-h", "Key measurements"), h("button.link", { type: "button", onclick: () => (showView("signals"), $("#sig-measures")?.scrollIntoView()) }, "Compare in detail")),
-    sv
-      ? h("p.legend", h("span.lg.lg-note", `Typical ${sv} training values:`), h("span.lg", legendMark("known_pulsar"), "pulsar"), h("span.lg", legendMark("rfi"), "RFI"), h("span.lg", legendMark("noise"), "noise"), h("span.lg", tickMark(), "this candidate"))
-      : h("p.hint", "No training reference for this telescope."),
-    h(
-      "ul.mrows",
-      { style: `--rw:${rw}px` },
-      a.measurements.map((m) =>
-        h(
-          "li",
-          h("span.m-name", m.label),
-          m.medians
-            ? ruler({
-                value: m.value,
-                refs: m.medians,
-                domain: m.domain,
-                width: rw,
-                format: m.log ? (v) => String(Math.round(10 ** v - 1)) : m.fmt,
-                label: `${m.label} ${m.display}. Typical ${sv} training values: known pulsars ${m.fmt(m.medians.known_pulsar)}, RFI ${m.fmt(m.medians.rfi)}, noise ${m.fmt(m.medians.noise)}.`,
-              })
-            : h("span"),
-          h("span.m-value", m.display),
-        ),
-      ),
-    ),
-  );
+
+// ------------------------------------------------------------------------------- greyscale plots
+
+/** The greyscale plots, drawn when their section is first opened (a canvas needs its width). */
+function plotsSection() {
+  const sec = section("plots", "Greyscale plots", null);
+  sec.addEventListener("toggle", () => sec.open && !S.signals && drawSignals(sec.querySelector(".dbody")));
+  return sec;
 }
 
-// ------------------------------------------------------------------------------- signals
-
-function ensureSignals() {
-  const view = $("#view-signals");
-  const state = stateBlock();
-  if (state) return view.replaceChildren(state);
-  if (S.signalsFor === S.page.result) return;
-  const { result: r, assessment: a, ctx } = S.page;
-  S.signalsFor = r;
+function drawSignals(view) {
+  const { result: r } = S.page;
   const s = r.summary;
   const figs = { profile: h("canvas.plot", { role: "img" }), fvp: h("canvas.plot", { role: "img" }), tvp: h("canvas.plot", { role: "img" }) };
   const readout = h("p.readout", { "aria-live": "off" });
@@ -497,13 +447,12 @@ function ensureSignals() {
   const dmReadout = h("p.readout");
   const presetBtn = (key, text) => h("button.seg", { type: "button", "data-preset": key, "aria-pressed": key === "two" ? "true" : "false", onclick: () => applyPreset(key) }, text);
   const sizeBtn = h("button.btn.btn-small", { type: "button", "aria-pressed": "false", onclick: (e) => setLarge(e.currentTarget) }, "Larger plots");
-  const unseen = a.cautions.some((c) => c.level === "major");
 
   view.replaceChildren(
     h(
       "section.phase",
       { "aria-labelledby": "phase-h" },
-      h("div.section-head", h("h2#phase-h", "Pulse phase")),
+      h("h4#phase-h", "Pulse phase"),
       h("div.toolbar", h("div.segs", { role: "group", "aria-label": "Phase range" }, presetBtn("two", "2 cycles"), presetBtn("one", "1 cycle"), presetBtn("pulse", "Pulse")), sizeBtn),
       readout,
       h("figure", figs.profile, h("figcaption#cap-profile")),
@@ -511,15 +460,7 @@ function ensureSignals() {
       h("figure", figs.tvp, h("figcaption#cap-tvp")),
       h("p.hint.kbd", "The three plots share one phase axis. Drag across any of them to zoom; double-click to reset. With a plot focused: arrow keys move the cursor, + and − zoom."),
     ),
-    h("section.dm", { "aria-labelledby": "dm-h" }, h("div.section-head", h("h2#dm-h", "DM curve")), dmReadout, h("figure", dmCanvas, h("figcaption#cap-dm"))),
-    h(
-      "section.sig-measures#sig-measures",
-      { "aria-labelledby": "sm-h" },
-      h("div.section-head", h("h2#sm-h", "Measurements against training")),
-      h("p.legend", h("span.lg.lg-note", `${SURVEY[r.survey]?.name ?? "No"} training medians:`), h("span.lg", legendMark("known_pulsar"), "known pulsars"), h("span.lg", legendMark("rfi"), "RFI"), h("span.lg", legendMark("noise"), "noise")),
-      unseen ? h("p.hint", "Training did not include this band, so the medians may not apply.") : null,
-      signalMeasurements(r, a, ctx),
-    ),
+    h("section.dm", { "aria-labelledby": "dm-h" }, h("h4#dm-h", "DM curve"), dmReadout, h("figure", dmCanvas, h("figcaption#cap-dm"))),
   );
 
   const pv = phaseView({ payload: r.payload, summary: s, figures: figs, readout, onChange: syncPresets });
@@ -551,6 +492,18 @@ function ensureSignals() {
     btn.setAttribute("aria-pressed", String(on));
     pv.setLarge(on);
   }
+}
+
+function measuresSection(r, a, ctx) {
+  const unseen = a.cautions.some((c) => c.level === "major");
+  return section(
+    "measures",
+    "How each measurement works",
+    null,
+    h("p.legend", h("span.lg", `${SURVEY[r.survey]?.name ?? "No"} training medians:`), h("span.lg", legendMark("known_pulsar"), "known pulsars"), h("span.lg", legendMark("rfi"), "RFI"), h("span.lg", legendMark("noise"), "noise")),
+    unseen ? h("p.hint", "Training did not include this band, so the medians may not apply.") : null,
+    signalMeasurements(r, a, ctx),
+  );
 }
 
 function signalMeasurements(r, a, ctx) {
@@ -596,30 +549,35 @@ function signalMeasurements(r, a, ctx) {
 // ------------------------------------------------------------------------------- details
 
 function section(id, title, peek, ...body) {
-  return h("details.dsec", { id: `sec-${id}`, "data-sec": id }, h("summary", h("h2", title), peek ? h("span.peek", peek) : null), h("div.dbody", ...body));
+  return h("details.dsec", { id: `sec-${id}`, "data-sec": id }, h("summary", h("h3", title), peek ? h("span.peek", peek) : null), h("div.dbody", ...body));
 }
 
-function openSection(id) {
-  // Milestone 6 fix: Details opens on its first section, so the tab is never a blank list.
-  const target = (id && $(`#sec-${id}`)) || (!$("#view-details details[open]") && $("#view-details details"));
-  if (!target) return;
-  target.open = true;
-  if (id) target.scrollIntoView({ block: "start" });
-}
-
-function renderDetails(keepOpen = null) {
+function renderDetails(keepOpen = []) {
   const view = $("#view-details");
-  const state = stateBlock();
-  if (state) return view.replaceChildren(state, modelSection(null));
-  const { result: r, assessment: a, ctx } = S.page;
-  view.replaceChildren(...[scoreSection(r, a, ctx), outputSection(r, a), metadataSection(r, S.page.id), coverageSection(r, ctx), featureSection(r, ctx), modelSection(ctx), diagnosticsSection(r, ctx)].filter(Boolean));
-  if (keepOpen) for (const id of keepOpen) $(`#sec-${id}`) && ($(`#sec-${id}`).open = true);
-  else if (S.view === "details") openSection(null);
+  S.signals = null;
+  if (S.page.kind !== "result") {
+    $("#details-title").textContent = "Pulsar Assistant";
+    return view.replaceChildren(modelSection(null));
+  }
+  const { result: r, assessment: a, ctx, id } = S.page;
+  const s = r.summary;
+  $("#details-title").textContent = `Plot ${id}`;
+  const facts = [
+    ["Survey", SURVEY[r.survey] ? `${SURVEY[r.survey].name}, ${SURVEY[r.survey].site}` : `${s.telescope ?? "Unknown telescope"}, ${band(s)}`],
+    ["Period", fmtPeriod(s.periodMs)],
+    ["Dispersion (DM)", `${fmtDm(s.bestDm)} pc cm⁻³`],
+    ["Raw score", r.score.available ? fmtNum(r.score.value, 1) : "none"],
+  ];
+  view.replaceChildren(
+    h("dl.vitals", facts.map(([k, v]) => h("div", h("dt", k), h("dd", v)))),
+    ...[scoreSection(r, a, ctx), plotsSection(), measuresSection(r, a, ctx), outputSection(r, a), metadataSection(r, id), coverageSection(r, ctx), featureSection(r, ctx), modelSection(ctx), diagnosticsSection(r, ctx)],
+  );
+  for (const key of keepOpen) if ($(`#sec-${key}`)) $(`#sec-${key}`).open = true;
 }
 
 function scoreSection(r, a, ctx) {
   const sc = r.score;
-  if (!sc.available) return section("score", "Score and held-out reference", "no score", h("p", sc.withheld ? "Withheld: the candidate is outside the training coverage. Use “Compute score anyway” on the Overview to see it, struck through." : sc.reason));
+  if (!sc.available) return section("score", "Score and held-out reference", "no score", h("p", sc.withheld ? "Withheld: the candidate is outside the training coverage. Use “Compute score anyway” on the main screen to see it, struck through." : sc.reason));
   const p = a.priority ?? priorityBand(sc.value, ctx.scoreReference, r.survey);
   const sv = SURVEY[r.survey]?.name ?? r.survey;
   return section(
@@ -636,7 +594,7 @@ function scoreSection(r, a, ctx) {
           h("ul.small", (sc.interpretation?.classes ?? []).map((c) => h("li", c.text))),
         )
       : h("p.small", "No held-out reference is installed for this model and survey."),
-    h("h3", "How the priority band is set"),
+    h("h4", "How the priority band is set"),
     h(
       "ul.small",
       h("li", h("strong", "Higher: "), "above every held-out RFI night and noise observation, and at or above the lowest held-out known pulsar."),
@@ -751,7 +709,7 @@ function coverageSection(r, ctx) {
           t.pulsar_period_ms ? h("div", h("dt", "Training pulsar periods"), h("dd", `${t.pulsar_period_ms[0]}–${t.pulsar_period_ms[1]} ms`)) : null,
         )
       : h("p.small", "This telescope is not in the training data."),
-    h("p.small.ink2", "Major warnings withhold the score. Minor warnings keep it, with the warning shown on the Overview."),
+    h("p.small.ink2", "Major warnings withhold the score. Minor warnings keep it, with the warning shown on the main screen."),
   );
 }
 
@@ -796,7 +754,7 @@ function modelSection(ctx) {
       h("div", h("dt", "Structure"), h("dd", "A CNN on the frequency and time plots, plus a three-class logistic stacker over the CNN output, seven plot measurements and a survey flag.")),
       h("div", h("dt", "Trained on"), h("dd", "Labeled AO327 (Arecibo) and GBNCC (Green Bank) candidates.")),
     ),
-    h("h3", "What the panel says, and how"),
+    h("h4", "What the panel says, and how"),
     h(
       "ul.small",
       h("li", h("strong", "Assessment: "), "the stacker's most similar class (known pulsar, RFI or noise). It is inconclusive when the plot measurements point elsewhere, when the class and the priority band disagree, or when the score was computed outside coverage."),
@@ -804,7 +762,7 @@ function modelSection(ctx) {
       h("li", h("strong", "Why: "), "the two largest terms in an exact split of the stacker's pulsar-versus-rival score."),
       h("li", h("strong", "Measurements: "), "described relative to training medians, never as a class on their own."),
     ),
-    h("h3", "Known limits"),
+    h("h4", "Known limits"),
     h(
       "ul.small",
       h("li", "Evaluated only on reused AO327 and GBNCC data; not yet confirmed on new PSC data."),

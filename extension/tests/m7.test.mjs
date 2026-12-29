@@ -1,0 +1,82 @@
+// The one-screen panel's graph shapes, captions, motion and plain words (synthetic arrays only).
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { plainWord } from "../src/sidepanel/assess.js";
+import { MAX_BINS, MAX_LINES, between, caption, readout, stackRows, viewShape } from "../src/sidepanel/lines.js";
+
+const array = (rows, bins, f) => Array.from({ length: rows }, (_, r) => Array.from({ length: bins }, (_, c) => f(r, c)));
+const summary = { bestDm: 20, dmRange: [0, 40] };
+const payload = (rows, bins, f) => ({ TvP: array(rows, bins, f), FvP: array(rows, bins, f), DMc: [0, 1, 4, 1, 0] });
+
+test("rows keep their order, first row at the bottom, and small arrays are not averaged", () => {
+  const p = payload(8, 32, (r, c) => (c === r ? 5 : c % 2));
+  const shape = viewShape(p, summary, "time");
+  assert.equal(shape.rows.length, 8);
+  assert.equal(shape.rows[0].base, 0);
+  assert.equal(shape.rows.at(-1).base, 1);
+  // Two turns with one wrapped point in front: bin c of row r is at c + 1.
+  shape.rows.forEach((row, r) => assert.equal(row.y.indexOf(Math.max(...row.y)), r + 1));
+  assert.match(caption(shape, summary), /^One time slice per line, first at the bottom\.$/);
+});
+
+test("large arrays are averaged to the line and bin limits without moving the pulse", () => {
+  const shape = viewShape(payload(100, 256, (r, c) => (c >= 128 && c < 136 ? 10 : (r + c) % 2)), summary, "band");
+  assert.equal(shape.rows.length, MAX_LINES);
+  assert.equal(shape.rows[0].y.length, 2 * MAX_BINS + 2);
+  for (const row of shape.rows) assert.ok([33, 34].includes(row.y.indexOf(Math.max(...row.y))));
+  assert.match(caption(shape, summary), /^5 channels per line, lowest at the bottom\.$/);
+});
+
+test("masked rows are drawn as gaps and counted, never averaged into their neighbours", () => {
+  const rows = array(10, 32, (r, c) => (r === 3 ? 900 : c === 5 ? 9 : c % 3));
+  const stack = stackRows(rows);
+  assert.equal(stack.lines[3], null);
+  assert.equal(stack.masked, 1);
+  assert.deepEqual(stack.lines[2], stack.lines[4]);
+  assert.match(caption(viewShape({ TvP: rows, FvP: rows }, summary, "band"), summary), /1 of 10 masked/);
+});
+
+test("noise is not stretched to full height, and flat arrays do not break", () => {
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const gauss = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+  const noise = viewShape(payload(20, 64, gauss), summary, "time");
+  assert.ok(Math.max(...noise.rows.flatMap((r) => r.y)) < 0.9);
+  const flat = viewShape(payload(4, 32, () => 1), summary, "time");
+  assert.ok(flat.rows.flatMap((r) => r.y).every((v) => v === 0));
+});
+
+test("the DM marker appears only inside the trial range", () => {
+  assert.equal(viewShape(payload(4, 32, (r, c) => c), summary, "dm").marker, 0.5);
+  assert.equal(viewShape(payload(4, 32, (r, c) => c), { ...summary, bestDm: 90 }, "dm").marker, null);
+  assert.match(readout(viewShape(payload(4, 32, (r, c) => c), summary, "dm"), 0.5), /DM 20\.0 .*100%/);
+});
+
+test("a transition starts at the old shape and ends exactly at the new one", () => {
+  const a = { x0: 0, x1: 1, width: 1, marker: null, markerAlpha: 0, field: [0, 0, 0], ink: [255, 255, 255], rows: [{ y: [1, 2, 3], alpha: 1, dash: false }, { y: [4, 5, 6], alpha: 1, dash: false }] };
+  const b = { ...a, width: 2, field: [100, 0, 0], rows: [{ y: [0, 0, 0, 0, 9], alpha: 1, dash: false }] };
+  assert.equal(between(a, b, 1), b);
+  const start = between(a, b, 0);
+  assert.equal(start.rows.length, 2);
+  assert.deepEqual([start.rows[0].y[0], start.rows[0].y.at(-1), start.rows[1].y.at(-1)], [1, 3, 6]);
+  assert.deepEqual(between(a, b, 0.5).field, [50, 0, 0]);
+});
+
+test("plain words follow the midpoint between the training medians, and never name a class", () => {
+  const medians = { known_pulsar: 6, rfi: 46, noise: 50 };
+  assert.equal(plainWord({ id: "pulse-width", value: 3, medians }), "Narrow");
+  assert.equal(plainWord({ id: "pulse-width", value: 27.9, medians }), "Narrow");
+  assert.equal(plainWord({ id: "pulse-width", value: 28.1, medians }), "Wide");
+  assert.equal(plainWord({ id: "profile-snr", value: 40, medians: { known_pulsar: 50, rfi: 10, noise: 5 } }), "Strong");
+  assert.equal(plainWord({ id: "pulse-width", value: 3, medians: null }), null);
+  assert.equal(plainWord({ id: "dm-peak", value: 3, medians }), null);
+});
+
+test("motion can be switched off, and the font ships with its licence", () => {
+  const css = readFileSync(new URL("../src/sidepanel/sidepanel.css", import.meta.url), "utf8");
+  const outside = css.slice(0, css.indexOf("@media (prefers-reduced-motion: no-preference)"));
+  assert.doesNotMatch(outside, /transition:|animation:/);
+  assert.match(readFileSync(new URL("../src/sidepanel/lines.js", import.meta.url), "utf8"), /prefers-reduced-motion: reduce/);
+  assert.match(readFileSync(new URL("../src/sidepanel/fonts/OFL.txt", import.meta.url), "utf8"), /SIL OPEN FONT LICENSE/i);
+});

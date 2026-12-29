@@ -19,12 +19,12 @@ const freeze = (entry) => Object.freeze({ ...entry, files: Object.freeze(entry.f
 
 export const MODELS = Object.freeze({
   // The EXP-018 retrained model (experiments/exp018_results.md); it also reads the DM graph.
-  // Deployed by the owner's decision on 2026-12-29. Built locally, like the one below.
+  // Deployed and committed by the owner's decision on 2026-12-29.
   hybrid_dm_v2: freeze({
     scorer: "hybrid_dm_v2",
     sourceRun: "exp018_final_corrected",
     featureVersion: "exp011-v1",
-    committed: false,
+    committed: true,
     build: "python scripts/export_retrained_model.py",
     files: {
       onnx: "models/hybrid_dm_v2/cnn_ensemble.onnx",
@@ -40,7 +40,7 @@ export const MODELS = Object.freeze({
   }),
   // Deployed from Milestone 5 until 2026-12-29; now the rollback model. Selected in EXP-016
   // (experiments/exp016_model_selection.md): exploratory, from existing evidence only. Fitted on PSC data, so its files are built locally by
-  // scripts/export_extension_model.py and are not committed (DATA_USE.md).
+  // scripts/export_extension_model.py and are not committed.
   hybrid_area_rownorm_v1: freeze({
     scorer: "hybrid_area_rownorm_v1",
     sourceRun: "area_rownorm_a0_f0",

@@ -42,7 +42,7 @@ MODELS: dict[str, dict] = {
         "dir": "hybrid_area_rownorm_v1",
         "onnx": "cnn_area_rownorm.onnx",
         "spec": {"resize": "area", "size": 32, "norm": "rownorm", "mask_channels": False},
-        "committed": False,  # fitted on PSC data: built locally (DATA_USE.md), git-ignored
+        "committed": False,  # fitted on PSC data: built locally, git-ignored
     },
     "hybrid_E2": {
         "frozen_candidate": "hybrid_E2",

@@ -64,7 +64,7 @@ test("M5: hybrid_area_rownorm_v1 is the rollback model, and every model is confi
     assert.ok(FACTORIES[m.scorer], `a factory for ${m.scorer}`);
     for (const key of ["onnx_sha256", "stacker_sha256", "score_reference_sha256"]) assert.match(m.artifacts[key], /^[0-9a-f]{64}$/, `${m.scorer} ${key}`);
   }
-  assert.equal(DEPLOYED_MODEL.committed, false, "fitted on PSC data: not committed (DATA_USE.md)");
+  assert.equal(DEPLOYED_MODEL.committed, false, "the rollback model is built locally");
   assert.equal(ROLLBACK_MODEL.committed, true);
 });
 

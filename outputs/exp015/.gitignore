@@ -1,4 +1,4 @@
-# PSC-derived or large: keep local (DATA_USE.md).
+# PSC-derived or large: keep local.
 cache/
 runs/
 gate/

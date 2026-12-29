@@ -115,11 +115,11 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(fixtures.OUTPUT.read_text(), fixtures.render(fixtures.build()), "run python scripts/make_extension_model_fixtures.py")
 
 
-class DataUseTest(unittest.TestCase):
+class LocalFilesTest(unittest.TestCase):
     def test_local_model_files_are_git_ignored(self):
         for path in [*LOCAL_FILES, REPO_ROOT / "outputs" / "exp016" / "parity" / "expected_rows.json"]:
             result = subprocess.run(["git", "check-ignore", "-q", str(path)], cwd=REPO_ROOT)
-            self.assertEqual(result.returncode, 0, f"{path.relative_to(REPO_ROOT)} must be git-ignored (DATA_USE.md)")
+            self.assertEqual(result.returncode, 0, f"{path.relative_to(REPO_ROOT)} must be git-ignored")
         card = DEPLOYED_DIR / "model_card.json"
         self.assertNotEqual(subprocess.run(["git", "check-ignore", "-q", str(card)], cwd=REPO_ROOT).returncode, 0, "the model card is committed")
 

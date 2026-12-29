@@ -10,7 +10,7 @@ Nothing is trained or refitted. The five CNNs and the stacker are those of
 
 "Every plot" is the 2,746 labelled and the 592 fresh ones. Writes to
 ``extension/models/hybrid_dm_v2/`` (the ONNX, stacker and score reference are fitted on or
-derived from PSC data, so they are git-ignored; the model card is committed), the synthetic
+derived from PSC data; committed since 2026-12-29), the synthetic
 fixtures the JavaScript is tested against, and local per-plot expected values for
 ``extension/tools/parity_real.mjs``. Refuses to overwrite.
 
@@ -180,7 +180,7 @@ def main() -> int:
         "cnn": {"architecture": "five baseline CNNs (src/exp018/model.py), each trained without one fold", "input": "as hybrid_area_rownorm_v1", "output": "logits (batch, 5, 3) over [known_pulsar, rfi, noise]", "onnx_file": "cnn_ensemble.onnx", "onnx_opset": 17, "onnx_sha256": sha(onnx), "onnx_bytes": len(onnx)},
         "stacker": {"file": "stacker.json", "sha256": sha(stacker_text), "features": list(FEATURES)},
         "score_reference": {"file": "score_reference.json", "sha256": sha(reference_text)},
-        "local_only": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data and are not committed (DATA_USE.md). The extension checks their sha256 before loading.",
+        "files": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data. They are committed since 2026-12-29, by the owner's decision. The extension checks their sha256 before loading.",
         "parity": {"P1_json_stacker_vs_python_max_abs": parity["P1"], "P2_onnx_vs_pytorch_logits_max_relative": parity["P2"], "P3_exported_path_vs_python_score_max_abs": parity["P3"], "rows": len(ids)},
         "versions": {"torch": torch.__version__, "onnxruntime": onnxruntime.__version__, "numpy": np.__version__},
     }

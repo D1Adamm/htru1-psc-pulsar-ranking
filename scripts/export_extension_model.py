@@ -19,8 +19,7 @@ Checks (all must pass, or nothing is written):
 Writes, refusing to overwrite:
 
 - ``cnn_area_rownorm.onnx``, ``stacker.json``, ``score_reference.json``: fitted on or
-  derived from PSC data, so **git-ignored and local only** (DATA_USE.md: no new
-  PSC-derived material in the repository);
+  derived from PSC data, so **git-ignored and local only**;
 - ``model_card.json``: provenance, hashes and aggregate parity numbers (committed);
 - ``outputs/exp016/parity/expected_rows.json``: per-row expected values for the
   browser-runtime parity check (``extension/tools/parity_real.mjs``); git-ignored.
@@ -258,7 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         "stacker": {"file": "stacker.json", "sha256": reference["stacker_sha256"], "fit_on": stacker["fit_on"], "fit_rows": stacker["fit_rows"], "features": list(STACKER_FEATURES)},
         "score_reference": {"file": "score_reference.json", "sha256": hashlib.sha256(reference_text.encode()).hexdigest(), "held_out_rows": len(held)},
         "held_out_boundaries": "Folds 2-4 trained the CNN; fold 1 chose its epoch and fit the stacker; fold 0 is the pair's untouched test fold (assignment 0 of data/psc/folds/folds_v1.json), the same fold as hybrid_E2's.",
-        "local_only": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data and are not committed (DATA_USE.md). Rebuild them with scripts/export_extension_model.py; the extension checks their sha256 before loading.",
+        "local_only": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data and are not committed. Rebuild them with scripts/export_extension_model.py; the extension checks their sha256 before loading.",
         "data_sha256": {"manifest": sha256_file(MANIFEST), "identity": sha256_file(IDENTITY), "folds": sha256_file(FOLDS)},
         "parity": {
             "P1_stacker_copy_and_json_math_vs_frozen_max_abs": p1,

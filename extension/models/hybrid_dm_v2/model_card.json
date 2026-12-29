@@ -48,7 +48,7 @@
     "file": "score_reference.json",
     "sha256": "4b2bebb70b14549047fb9fec8e78d7ebfa3a3db6108103aadedf4ca1b8e74b23"
   },
-  "local_only": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data and are not committed (DATA_USE.md). The extension checks their sha256 before loading.",
+  "files": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data. They are committed since 2026-12-29, by the owner's decision. The extension checks their sha256 before loading.",
   "parity": {
     "P1_json_stacker_vs_python_max_abs": 1.0658141036401503e-14,
     "P2_onnx_vs_pytorch_logits_max_relative": 8.404254913330078e-06,

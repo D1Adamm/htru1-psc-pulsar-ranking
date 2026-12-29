@@ -30,7 +30,7 @@ the plots by eye. This tool helps them decide where to look first.
 | In the panel | What it means |
 |---|---|
 | **The answer** | Pulsar-like, Interference-like or Noise-like. It says Inconclusive when the evidence disagrees, and Not assessed when the plot is unlike anything the model learned from. |
-| **Review priority** | Higher, Unclear or Lower. This compares the plot with known pulsars, interference and noise that were held out of training. It is not a probability. |
+| **Review priority** | Higher, Unclear or Lower. This compares the plot with known pulsars, interference and noise, each scored by a copy of the model that had not seen it. It is not a probability. |
 | **Why** | One or two plain sentences about what raised or lowered the priority, with a warning when the model is likely to be wrong. |
 | **Four measurements** | How narrow and how strong the pulse is, and how steady it is across radio frequencies and over time. |
 
@@ -52,14 +52,7 @@ spread out by gas in space. A real pulsar usually peaks away from zero.
 You need Chrome or Edge 116 or newer, [Node](https://nodejs.org) 20 or newer, and a
 PSC account that can open plots.
 
-> [!IMPORTANT]
-> **A fresh download does not include the current model.** Its files were trained on
-> PSC data and are not in this repository, so without step 2 you get the graphs and
-> measurements but no answer or priority. Step 2 switches to an older model that is
-> included. It is weaker than the one in the screenshots and will give different
-> answers.
-
-**1. Get the code and its model runner.**
+**1. Get the code and set it up.** The model comes with it.
 
 ```bash
 git clone https://github.com/D1Adamm/htru1-psc-pulsar-ranking.git
@@ -68,20 +61,13 @@ git clone https://github.com/D1Adamm/htru1-psc-pulsar-ranking.git
 cd htru1-psc-pulsar-ranking/extension && npm ci && npm run vendor
 ```
 
-**2. Switch to the included model.** In `extension/src/core/model_config.js`, change
-the `DEPLOYED_MODEL` line to:
-
-```js
-export const DEPLOYED_MODEL = MODELS.hybrid_E2;
-```
-
-**3. Load it in the browser.** Open `chrome://extensions` or `edge://extensions`,
+**2. Load it in the browser.** Open `chrome://extensions` or `edge://extensions`,
 turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
 
-**4. Use it.** Sign in at [pulsars.nanograv.org](https://pulsars.nanograv.org), open
+**3. Use it.** Sign in at [pulsars.nanograv.org](https://pulsars.nanograv.org), open
 a plot, and click the extension's button in the toolbar.
 
-**No PSC account?** After steps 1 and 2, run this inside `extension/` to see the panel
+**No PSC account?** After step 1, run this inside `extension/` to see the panel
 on made-up signals:
 
 ```bash
@@ -187,16 +173,19 @@ pip install -r requirements.txt
 python -m unittest discover -s tests
 ```
 
-Tests that need the PSC plots or the unpublished model files are skipped if you
-don't have them.
+Tests that need the PSC plots or older model files are skipped if you don't have them.
 
 ## Data and reuse
 
 - **PSC plots** are not included, apart from the pictures here and in
-  `poster_assets/`. What is shared, and on what basis, is in
-  [DATA_USE.md](DATA_USE.md).
-- **HTRU1** is public. Download it from
+  `poster_assets/`. The models, plot lists and labels are.
+- **HTRU1** is public
+  ([Morello et al. 2014](https://arxiv.org/abs/1406.3627),
+  [Keith et al. 2010](https://arxiv.org/abs/1006.5744)). Download it from
   [Zenodo](https://zenodo.org/records/3205409) and unpack it into
   `data/raw/htru1-batches-py/`. Training again with `scripts/train_baseline.py`
   overwrites the saved model, so back that up first.
+- **Known pulsars** were matched with the
+  [ATNF Pulsar Catalogue](https://www.atnf.csiro.au/research/pulsar/psrcat/)
+  (Manchester et al. 2005, AJ, 129, 1993).
 - **No license has been chosen yet**, so the code is here to read, not to reuse.

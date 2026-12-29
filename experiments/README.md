@@ -39,3 +39,6 @@ was the main problem. See [the full audit](../research_audit/RESEARCH_AUDIT.md)
 and the corrections in [the list of corrections](../research_audit/ERRATA.md).
 
 The audit came before EXP-018, so it does not cover it.
+
+Older records mention `DATA_USE.md` and model files kept out of the repository. That file was
+removed, and the current model added, on 2026-12-29.

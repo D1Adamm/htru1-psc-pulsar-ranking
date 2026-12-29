@@ -1,6 +1,6 @@
 // The EXP-018 retrained model (hybrid_dm_v2) is deployed and hybrid_area_rownorm_v1 is the
-// rollback. Synthetic payloads only. Tests that need the model's files, which are built
-// locally (python scripts/export_retrained_model.py), are skipped when they are absent.
+// rollback. Synthetic payloads only. The deployed model's files are committed, so a fresh
+// clone can score plots.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -36,6 +36,8 @@ try {
 test("the retrained model is deployed and the previous one is the rollback", () => {
   assert.equal(DEPLOYED_MODEL, MODELS.hybrid_dm_v2);
   assert.equal(ROLLBACK_MODEL, MODELS.hybrid_area_rownorm_v1);
+  assert.equal(DEPLOYED_MODEL.committed, true);
+  for (const p of [files.onnx, files.stacker, files.scoreReference]) assert.ok(existsSync(join(root, p)), `${p} ships with the extension`);
   const card = readJson(files.card);
   assert.equal(card.cnn.onnx_sha256, DEPLOYED_MODEL.artifacts.onnx_sha256);
   assert.equal(card.stacker.sha256, DEPLOYED_MODEL.artifacts.stacker_sha256);

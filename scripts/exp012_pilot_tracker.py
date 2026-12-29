@@ -114,7 +114,7 @@ def require(root: Path, scope: str) -> None:
     if not P.authorization_allows(authorization(root), scope):
         what = {"listing_imports": "copying PSC tab listings", "plot_fetch": "fetching and storing plot arrays"}[scope]
         raise SystemExit(
-            f"Not authorized for {what}: no recorded authorization grants it (see DATA_USE.md).\n"
+            f"Not authorized for {what}: no recorded authorization grants it.\n"
             f"Record PSC's permission, saying whether it was written or verbal, with:\n"
             f"  authorize --kind written|verbal --granted-by '<who>' --listing yes|no --fetch yes|no --evidence '<how, and what they said>' [--date YYYY-MM-DD]"
         )
@@ -210,8 +210,7 @@ def cmd_authorize(args):
         hist.mkdir(exist_ok=True)
         shutil.move(path, hist / f"authorization_{len(list(hist.iterdir())) + 1:03d}.json")
     path.write_text(json.dumps(rec, indent=2) + "\n")
-    print(f"recorded ({rec['kind']}): listing imports {'allowed' if rec['listing_imports'] else 'NOT allowed'}, plot fetching {'allowed' if rec['plot_fetch'] else 'NOT allowed'}. "
-          "Keep DATA_USE.md consistent with this record.")
+    print(f"recorded ({rec['kind']}): listing imports {'allowed' if rec['listing_imports'] else 'NOT allowed'}, plot fetching {'allowed' if rec['plot_fetch'] else 'NOT allowed'}.")
 
 
 def cmd_check(args):

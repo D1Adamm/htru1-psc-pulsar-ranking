@@ -378,8 +378,8 @@ axe-core and flags horizontal overflow. Capture every affected state at:
 
 Shots go to `design/shots/<date>-<topic>/`.
 
-Synthetic screenshots may be committed. **Screenshots of real PSC candidates are never
-committed** (DATA_USE.md).
+Screenshots may be committed, real PSC candidates included (the owner's decision,
+2026-12-29). Crop out tabs, bookmarks and account details first.
 
 **5. Critique.** Look at the shots, not the code. Fill a review record
 `design/reviews/<date>-<topic>.md` with:

@@ -56,7 +56,7 @@
     "held_out_rows": 521
   },
   "held_out_boundaries": "Folds 2-4 trained the CNN; fold 1 chose its epoch and fit the stacker; fold 0 is the pair's untouched test fold (assignment 0 of data/psc/folds/folds_v1.json), the same fold as hybrid_E2's.",
-  "local_only": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data and are not committed (DATA_USE.md). Rebuild them with scripts/export_extension_model.py; the extension checks their sha256 before loading.",
+  "local_only": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data and are not committed. Rebuild them with scripts/export_extension_model.py; the extension checks their sha256 before loading.",
   "data_sha256": {
     "manifest": "273379bd6d3cc02bd4feb7cb8256dab965201eae0c30b6ca5be4d7b4fc0ad93f",
     "identity": "e225cc6459762c9dd18460b95a2be05c8dbadc5a4389cab565b28efe4363bc1d",

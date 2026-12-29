@@ -49,6 +49,7 @@ to authorized participants.
 | Candidate lists: plot ID, consensus label, number of grades, RA/Dec, MJD, period, DM, χ² (3,127 plot IDs) | `data/psc/*.csv`, `data/psc/source/` |
 | Model scores keyed by plot ID | `outputs/predictions/psc_*.csv`, `outputs/predictions/gbncc_rfi_binary.csv`, `outputs/exp009/runs/*/scores.csv`, `outputs/exp009/baselines/scores.csv` |
 | Figures made from PSC plot arrays, including three candidates at native resolution | `poster_assets/*.png`, `outputs/figures/exp003_category_comparison.png` |
+| Screenshots of the extension on real PSC plots, with their plot IDs | `docs/images/` |
 | ATNF matches, identity decisions with notes on plot content, fold assignments | `data/psc/identity/`, `data/psc/folds/` |
 | Individual plot IDs and pulsar names in experiment records | `experiments/` |
 
@@ -146,8 +147,9 @@ the dates.
 
 These are the project's own working rules. The owner can change them.
 
-- Never commit raw PSC JSON, plot arrays, or images that reproduce them.
-- Add no new PSC-derived files to the repository. The exceptions are the EXP-012P
+- Never commit raw PSC JSON or plot arrays, or images that reproduce them, except the
+  screenshots in `docs/images/`, which the owner asked for on 2026-12-29.
+- Add no other PSC-derived files to the repository. The exceptions are the EXP-012P
   freeze summary and evaluation report. These hold counts and aggregate metrics only:
   no plot IDs, candidate rows, arrays or per-candidate scores.
 - Do not bulk-download PSC data. The pilot fetch is limited to the final list, one plot

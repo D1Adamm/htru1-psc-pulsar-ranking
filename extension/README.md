@@ -1,4 +1,7 @@
-# PSC Candidate Assistant: browser extension (Milestones 1–5)
+# PSC Candidate Assistant: browser extension
+
+This is the technical guide. For what it looks like and a short install, start with the
+[main README](../README.md).
 
 An experimental side panel for Pulsar Search Collaboratory reviewers. On a PSC
 candidate page it fetches that candidate's plot data with your own PSC sign-in,
@@ -78,8 +81,11 @@ The test suite enforces these guarantees (`tests/security.test.mjs`):
    python scripts/export_retrained_model.py
    ```
 
-   Without them the panel shows no score and says how to build them. To use the
-   committed rollback model instead, see [`MILESTONE5.md`](MILESTONE5.md#7-rolling-back-to-hybrid_e2).
+   Both need local PSC files that are not in the repository, so **a fresh clone cannot
+   build either model**. Without them the panel shows the graphs and measurements but no
+   score. To score plots from a fresh clone, use the committed older model: in
+   `src/core/model_config.js` set `export const DEPLOYED_MODEL = MODELS.hybrid_E2;`. The
+   tests that check which model is deployed then fail on purpose.
 1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and choose this `extension/` folder.
@@ -284,7 +290,6 @@ are in [`DESIGN.md`](DESIGN.md). Every UI change follows it.
   2,746 local payloads; see [`MILESTONE5.md`](MILESTONE5.md). Tested live in Chrome on
   2026-12-07, rollback included; see [`LIVE_TESTING.md`](LIVE_TESTING.md).
 - **Not done:**
-  - live checks in Edge and Brave;
   - a test on new, independent PSC data, which is the only scientific validation of
     the score;
   - PSC's permission before sharing beyond the team.
@@ -300,5 +305,5 @@ are in [`DESIGN.md`](DESIGN.md). Every UI change follows it.
 - The DM-curve indicator is shown but marked unvalidated, because training RFI was
   partly selected by low DM.
 - No icons yet; the browser shows a default letter icon.
-- Live testing used Brave (Chromium). Chrome and Edge use the same side panel API but
-  have not been tested live.
+- Live testing covered Brave, Chrome (2026-12-07) and Edge (2026-12-29, with the
+  retrained model, on a few plots).

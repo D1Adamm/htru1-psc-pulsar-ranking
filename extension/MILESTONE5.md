@@ -139,6 +139,9 @@ the panel uses), on the development machine. They are indicative only.
 
 ## 7. Rolling back to hybrid_E2
 
+> **Since 2026-12-29** `ROLLBACK_MODEL` is `hybrid_area_rownorm_v1`. To use `hybrid_E2`, set
+> `export const DEPLOYED_MODEL = MODELS.hybrid_E2;` instead of the line in step 1.
+
 1. In `src/core/model_config.js`, set `export const DEPLOYED_MODEL = ROLLBACK_MODEL;`
 2. Reload the extension.
 

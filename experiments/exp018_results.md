@@ -1,0 +1,63 @@
+# EXP-018: full retraining with the DM graph (results)
+
+**Verdict under the pre-set rule: not clearly better.** The retrained model (`B_dm`) passed on AO327 and failed the false-positive
+check on GBNCC. The deployed model is unchanged. Protocol and amendments: `experiments/exp018_retrain_protocol.md`.
+
+## The three criteria
+
+| Criterion | Result |
+|---|---|
+| 1. Better on the old 2,746 plots, source-level T, pulsar vs RFI + noise | Met on GBNCC with corrected labels: +0.024 [0.003, 0.052]. Not met with the original labels: +0.028 [-0.013, 0.073] |
+| 2. No more false positives than `current` at 90% recall of fresh pulsars | AO327 met: 10 of 134, against 24 (deployed) and 54 (mean of 15). **GBNCC failed**: 94 of 133, against 36 and 61 |
+| 3. New-source pulsars above the 95th percentile of fresh negatives | Met. AO327: 26 of 31, against 20 and 16.8. GBNCC: 1 of 3, against 0 and 0.2 |
+
+The GBNCC failure rests on 8 pulsar plots, so 90% recall means all 8. The two lowest-ranked are weak C1 catalogue matches whose plots
+were graded noise in the blind review.
+
+**Post hoc, so not a verdict:** without C1 matches, false positives at 90% recall are AO327 0 of 134 (deployed 21) and
+GBNCC 7 of 133 (deployed 13), with 65 and 6 pulsar plots.
+
+## Fresh plots (Stage 2)
+
+592 plots were graded blind before scoring: 297 AO327 and 295 GBNCC. Three of the 595 selected had no plot arrays.
+
+ROC-AUC, pulsar vs RFI + noise:
+
+| | AO327 (71 pulsar plots, 134 negatives) | GBNCC (8 pulsar plots, 133 negatives) |
+|---|---|---|
+| `current`, deployed instance | 0.937 | 0.887 |
+| `current`, mean of 15 | 0.897 | 0.862 |
+| `B_dm` (chosen) | 0.935, difference [-0.061, 0.048] | 0.829, difference [-0.245, 0.080] |
+| `A_image` (retrained, no DM graph) | 0.895 | 0.804 |
+| `C_trees` / `D_blend` | 0.963 / 0.946 | 0.802 / 0.823 |
+| `dm_only` | 0.933 | 0.880 |
+| Duty cycle, native / 32 x 32 area input | 0.955 / 0.949 | 0.909 / 0.921 |
+
+- Overall AUC did not improve. `B_dm` ranks visible pulsars much more cleanly, but puts faint, noise-like detections lower than `current` does.
+- On plots where the blind grade agrees with the PSC tab, `B_dm` reaches 1.000 (AO327) and 0.990 (GBNCC), against 0.960 and 0.928.
+  The reviewer also used the DM graph, so this comparison favours models that use it.
+- Duty cycle alone matches or beats every CNN model in AUC on these plots.
+- Retraining without the DM graph did not help. The gain comes from the DM graph.
+
+## Blind review against PSC
+
+- None of the 267 plots on the RFI and noise tabs looked like a pulsar.
+- 65 of 79 plots with an accepted catalogue match were graded pulsar.
+- Of 46 GBNCC plots on the pulsar tabs with no accepted match, 1 was graded pulsar. Those tabs should not be used as pulsar labels unchecked.
+
+## Old plots (Stage 1, out of fold)
+
+GBNCC pulsar plots found at 5% false positives (against RFI + noise): `B_dm` 0.959 against 0.805 with the original labels, 0.967 against 0.806 with the corrected ones.
+AO327: 0.983 against 0.944, and 0.977 against 0.944.
+
+106 flagged labels and 40 controls were reviewed: 12 changed and 7 marked uncertain. The flags used DM-curve rules, so the corrected
+labels favour models that see the DM graph. That is a second reason not to lean on criterion 1.
+
+## Limits
+
+- One reviewer, an AI, graded the plots. No expert has checked the grades or the label corrections.
+- Only 3 fresh GBNCC pulsar plots come from new sources, and 5 from sources already in training. AO327 has 14 new sources.
+- The row-shuffled control (C1 of EXP-009) and the metadata forests were not run for these models.
+- Scores are uncalibrated. Nothing here covers GBT 820.
+
+Aggregates: `outputs/exp018/stage1.json`, `stage1_corrected.json`, `stage2_corrected.json`.

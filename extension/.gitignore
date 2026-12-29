@@ -10,3 +10,7 @@ vendor/
 # Only its model card (provenance, hashes, aggregate parity) is committed.
 models/hybrid_area_rownorm_v1/*
 !models/hybrid_area_rownorm_v1/model_card.json
+
+# The EXP-018 retrained model, likewise (scripts/export_retrained_model.py).
+models/hybrid_dm_v2/*
+!models/hybrid_dm_v2/model_card.json

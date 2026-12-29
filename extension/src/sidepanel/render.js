@@ -619,6 +619,7 @@ const INPUT_NAMES = {
   tvp_coherence: "Time persistence",
   tvp_persistence: "Time coverage",
   survey_gbncc: "Survey (GBNCC)",
+  dm_shape: "DM graph",
 };
 
 function outputSection(r, a) {
@@ -645,11 +646,11 @@ function outputSection(r, a) {
     e ? againstNote(e, a) : h("p.small.ink2", "The per-input explanation needs the model's stacker, which this build did not expose."),
     h(
       "table.kv",
-      h("caption.small", "CNN (image part)"),
+      h("caption.small", sc.details?.cnnLogits?.length > 3 ? "CNN (image part): average of 5 networks, each limited to ±10" : "CNN (image part)"),
       h(
         "tbody",
         h("tr", h("th", { scope: "row" }, "Pulsar log-odds"), h("td", fmtNum(sc.details?.cnnLogOdds))),
-        h("tr", h("th", { scope: "row" }, "Raw outputs (pulsar, RFI, noise)"), h("td", (sc.details?.cnnLogits ?? []).map((v) => fmtNum(v)).join(", "))),
+        sc.details?.cnnLogits?.length > 3 ? null : h("tr", h("th", { scope: "row" }, "Raw outputs (pulsar, RFI, noise)"), h("td", (sc.details?.cnnLogits ?? []).map((v) => fmtNum(v)).join(", "))),
       ),
     ),
     rival ? h("p.small.ink2", `The bars split “pulsar minus ${CLASS_WORDS[rival].noun}” exactly. The priority score (${fmtNum(sc.value, 2)}) is log P(pulsar) minus log P(RFI or noise), so it also counts the weaker class and is never larger than that difference.`) : null,
@@ -684,7 +685,7 @@ function decomposition(e) {
       rows.map((t) =>
         h(
           "li",
-          h("span.d-name", INPUT_NAMES[t.input] ?? t.input),
+          h("span.d-name", t.label ?? INPUT_NAMES[t.input] ?? t.input),
           h("span.d-track", { "aria-hidden": "true" }, h(`span.d-bar.${t.term >= 0 ? "is-pos" : "is-neg"}`, { style: `--w:${(50 * Math.abs(t.term)) / max}%;--c:${t.term >= 0 ? "var(--class-pulsar)" : rivalColor}` })),
           h("span.d-val", minus(t.term >= 0 ? `+${t.term.toFixed(2)}` : t.term.toFixed(2))),
         ),
@@ -759,8 +760,33 @@ function featureSection(r, ctx) {
   );
 }
 
+/** What the panel says about the loaded model. The older two share one description. */
+const RETRAINED = {
+  structure: "Five CNNs on the frequency and time plots, plus a three-class logistic stacker over their average, 14 plot measurements and 8 describing the shape of the DM graph. It is never given the DM or the period on their own.",
+  limits: [
+    "Tested on 592 AO327 and GBNCC plots it had never seen (EXP-018). It was not clearly better than the previous model under the rule set beforehand.",
+    "Only 8 of those plots were Green Bank pulsars. It ranked 6 Higher and 2 Lower; those 2 are weak catalogue matches with no pulse visible by eye.",
+    "It ranked 12 of 133 new Green Bank interference and noise plots Higher. Most peak at zero DM, which the panel points out.",
+    "Injection tests found bursty signals ranked above steady ones.",
+    "Scores are uncalibrated log-odds.",
+  ],
+  selection: "Deployed by the owner's decision on 2026-12-29, with hybrid_area_rownorm_v1 kept as rollback. The assessment rule is EXP-017.",
+};
+const EARLIER = {
+  structure: "A CNN on the frequency and time plots, plus a three-class logistic stacker over the CNN output, seven plot measurements and a survey flag.",
+  limits: [
+    "Evaluated only on reused AO327 and GBNCC data; not yet confirmed on new PSC data.",
+    "Training noise comes from one night per survey, so “noise-like” versus “interference-like” rests on thin evidence.",
+    "Training RFI was partly selected by low DM.",
+    "Injection tests found bursty and some narrowband signals ranked above steady broadband pulses.",
+    "Scores are uncalibrated log-odds from one frozen model pair.",
+  ],
+  selection: "EXP-016 chose hybrid_area_rownorm_v1 over hybrid_E2. The assessment rule is EXP-017.",
+};
+
 function modelSection(ctx) {
   const m = ctx?.model ?? {};
+  const about = !m.id || m.id === "hybrid_dm_v2" ? RETRAINED : EARLIER;
   return section(
     "model",
     "Model information",
@@ -771,7 +797,7 @@ function modelSection(ctx) {
       h("div", h("dt", "Model"), h("dd", m.id ? h("span.mono", m.id) : (m.status ?? "–"), m.id ? (m.isRollback ? " (rollback)" : " (deployed)") : null)),
       m.version ? h("div", h("dt", "Version"), h("dd", h("span.mono", m.version))) : null,
       m.error ? h("div", h("dt", "Load error"), h("dd", m.error)) : null,
-      h("div", h("dt", "Structure"), h("dd", "A CNN on the frequency and time plots, plus a three-class logistic stacker over the CNN output, seven plot measurements and a survey flag.")),
+      h("div", h("dt", "Structure"), h("dd", about.structure)),
       h("div", h("dt", "Trained on"), h("dd", "Labeled AO327 (Arecibo) and GBNCC (Green Bank) candidates.")),
     ),
     h("h4", "What the panel says, and how"),
@@ -785,13 +811,9 @@ function modelSection(ctx) {
     h("h4", "Known limits"),
     h(
       "ul.small",
-      h("li", "Evaluated only on reused AO327 and GBNCC data; not yet confirmed on new PSC data."),
-      h("li", "Training noise comes from one night per survey, so “noise-like” versus “interference-like” rests on thin evidence."),
-      h("li", "Training RFI was partly selected by low DM."),
-      h("li", "Injection tests found bursty and some narrowband signals ranked above steady broadband pulses."),
-      h("li", "Scores are uncalibrated log-odds from one frozen model pair."),
+      about.limits.map((t) => h("li", t)),
     ),
-    h("p.small.ink2", "Selection: EXP-016 chose hybrid_area_rownorm_v1 and kept hybrid_E2 as rollback. The assessment rule is EXP-017."),
+    h("p.small.ink2", about.selection),
   );
 }
 

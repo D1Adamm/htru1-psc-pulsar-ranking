@@ -246,6 +246,7 @@ if (preview) {
   const { default: fixtures } = await import("../../tests/fixtures/features_v1.json", { with: { type: "json" } });
   const found = fixtures.cases.find((c) => c.name === preview) ?? fixtures.cases[0];
   const payload = structuredClone(found.payload);
+  payload.meta = { lowdm: 0, highdm: 100, ...payload.meta }; // the older fixtures give no DM range
   if (params.get("telescope")) payload.meta.telescope = params.get("telescope");
   if (params.get("band")) [payload.meta.lowfreq, payload.meta.highfreq] = params.get("band").split("-").map(Number);
   const modelOff = params.get("scorer") === "indicators-only";

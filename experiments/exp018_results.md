@@ -89,3 +89,28 @@ Known pulsars misfiled on the RFI and noise tabs (about 139,000 rows) were not s
 | AO327 pulsar plots (71) | 37.9 | 45.3 |
 
 This does not change the verdict.
+
+## Deployment in the extension (2026-12-29)
+
+The owner decided to deploy `B_dm` (corrected labels) as `hybrid_dm_v2`; the class paper describes the earlier model and its
+records are unchanged. `hybrid_area_rownorm_v1` is the rollback. The verdict above stands: this is a decision, not a new result.
+
+**Parity.** The panel's own code reproduces the Python scores of all 3,338 plots to 2.1e-6, with no change in ranking.
+
+**Priority bands.** The panel's rule is unchanged: Higher is above every held-out RFI night and noise observation, Lower is below
+every held-out known pulsar. The held-out values are now the Stage 1 out-of-fold scores (assignment 0, one per source, night or
+observation). The fresh plots did not set them. Counts on the fresh plots, as Higher / Unclear / Lower (exploratory):
+
+| Fresh plots | Previous model | Retrained |
+|---|---|---|
+| AO327 pulsars (71) | 9 / 54 / 8 | 58 / 1 / 12 |
+| AO327 RFI and noise (134) | 0 / 23 / 111 | 0 / 0 / 134 |
+| GBNCC pulsars (8) | 1 / 5 / 2 | 6 / 0 / 2 |
+| GBNCC RFI and noise (133) | 10 / 4 / 119 | 12 / 6 / 115 |
+
+The two GBNCC pulsar plots ranked Lower are weak C1 matches graded noise by eye, and the previous model ranked them Lower too.
+Nine of the 12 GBNCC RFI plots ranked Higher have a DM graph that peaks at zero, which the panel points out. The previous model's
+bands came from far fewer held-out examples, so part of the change is the reference, not the model.
+
+**Injection check** (`scripts/run_exp018_injection.py`, fresh noise plots). At equal S/N, bursty pulses still score above steady
+ones (median difference 1.1 to 3.3), so that caution stays. Narrowband pulses now score 2.8 to 4.2 below broadband ones.

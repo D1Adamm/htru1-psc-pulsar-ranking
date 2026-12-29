@@ -41,8 +41,35 @@ const INPUT_WORDS = {
   fvp_coverage: { low: "a signal in few frequency bands", high: "a signal across the band", pulsar: "high", name: "Frequency coverage" },
   tvp_coherence: { low: "inconsistency over time", high: "consistency over time", pulsar: "high", name: "Time persistence" },
   tvp_persistence: { low: "a signal present only part of the time", high: "a signal present throughout", pulsar: "high", name: "Time coverage" },
+  dm_shape: { name: "DM graph" }, // worded by DM_WORDS
   survey_gbncc: { low: null, high: null, pulsar: null, name: "Survey" },
 };
+
+// The DM graph as a reason, by what dmShape() reads off it. `pulsar`: the side a real pulsar is on.
+const DM_WORDS = {
+  clear: { phrase: "a clear peak in the DM graph", side: "high", pulsar: "high" },
+  zero: { phrase: "a DM graph highest at zero", side: "low", pulsar: "high" },
+  edge: { phrase: "a DM graph highest at its lowest DM", side: "low", pulsar: "high" },
+  none: { phrase: "the shape of the DM graph", side: null, pulsar: null },
+};
+
+/** The retrained model reads the DM graph; its 23 inputs are shown as these six sums. */
+const DM_INPUT = "dm_low_drop";
+export const readsDmGraph = (stacker) => Boolean(stacker?.features?.includes(DM_INPUT));
+const INPUT_GROUPS = [
+  { rep: "cnn_pulsar_log_odds", label: "Image pattern (5 CNNs)", inputs: ["cnn_pulsar_log_odds"] },
+  { rep: "duty_area32", label: "Pulse width", inputs: ["duty_native", "duty_area32", "duty_interp", "onpulse_width"] },
+  { rep: "profile_snr", label: "Signal strength", inputs: ["profile_snr", "onpulse_snr"] },
+  { rep: "fvp_coherence", label: "Across the band", inputs: ["fvp_coherence", "fvp_coverage", "band_coverage", "band_max_frac"] },
+  { rep: "tvp_coherence", label: "Over time", inputs: ["tvp_coherence", "tvp_persistence", "time_persistence", "time_max_frac"] },
+  { rep: "dm_shape", label: "DM graph", inputs: ["dm_depth", "dm_offcentre", "dm_low_drop", "dm_high_drop", "dm_roughness", "dm_width", "dm_width_duty", "dm_zero_ratio"] },
+];
+
+/** Sum the exact terms of related inputs; each group is worded by its representative input. */
+function grouped(terms) {
+  const by = new Map(terms.map((t) => [t.input, t]));
+  return INPUT_GROUPS.map(({ rep, label, inputs }) => ({ input: rep, label, z: by.get(rep)?.z ?? 0, value: by.get(rep)?.value, term: inputs.reduce((s, i) => s + by.get(i).term, 0) }));
+}
 
 export const minus = (s) => String(s).replace(/^-/, "−");
 
@@ -53,7 +80,7 @@ export function explain(stacker, stackerInput) {
   const logits = stacker.coef.map((row, k) => row.reduce((s, w, i) => s + w * z[i], 0) + stacker.intercept[k]);
   const rival = logits[1] >= logits[2] ? 1 : 2;
   const terms = stacker.features.map((name, i) => ({ input: name, z: z[i], value: stackerInput[i], term: (stacker.coef[0][i] - stacker.coef[rival][i]) * z[i] }));
-  return { logits, rival: ORDER[rival], terms, intercept: stacker.intercept[0] - stacker.intercept[rival] };
+  return { logits, rival: ORDER[rival], terms: readsDmGraph(stacker) ? grouped(terms) : terms, intercept: stacker.intercept[0] - stacker.intercept[rival] };
 }
 
 /**
@@ -61,14 +88,16 @@ export function explain(stacker, stackerInput) {
  * Inputs that read the same in words (native and 32-bin duty cycle both say "narrow pulse")
  * are merged by summing their exact terms, so a reason is never repeated.
  */
-export function reasons(explanation) {
+export function reasons(explanation, dmKind = null) {
   if (!explanation) return [];
   const groups = new Map();
   for (const t of explanation.terms) {
-    const w = INPUT_WORDS[t.input];
-    if (!w?.low) continue;
-    const side = t.z < 0 ? "low" : "high";
-    const key = w[side];
+    // A peak inside the range that still lowers the score is a ragged or broad one, so not "clear".
+    const dm = t.input !== "dm_shape" ? null : DM_WORDS[dmKind === "clear" && t.term < 0 ? "none" : (dmKind ?? "none")];
+    const w = dm ? { ...INPUT_WORDS.dm_shape, pulsar: dm.pulsar } : INPUT_WORDS[t.input];
+    if (!dm && !w?.low) continue;
+    const side = dm ? dm.side : t.z < 0 ? "low" : "high";
+    const key = dm ? dm.phrase : w[side];
     const g = groups.get(key) ?? { inputs: [], names: [], phrase: key, side, pulsar: w.pulsar, term: 0 };
     g.inputs.push(t.input);
     g.names.push(w.name);
@@ -89,7 +118,7 @@ export function reasons(explanation) {
         pulsarSide: g.pulsar,
         raises,
         term: g.term,
-        counterPhysical: raises !== (g.side === g.pulsar), // raises priority from the non-pulsar side, or lowers it from the pulsar side
+        counterPhysical: g.pulsar !== null && raises !== (g.side === g.pulsar), // raises priority from the non-pulsar side, or lowers it from the pulsar side
       };
     });
 }
@@ -142,6 +171,7 @@ function rowDisagrees(r, words) {
 export function againstSentence(r, words = null) {
   const t = AGAINST[r.input];
   const how = r.raises ? "in this plot's favor" : "against this plot";
+  if (r.input === "dm_shape") return `The model counts ${r.phrase} ${how}, but a pulsar's DM graph normally peaks away from zero.`;
   if (!t) return `The model counts ${r.phrase} ${how}.`;
   if (rowDisagrees(r, words)) return `The model counts ${ROW_OF[r.input][1]} ${how}.`;
   return `The model counts ${t[r.side]} ${how}, but ${t.normal}.`;
@@ -223,7 +253,8 @@ export function measurements(features, medians, survey) {
 }
 
 /**
- * What the DM graph shows, read the way a grader does (DESIGN.md §14.5). Never feeds the score.
+ * What the DM graph shows, read the way a grader does (DESIGN.md §14.5). This reading never
+ * feeds the score; the retrained model has its own DM-graph inputs (core/features_v2.js).
  *   "zero"  highest at DM 0 (within 1 pc cm⁻³): the signal is not dispersed, as for interference;
  *   "edge"  highest at the lowest trial DM, which is above 0: the true DM may be lower;
  *   "clear" highest well inside the searched range, at 2 pc cm⁻³ or more;
@@ -277,24 +308,27 @@ export function assess(result, { stacker = null, medians = null, scoreReference 
   const explanation = explain(stacker, score.details?.stackerInput);
   const logits = explanation?.logits ?? score.details?.stackerLogits;
   const modelClass = logits ? ORDER[logits.indexOf(Math.max(...logits))] : null;
-  const rs = reasons(explanation);
+  const readsDm = readsDmGraph(stacker);
+  const rs = reasons(explanation, dm?.kind);
   const priority = score.outOfCoverage ? null : priorityBand(score.value, scoreReference, survey);
   // Ranking cautions, shown only where the documented weakness could mislead this candidate.
   // Injection tests (EXP-013, EXP-016 criterion A2) found bursty and narrowband signals
   // ranked above steady broadband ones, so these matter unless the band is already Lower.
   const mayBeTooHigh = priority?.band !== "lower";
   if (mayBeTooHigh && below("tvp_persistence")) cautions.push({ level: "minor", code: "intermittent", text: `Seen in only ${timeSeen(result)}, fewer than typical for any training class. In injection tests the model ranked bursty signals above steady ones, so this priority may be too high.` });
-  if (mayBeTooHigh && below("fvp_coverage")) cautions.push({ level: "minor", code: "narrowband", text: `Seen in only ${Math.round(f.fvp_coverage * 8)} of 8 frequency bands, fewer than typical for any training class. In injection tests the model ranked some narrowband signals above broadband ones, so this priority may be too high.` });
+  // The retrained model still prefers bursty signals but no longer narrowband ones (EXP-018 follow-up).
+  if (!readsDm && mayBeTooHigh && below("fvp_coverage")) cautions.push({ level: "minor", code: "narrowband", text: `Seen in only ${Math.round(f.fvp_coverage * 8)} of 8 frequency bands, fewer than typical for any training class. In injection tests the model ranked some narrowband signals above broadband ones, so this priority may be too high.` });
   // An explanation term against physical expectation matters when it pushes the priority the
   // misleading way: raising a candidate not already Lower, or lowering one not already Higher.
-  for (const r of rs.filter((r) => r.counterPhysical && (r.raises ? priority?.band !== "lower" : priority?.band !== "higher"))) {
+  for (const r of rs.filter((r) => r.counterPhysical && !(r.input === "dm_shape" && dm?.kind === "zero") && (r.raises ? priority?.band !== "lower" : priority?.band !== "higher"))) {
     cautions.push({ level: "minor", code: `counter-${r.input}`, text: `${cap(r.phrase)} usually points ${r.raises ? "away from" : "toward"} a pulsar, yet it ${r.raises ? "raised" : "lowered"} the priority, so the priority may be too ${r.raises ? "high" : "low"}.` });
   }
 
-  // The DM graph is not a model input, so the panel says when it disagrees with the priority.
+  // Where the DM graph disagrees with the priority. The older models never see it. The retrained
+  // one does, and only the peak at zero still marks a mistake it makes (DESIGN.md §14.6).
   const strong = 10 ** f.profile_snr - 1 >= STRONG_PULSE_SNR;
-  if (dmFact && mayBeTooHigh) cautions.unshift({ level: "minor", code: `dm-${dm.kind}`, text: `${dmFact} The model does not look at the DM graph, so this priority may be too high.` });
-  const missed = dm?.kind === "clear" && strong && priority && priority.band !== "higher";
+  if (dmFact && mayBeTooHigh && (!readsDm || dm.kind === "zero")) cautions.unshift({ level: "minor", code: `dm-${dm.kind}`, text: `${dmFact} ${readsDm ? "The model reads the DM graph but still ranks some interference like this too high" : "The model does not look at the DM graph"}, so this priority may be too high.` });
+  const missed = !readsDm && dm?.kind === "clear" && strong && priority && priority.band !== "higher";
   if (missed) cautions.unshift({ level: "minor", code: "dm-clear", text: `The pulse is strong and the DM graph peaks clearly at ${dm.dm.toFixed(1)} pc cm⁻³, as a real pulsar's does. The model does not look at the DM graph, and it often ranks a pulsar too low when several pulses show in one turn, so this priority may be too low.` });
 
   const because = [];

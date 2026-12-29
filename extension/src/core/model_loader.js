@@ -5,11 +5,13 @@
 
 import { verifiedBytes } from "./integrity.js";
 import { createHybridAreaRownormScorer } from "./scorers/hybrid_area_rownorm.js";
+import { createHybridDmScorer } from "./scorers/hybrid_dm.js";
 import { createHybridE2Scorer } from "./scorers/hybrid_e2.js";
 
 export const FACTORIES = Object.freeze({
   hybrid_E2: createHybridE2Scorer,
   hybrid_area_rownorm_v1: createHybridAreaRownormScorer,
+  hybrid_dm_v2: createHybridDmScorer,
 });
 
 const decode = (bytes) => JSON.parse(new TextDecoder().decode(bytes));

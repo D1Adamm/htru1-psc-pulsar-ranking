@@ -16,11 +16,16 @@ import reference from "../src/core/reference_v1.json" with { type: "json" };
 import { FEATURE_VERSION, candidateFeatures } from "../src/core/features.js";
 import { stackerInput, stackerScore, surveyIndicator, validateStacker } from "../src/core/hybrid.js";
 import { sha256Hex, verifiedBytes } from "../src/core/integrity.js";
-import { DEPLOYED_MODEL, MODELS, ROLLBACK_MODEL, modelKey, referenceMatches } from "../src/core/model_config.js";
+import { MODELS, ROLLBACK_MODEL as LIVE_ROLLBACK, modelKey, referenceMatches } from "../src/core/model_config.js";
 import { FACTORIES, loadModel } from "../src/core/model_loader.js";
 import { validatePayload } from "../src/core/payload.js";
 import { AREA_ROWNORM_SIZE, areaRownormInput, rownorm } from "../src/core/preprocess_area_rownorm.js";
 import { createAnalysisService } from "../src/core/service.js";
+
+// The two models of Milestone 5. hybrid_dm_v2 replaced the first on 2026-12-29 (m8.test.mjs);
+// both are kept and still have to work.
+const DEPLOYED_MODEL = MODELS.hybrid_area_rownorm_v1;
+const ROLLBACK_MODEL = MODELS.hybrid_E2;
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (p) => readFileSync(join(root, p));
@@ -49,7 +54,8 @@ const noOrt = !ort && "onnxruntime-web not installed (npm ci)";
 
 // --- configuration -------------------------------------------------------------------------
 
-test("M5: hybrid_area_rownorm_v1 is deployed and hybrid_E2 is the rollback model", () => {
+test("M5: hybrid_area_rownorm_v1 is the rollback model, and every model is configured completely", () => {
+  assert.equal(LIVE_ROLLBACK, DEPLOYED_MODEL);
   assert.equal(DEPLOYED_MODEL.scorer, "hybrid_area_rownorm_v1");
   assert.equal(ROLLBACK_MODEL.scorer, "hybrid_E2");
   assert.notEqual(DEPLOYED_MODEL, ROLLBACK_MODEL);

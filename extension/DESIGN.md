@@ -616,3 +616,20 @@ held-out test: most of the plots trained the model, the RFI set was partly selec
   known-pulsar plots headlined Pulsar-like.
 - Time coverage is given as a share of the unmasked slices when fewer than 8 have data.
 - The model, scores and bands are unchanged (checked on all 2,746 plots).
+
+### 14.6 The retrained model (2026-12-29)
+
+`hybrid_dm_v2` reads the shape of the DM graph, so the rules of §14.5 were checked again on the
+2,746 labelled plots and the 592 fresh ones of EXP-018. The layout is unchanged. The older
+models keep the rules of §14.5.
+
+- **`dm-zero` stays**, reworded: 12 of the 17 fresh GBNCC RFI plots not ranked Lower get it, and
+  none of the fresh pulsar plots does. It still softens the headline.
+- **`dm-edge` is dropped** when there is a score: no AO327 RFI plot needs it now, and the plots
+  it marked were pulsars. **`dm-clear` is dropped**: it fired on one pulsar and one noise plot.
+- **`narrowband` is dropped, `intermittent` stays**, as the injection check in
+  `experiments/exp018_results.md` supports.
+- **Reasons and the explanation show six sums**, not 23 inputs: image pattern, pulse width, signal
+  strength, across the band, over time, DM graph. The sums are exact. A DM graph is called a
+  "clear peak" only when it raised the score.
+- The band rule is unchanged; its held-out examples now belong to the retrained recipe.

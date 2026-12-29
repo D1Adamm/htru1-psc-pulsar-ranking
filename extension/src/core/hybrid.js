@@ -1,6 +1,7 @@
 // Hybrid arithmetic that needs no runtime: CNN log-odds, survey indicator, stacker.
 // Mirrors src/hybrid_e2.py. Shared by hybrid_E2 (rollback) and hybrid_area_rownorm_v1
-// (deployed from Milestone 5), which use the same stacker inputs and class order.
+// (Milestone 5), which use the same stacker inputs and class order. hybrid_dm_v2 uses the same
+// arithmetic with its own input list (scorers/hybrid_dm.js).
 
 import { IMAGE_FEATURES } from "./features.js";
 
@@ -41,12 +42,12 @@ export function stackerScore(stacker, x) {
 }
 
 /** Check that a stacker file belongs to `scorerId` and matches the features this code computes. */
-export function validateStacker(stacker, featureVersion, scorerId = "hybrid_E2") {
+export function validateStacker(stacker, featureVersion, scorerId = "hybrid_E2", stackerFeatures = STACKER_FEATURES) {
   if (stacker.scorer !== scorerId) throw new Error(`not a ${scorerId} stacker`);
   if (stacker.feature_version !== featureVersion) throw new Error(`stacker was fit on ${stacker.feature_version}, code computes ${featureVersion}`);
-  if (JSON.stringify(stacker.features) !== JSON.stringify(STACKER_FEATURES)) throw new Error("stacker feature order differs");
+  if (JSON.stringify(stacker.features) !== JSON.stringify(stackerFeatures)) throw new Error("stacker feature order differs");
   if (JSON.stringify(stacker.classes) !== JSON.stringify(["known_pulsar", "rfi", "noise"])) throw new Error("stacker class order differs");
-  const n = STACKER_FEATURES.length;
+  const n = stackerFeatures.length;
   if (stacker.scaler_mean.length !== n || stacker.scaler_scale.length !== n || stacker.coef.some((r) => r.length !== n)) {
     throw new Error("stacker shapes differ from the feature list");
   }

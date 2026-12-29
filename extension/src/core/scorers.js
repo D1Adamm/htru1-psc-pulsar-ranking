@@ -7,8 +7,8 @@
 //       { available: false, reason: string }
 //     | { available: true, value: number, kind: "priority-score", label: string, notes: string[], details?: object }
 //
-// The deployed hybrid (core/model_config.js: hybrid_area_rownorm_v1 from Milestone 5, with
-// hybrid_E2 as the rollback) is created by core/model_loader.js and used automatically,
+// The deployed model (core/model_config.js: hybrid_dm_v2, with
+// hybrid_area_rownorm_v1 as the rollback) is created by core/model_loader.js and used automatically,
 // under the coverage policy in analysis.js.
 // `indicatorsOnly` remains the fallback when no model is loaded. Scores must stay
 // labelled as experimental priority scores, never probabilities.

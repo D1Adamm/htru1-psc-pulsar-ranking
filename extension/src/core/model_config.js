@@ -5,7 +5,7 @@
 //
 //     export const DEPLOYED_MODEL = ROLLBACK_MODEL;
 //
-// (see MILESTONE5.md, "Rolling back"). Before loading, the panel checks the sha256 of each
+// (see README.md, "Going back to the previous model"). Before loading, the panel checks the sha256 of each
 // file below against `artifacts`, so only the exact, parity-tested files can run.
 // Cache keys include modelKey(), so results computed by one model are never shown under
 // another.
@@ -18,8 +18,28 @@
 const freeze = (entry) => Object.freeze({ ...entry, files: Object.freeze(entry.files), artifacts: Object.freeze(entry.artifacts) });
 
 export const MODELS = Object.freeze({
-  // Selected in EXP-016 (experiments/exp016_model_selection.md): exploratory, from existing
-  // evidence only. Fitted on PSC data, so its files are built locally by
+  // The EXP-018 retrained model (experiments/exp018_results.md); it also reads the DM graph.
+  // Deployed by the owner's decision on 2026-12-29. Built locally, like the one below.
+  hybrid_dm_v2: freeze({
+    scorer: "hybrid_dm_v2",
+    sourceRun: "exp018_final_corrected",
+    featureVersion: "exp011-v1",
+    committed: false,
+    build: "python scripts/export_retrained_model.py",
+    files: {
+      onnx: "models/hybrid_dm_v2/cnn_ensemble.onnx",
+      stacker: "models/hybrid_dm_v2/stacker.json",
+      scoreReference: "models/hybrid_dm_v2/score_reference.json",
+      card: "models/hybrid_dm_v2/model_card.json",
+    },
+    artifacts: {
+      onnx_sha256: "2bd8a05061085835ac20921b1c2fa2b371c91bda2994e6507f6b7a804dbfc4bf",
+      stacker_sha256: "129958f33832c0636fc36845497de7f550d590b44bf7b1efcb7b5122c308e19e",
+      score_reference_sha256: "4b2bebb70b14549047fb9fec8e78d7ebfa3a3db6108103aadedf4ca1b8e74b23",
+    },
+  }),
+  // Deployed from Milestone 5 until 2026-12-29; now the rollback model. Selected in EXP-016
+  // (experiments/exp016_model_selection.md): exploratory, from existing evidence only. Fitted on PSC data, so its files are built locally by
   // scripts/export_extension_model.py and are not committed (DATA_USE.md).
   hybrid_area_rownorm_v1: freeze({
     scorer: "hybrid_area_rownorm_v1",
@@ -39,8 +59,7 @@ export const MODELS = Object.freeze({
       score_reference_sha256: "26d14fed2c6d4aaed1cf935ce7fc6d113d67db7c5f05c6992dcd1dfb290f9de6",
     },
   }),
-  // Deployed in Milestones 3 and 4 (EXP-011 v0 rule). Rollback model from Milestone 5;
-  // committed in Milestone 2, unchanged.
+  // Deployed in Milestones 3 and 4 (EXP-011 v0 rule); kept, and still tested. Committed in Milestone 2, unchanged.
   hybrid_E2: freeze({
     scorer: "hybrid_E2",
     sourceRun: "E2_a0_f0_s42",
@@ -61,8 +80,8 @@ export const MODELS = Object.freeze({
   }),
 });
 
-export const ROLLBACK_MODEL = MODELS.hybrid_E2;
-export const DEPLOYED_MODEL = MODELS.hybrid_area_rownorm_v1;
+export const ROLLBACK_MODEL = MODELS.hybrid_area_rownorm_v1;
+export const DEPLOYED_MODEL = MODELS.hybrid_dm_v2;
 
 /** A cache key that changes whenever the scorer, its version or its artifacts change. */
 export function modelKey(scorer) {

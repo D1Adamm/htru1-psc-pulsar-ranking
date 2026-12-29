@@ -2,7 +2,7 @@
 //
 // The reference (hybrid_E2: src/core/score_reference_v1.json, made by
 // scripts/make_score_reference.py; hybrid_area_rownorm_v1: its local score_reference.json,
-// made by scripts/export_extension_model.py) holds one value per held-out source, RFI night
+// made by scripts/export_extension_model.py; hybrid_dm_v2: scripts/export_retrained_model.py) holds one value per held-out source, RFI night
 // or noise observation from the fold this exact model pair never saw. Sentences are given only where a class has
 // enough units; there are no percentiles and no probabilities.
 

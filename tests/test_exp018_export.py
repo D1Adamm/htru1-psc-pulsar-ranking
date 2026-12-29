@@ -1,0 +1,29 @@
+"""The extension's copy of the EXP-018 model: local files stay out of git, fixtures match Python."""
+
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+MODEL = REPO_ROOT / "extension" / "models" / "hybrid_dm_v2"
+LOCAL = [MODEL / n for n in ("cnn_ensemble.onnx", "stacker.json", "score_reference.json")]
+
+
+class RetrainedModelExportTest(unittest.TestCase):
+    def test_only_the_model_card_is_committed(self):
+        ignored = lambda p: subprocess.run(["git", "check-ignore", "-q", str(p)], cwd=REPO_ROOT).returncode == 0  # noqa: E731
+        for path in [*LOCAL, REPO_ROOT / "data/processed/exp018/extension_expected.json"]:
+            self.assertTrue(ignored(path), f"{path.name} must be git-ignored (DATA_USE.md)")
+        self.assertFalse(ignored(MODEL / "model_card.json"))
+
+    def test_fixtures_match_python(self):
+        if not all(p.exists() for p in LOCAL):
+            self.skipTest("model not built locally (python scripts/export_retrained_model.py)")
+        run = subprocess.run([sys.executable, "scripts/export_retrained_model.py", "--fixtures"], cwd=REPO_ROOT, capture_output=True, text=True, env=os.environ)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-1500:])
+
+
+if __name__ == "__main__":
+    unittest.main()

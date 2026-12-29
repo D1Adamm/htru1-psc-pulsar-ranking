@@ -15,13 +15,15 @@ import { createDiagnostics } from "../src/core/diagnostics.js";
 import { heatmapGrid, maskedRows, repeatCycles, sparseAreaWeights } from "../src/core/display.js";
 import { createLru } from "../src/core/lru.js";
 // From Milestone 5, hybrid_E2 is the rollback model; these tests keep pinning its files.
-import { ROLLBACK_MODEL as E2_MODEL, modelKey, referenceMatches } from "../src/core/model_config.js";
+import { MODELS, modelKey, referenceMatches } from "../src/core/model_config.js";
 import { createModelManager } from "../src/core/model_manager.js";
 import { LIMITS, validatePayload } from "../src/core/payload.js";
 import { RequestError, classifyReply, createRequester, isAbort } from "../src/core/requests.js";
 import { registerScorer } from "../src/core/scorers.js";
 import { createHybridE2Scorer } from "../src/core/scorers/hybrid_e2.js";
 import { CACHE_DEFAULTS, createAnalysisService, estimateBytes } from "../src/core/service.js";
+
+const E2_MODEL = MODELS.hybrid_E2;
 
 const read = (p) => readFileSync(new URL(p, import.meta.url));
 const sha256 = (p) => createHash("sha256").update(read(p)).digest("hex");

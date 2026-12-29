@@ -1,0 +1,63 @@
+{
+  "scorer": "hybrid_dm_v2",
+  "status": "Experimental decision support. Score is an uncalibrated priority score (pulsar log-odds), not a probability.",
+  "selection": "EXP-018 (experiments/exp018_results.md): retrained on the 2,746 labelled plots with 19 corrected labels, and compared with hybrid_area_rownorm_v1 on 592 fresh plots. Not clearly better under the pre-set rule. Deployed by the owner's decision on 2026-12-29; hybrid_area_rownorm_v1 is the rollback.",
+  "source": {
+    "file": "data/processed/exp018/final_corrected.pkl (local)",
+    "sha256": "ce6f7f4f034276101daf1aec3363ebfcc2fb838a4219a599b42dee24083ec946"
+  },
+  "cnn": {
+    "architecture": "five baseline CNNs (src/exp018/model.py), each trained without one fold",
+    "input": "as hybrid_area_rownorm_v1",
+    "output": "logits (batch, 5, 3) over [known_pulsar, rfi, noise]",
+    "onnx_file": "cnn_ensemble.onnx",
+    "onnx_opset": 17,
+    "onnx_sha256": "2bd8a05061085835ac20921b1c2fa2b371c91bda2994e6507f6b7a804dbfc4bf",
+    "onnx_bytes": 5364992
+  },
+  "stacker": {
+    "file": "stacker.json",
+    "sha256": "129958f33832c0636fc36845497de7f550d590b44bf7b1efcb7b5122c308e19e",
+    "features": [
+      "cnn_pulsar_log_odds",
+      "duty_native",
+      "duty_area32",
+      "profile_snr",
+      "fvp_coherence",
+      "fvp_coverage",
+      "tvp_coherence",
+      "tvp_persistence",
+      "duty_interp",
+      "onpulse_snr",
+      "onpulse_width",
+      "band_coverage",
+      "band_max_frac",
+      "time_persistence",
+      "time_max_frac",
+      "dm_depth",
+      "dm_offcentre",
+      "dm_low_drop",
+      "dm_high_drop",
+      "dm_roughness",
+      "dm_width",
+      "dm_width_duty",
+      "dm_zero_ratio"
+    ]
+  },
+  "score_reference": {
+    "file": "score_reference.json",
+    "sha256": "4b2bebb70b14549047fb9fec8e78d7ebfa3a3db6108103aadedf4ca1b8e74b23"
+  },
+  "local_only": "The ONNX file, stacker.json and score_reference.json are fitted on or derived from PSC data and are not committed (DATA_USE.md). The extension checks their sha256 before loading.",
+  "parity": {
+    "P1_json_stacker_vs_python_max_abs": 1.0658141036401503e-14,
+    "P2_onnx_vs_pytorch_logits_max_relative": 8.404254913330078e-06,
+    "P3_exported_path_vs_python_score_max_abs": 5.250082156571523e-06,
+    "rows": 3338
+  },
+  "versions": {
+    "torch": "2.13.0",
+    "onnxruntime": "1.31.1",
+    "numpy": "2.5.1"
+  }
+}

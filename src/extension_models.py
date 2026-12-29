@@ -1,4 +1,7 @@
-"""Python reference for the extension's hybrid scorers (Milestone 5).
+"""Python reference for the extension's hybrid scorers of Milestone 5.
+
+The names "deployed" and "rollback" here are those of Milestone 5. Since 2026-12-29 the
+extension runs ``hybrid_dm_v2`` (``scripts/export_retrained_model.py``).
 
 The extension can run two hybrids, which differ only in the CNN and its input:
 

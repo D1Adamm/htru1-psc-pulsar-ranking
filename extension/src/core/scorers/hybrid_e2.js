@@ -1,9 +1,8 @@
 // hybrid_E2 scorer (EXP-011 v0): E2 CNN via ONNX Runtime + stacker over physical features.
 //
-// Deployed in Milestones 3 and 4; from Milestone 5 it is the rollback model (see
-// core/model_config.js and MILESTONE5.md). Its behaviour, input (preprocess.js), notes
+// Deployed in Milestones 3 and 4 and kept since (core/model_config.js, MILESTONE5.md). Its behaviour, input (preprocess.js), notes
 // and artifacts are unchanged; the session handling now lives in hybrid_cnn.js, shared
-// with the deployed hybrid_area_rownorm_v1.
+// with the later models.
 
 import { CNN_SIZE, cnnInput } from "../preprocess.js";
 import { createHybridCnnScorer } from "./hybrid_cnn.js";

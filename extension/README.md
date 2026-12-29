@@ -12,9 +12,15 @@ browser. Higher means look sooner. The score is **not a probability and not a
 classification**. It sits beside the physical indicators and is compared with the
 model's own held-out examples.
 
-From Milestone 5 the score comes from `hybrid_area_rownorm_v1`, chosen in EXP-016 from
-existing evidence only (exploratory, not independently validated). The previous model,
-`hybrid_E2`, is kept as a one-line rollback. See [`MILESTONE5.md`](MILESTONE5.md).
+Since 2026-12-29 the score comes from `hybrid_dm_v2`, the model retrained in EXP-018, which
+also reads the DM graph (`experiments/exp018_results.md`). The model before it,
+`hybrid_area_rownorm_v1` ([`MILESTONE5.md`](MILESTONE5.md)), is kept as the rollback, and
+`hybrid_E2` is still included.
+
+### Going back to the previous model
+
+In `src/core/model_config.js`, change the last line of the model list to
+`export const DEPLOYED_MODEL = ROLLBACK_MODEL;` and reload the extension.
 
 For candidates far outside the training data (unknown telescope, or a different
 band such as GBT 820 MHz), the score is **withheld by default**; the physical
@@ -31,7 +37,7 @@ analysis is still shown. See [`MILESTONE3.md`](MILESTONE3.md) and
 | Detects plot IDs on `pulsars.nanograv.org` pages (URL, links, `data-plot-id`, "Plot ID: …" labels), or takes one you type | Scrape lists or prefetch candidates |
 | Requests `https://pulsars.nanograv.org/api/psrsearch/plots/<id>/json` for the plot you choose, from the PSC tab, with your session | Contact any other server, CDN or analytics service |
 | Computes 7 image indicators plus DM-curve facts, in JavaScript identical to `src/psc_features.py` | Present the score as a probability, a class, or a reason to skip a candidate |
-| Scores supported candidates automatically with `hybrid_area_rownorm_v1` (rollback: `hybrid_E2`); withholds the score outside training coverage (one click to compute anyway) | Score single-pulse or image-only plots |
+| Scores supported candidates automatically with `hybrid_dm_v2` (rollback: `hybrid_area_rownorm_v1`); withholds the score outside training coverage (one click to compute anyway) | Score single-pulse or image-only plots |
 | Bundles ONNX Runtime Web and the model (ONNX CNN + stacker) locally, checking their sha256 before use; the model runs in the browser | Load any code or model from a CDN or other server |
 | Warns when a candidate is unlike the training data (telescope, band, array shape, period) | Store candidate data: results live in memory until the panel closes |
 
@@ -64,6 +70,12 @@ The test suite enforces these guarantees (`tests/security.test.mjs`):
 
    ```bash
    python scripts/export_extension_model.py
+   ```
+
+   The retrained model is built the same way, from the local EXP-018 files:
+
+   ```bash
+   python scripts/export_retrained_model.py
    ```
 
    Without them the panel shows no score and says how to build them. To use the
@@ -217,8 +229,10 @@ src/core/                     pure modules, no browser APIs (tested in Node)
   indicators.js               plain-language indicators with training typical values
   scorers.js                  scorer interface and registry
   scorers/hybrid_cnn.js       shared hybrid scorer (runtime injected; session reuse and recovery)
-  scorers/hybrid_area_rownorm.js  deployed hybrid_area_rownorm_v1 (Milestone 5)
-  scorers/hybrid_e2.js        hybrid_E2 (rollback from Milestone 5)
+  scorers/hybrid_dm.js        deployed hybrid_dm_v2 (EXP-018)
+  features_v2.js              its pulse and DM-graph inputs
+  scorers/hybrid_area_rownorm.js  hybrid_area_rownorm_v1 (rollback)
+  scorers/hybrid_e2.js        hybrid_E2 (Milestones 2 to 4)
   model_config.js             MODELS, DEPLOYED_MODEL, ROLLBACK_MODEL: files, sha256, cache key
   model_loader.js             reads model files, checks sha256, creates the scorer
   integrity.js                sha256 via Web Crypto

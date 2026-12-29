@@ -1,6 +1,6 @@
 // Shared hybrid scorer: a CNN through ONNX Runtime + a stacker over the EXP-011 features.
-// hybrid_E2 (rollback) and hybrid_area_rownorm_v1 (deployed from Milestone 5) differ only
-// in their id, CNN input function and artifacts; both use this one implementation.
+// hybrid_E2 and hybrid_area_rownorm_v1 differ only in their id, CNN input function and
+// artifacts; hybrid_dm_v2 adds its own stacker inputs. All use this one implementation.
 //
 // The runtime is injected, so the same code runs in Node tests (onnxruntime-web from
 // node_modules) and in the extension (the locally vendored copy). It never fetches
@@ -16,7 +16,7 @@
 // (used when the deployed model is replaced).
 
 import { FEATURE_VERSION } from "../features.js";
-import { pulsarLogOdds, stackerInput, stackerScore, surveyIndicator, validateStacker } from "../hybrid.js";
+import { STACKER_FEATURES, pulsarLogOdds, stackerInput, stackerScore, surveyIndicator, validateStacker } from "../hybrid.js";
 
 const now = () => (globalThis.performance ?? Date).now();
 
@@ -32,9 +32,13 @@ const now = () => (globalThis.performance ?? Date).now();
  * @param {object} o.stacker            the model's stacker.json
  * @param {object} [o.artifacts]        artifact hashes from model_config.js (part of the cache key)
  * @param {object} [o.scoreReference]   this model's held-out score reference, if installed
+ * @param {string[]} [o.stackerFeatures]  the stacker's input names, in order
+ * @param {(logits: number[]) => number} [o.logOdds]  CNN output -> pulsar log-odds
+ * @param {(cnnLogOdds, features, payload, survey) => number[]} [o.buildInput]  stacker input
+ * @param {(payload) => string|null} [o.unusable]  why this plot lacks something the model needs
  */
-export function createHybridCnnScorer({ id, label, notes, cnnInput, size, ort, model, stacker, artifacts = null, scoreReference = null }) {
-  validateStacker(stacker, FEATURE_VERSION, id);
+export function createHybridCnnScorer({ id, label, notes, cnnInput, size, ort, model, stacker, artifacts = null, scoreReference = null, stackerFeatures = STACKER_FEATURES, logOdds = pulsarLogOdds, buildInput = (cnn, features, _payload, survey) => stackerInput(cnn, features, survey), unusable = () => null }) {
+  validateStacker(stacker, FEATURE_VERSION, id, stackerFeatures);
   let sessionPromise = null;
   let sessionLoadMs = null;
   let queue = Promise.resolve();
@@ -105,6 +109,8 @@ export function createHybridCnnScorer({ id, label, notes, cnnInput, size, ort, m
           reason: `${id} gives no score for telescope "${summary?.telescope ?? "unknown"}": it was trained only on Arecibo (AO327) and GBT (GBNCC) data.`,
         };
       }
+      const lacking = unusable(payload);
+      if (lacking) return { available: false, reason: `No score for this plot: ${lacking}, and the model needs it.` };
       return serialized(async () => {
         // Inside the queue, so a reset by an earlier failed call is seen here.
         const session = await getSession();
@@ -122,8 +128,8 @@ export function createHybridCnnScorer({ id, label, notes, cnnInput, size, ort, m
         const cnnLogits = Array.from(output.logits.data, Number);
         output.logits.dispose?.();
         input.dispose?.();
-        const cnnLogOdds = pulsarLogOdds(cnnLogits);
-        const x = stackerInput(cnnLogOdds, features, survey);
+        const cnnLogOdds = logOdds(cnnLogits);
+        const x = buildInput(cnnLogOdds, features, payload, survey);
         const value = stackerScore(stacker, x);
         const t3 = now();
         if (!Number.isFinite(value)) throw new Error("non-finite score");

@@ -85,3 +85,5 @@ The owner said that some of their own grades among the 2,746 may be wrong and ma
   Both must hold.
 - The threshold for 90% recall is the highest score that keeps at least 90% of the fresh pulsar plots.
 - "Maybe" plots have no truth. Only the blind grades and the share passing each model's 90%-recall threshold are reported.
+
+- Blind grades were completed before scoring: 592 plots (3 of the 595 had no plot arrays to fetch). Grade file sha256: `2735bca80a6be43ee0b254f611153244fb106a3af0c891d5d7aeec40a31efc60`.

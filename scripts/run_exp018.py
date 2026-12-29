@@ -11,6 +11,7 @@ PSC_ROOT names the checkout holding the git-ignored data and frozen artifacts (d
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import sys
@@ -31,11 +32,26 @@ ROOT = Path(os.environ.get("PSC_ROOT", REPO_ROOT))
 OUT = ROOT / "data" / "processed" / "exp018"
 RAW = ROOT / "data" / "psc" / "raw"
 WORKERS = 8
+LABELS = os.environ.get("EXP018_LABELS", "original")  # or "corrected" (Amendment 1)
+STAGE1 = "stage1" if LABELS == "original" else "stage1_corrected"
 
 
 def load_records() -> list[dict]:
     records = load_candidate_records(ROOT / "data/psc/psc_eval_multisurvey.csv", RAW)
     attach_identity(records, read_identity(ROOT / "data/psc/identity/source_identity_v1.csv"))
+    return apply_corrections(records) if LABELS == "corrected" else records
+
+
+def apply_corrections(records: list[dict]) -> list[dict]:
+    """Relabel in memory from the local corrections file. The original manifest is never edited."""
+    with open(OUT / "label_corrections.csv", newline="") as f:
+        fixes = {r["plot_id"]: r["new_label"] for r in csv.DictReader(f)}
+    for r in records:
+        new = fixes.get(r["plot_id"])
+        if new == "uncertain":
+            r["label_uncertain"] = True
+        elif new:
+            r["category"], r["label_uncertain"] = new, False
     return records
 
 
@@ -52,7 +68,7 @@ def build_cache(paths: list[Path], dest: Path) -> None:
 
 def _outer(job):
     a, k = job
-    dest = OUT / "stage1" / f"a{a}_f{k}.npz"
+    dest = OUT / STAGE1 / f"a{a}_f{k}.npz"
     if dest.exists():
         return str(dest)
     records = load_records()
@@ -101,14 +117,14 @@ def cmd_report() -> None:
             scores["current"][a, test] = s
     for a in range(3):
         for k in range(5):
-            z = np.load(OUT / "stage1" / f"a{a}_f{k}.npz")
+            z = np.load(OUT / STAGE1 / f"a{a}_f{k}.npz")
             for n in M.MODELS:
                 scores[n][a, z["test"]] = z[n]
     if any(np.isnan(s).any() for s in scores.values()):
         raise SystemExit("some rows have no out-of-fold score")
-    np.savez(OUT / "stage1_scores.npz", ids=np.array([r["plot_id"] for r in records]), **scores)
+    np.savez(OUT / f"{STAGE1}_scores.npz", ids=np.array([r["plot_id"] for r in records]), **scores)
     report = stage1(records, scores)
-    dest = REPO_ROOT / "outputs" / "exp018" / "stage1.json"
+    dest = REPO_ROOT / "outputs" / "exp018" / f"{STAGE1}.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     with open(dest, "x") as f:
         json.dump(report, f, indent=1)

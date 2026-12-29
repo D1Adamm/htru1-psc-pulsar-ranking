@@ -60,3 +60,18 @@ Otherwise the result is reported as not clearly better. Any later refit that inc
 ## Data
 
 Per-plot files stay in the git-ignored `data/processed/exp018/`. Only aggregate numbers are committed (`DATA_USE.md`).
+
+## Amendment 1 (2026-12-28, after Stage 1, before any fresh plot was scored): label corrections
+
+The owner said that some of their own grades among the 2,746 may be wrong and may be corrected.
+
+- 106 plots were flagged by catalogue and physics rules (no ATNF match, DM curve highest at its low edge, chi2 below 3, earlier
+  uncertain flag, or a negative that is pulsar-shaped or matches a pulsar). No model score was used. They were graded blind to the label,
+  mixed with 40 random controls.
+- A pulsar label backed by an accepted direct or anchored catalogue match is kept, even if the pulse is too faint to see.
+- Result: 12 labels changed (10 pulsar to RFI, 1 pulsar to noise, 1 noise to RFI), and 7 marked uncertain. Nine of the 19 were already
+  excluded as uncertain. The original manifest is unchanged; the corrections are in the git-ignored `label_corrections.csv`, with reasons.
+- 39 of the 40 controls agreed with their label. The other one is the noise-to-RFI change.
+- The chosen recipe stays `B_dm`. It is refitted with corrected labels, and Stage 1 is reported with both label sets.
+  The corrected-label fit is the one taken to Stage 2.
+- The corrections change the exam as well as the training. Better numbers under corrected labels are not evidence of a better model.

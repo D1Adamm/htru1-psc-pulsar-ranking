@@ -10,6 +10,9 @@ integration.
 Nothing was trained or refitted, no PSC data was collected, nothing was pushed,
 published or deployed.
 
+> **Update, 2026-12-29:** `DATA_USE.md` was removed and the current model's files are
+> committed, by the owner's decision. The notes below about keeping them out are history.
+
 ## 1. What the reviewer sees
 
 - **The same kind of score:** an uncalibrated pulsar log-odds from a three-class stacker.

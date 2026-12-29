@@ -291,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
     PARITY_OUT.parent.mkdir(parents=True, exist_ok=True)
     gitignore = PARITY_OUT.parent.parent / ".gitignore"
     if not gitignore.exists():
-        write_exclusive(gitignore, "# PSC-derived per-row values: keep local (DATA_USE.md).\nparity/\n")
+        write_exclusive(gitignore, "# PSC-derived per-row values: keep local.\nparity/\n")
     write_exclusive(PARITY_OUT, json.dumps(expected) + "\n")
     print(f"Wrote {out_dir.relative_to(REPO_ROOT)} and {PARITY_OUT.relative_to(REPO_ROOT)}")
     return 0

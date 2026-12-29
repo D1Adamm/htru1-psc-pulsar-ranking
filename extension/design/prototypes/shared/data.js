@@ -7,7 +7,7 @@
 // tests/fixtures/hybrid_area_rownorm_v1.json (computed in Python, parity-checked in JS).
 //
 // The held-out comparison uses SYNTHETIC stand-in values in the real schema: the real
-// reference is fitted on PSC data and stays local (DATA_USE.md). Every prototype must say so.
+// reference is fitted on PSC data and stays local. Every prototype must say so.
 // No PSC data, no network beyond this local server, no model weights loaded.
 
 import { createAnalysisService } from "/src/core/service.js";

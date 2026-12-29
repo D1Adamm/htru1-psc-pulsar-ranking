@@ -94,7 +94,7 @@ No ONNX file is loaded.
 - the payloads (`tests/fixtures/features_v1.json`);
 - the candidate metadata;
 - the held-out comparison dots: a deterministic stand-in in the real format, because the
-  real reference is fitted on PSC data and stays local (`DATA_USE.md`).
+  real reference is fitted on PSC data and stays local.
 
 The training medians on the indicator rulers are the committed `reference_v1.json`
 aggregates the extension already ships.
